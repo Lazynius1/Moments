@@ -1,0 +1,179 @@
+{
+ "available": true,
+ "recap": {
+  "year": 2026,
+  "timeZone": "Europe/Madrid",
+  "moments": {
+   "count": 16,
+   "photos": 12,
+   "videos": 2,
+   "reels": 2,
+   "carousels": 1,
+   "first": {
+    "id": "JcoTPNVSAX9JloGHqpzV",
+    "thumbnailURL": "https://example.com/thumb.jpg",
+    "date": "2026-01-08T00:12:09.839Z",
+    "reactions": 1,
+    "location": "Barcelona"
+   },
+   "top": {
+    "id": "S0VqHLJIOv0BgdhaZYrW",
+    "thumbnailURL": "https://example.com/thumb.jpg",
+    "date": "2026-03-31T12:04:14.478Z",
+    "reactions": 5,
+    "location": "La Barceloneta"
+   },
+   "reactionsReceived": 30,
+   "commentsReceived": 1
+  },
+  "stories": {
+   "count": 51,
+   "chains": 4,
+   "topSong": null
+  },
+  "activeDays": 56,
+  "longestStreak": 3,
+  "byMonth": [
+   5,
+   11,
+   7,
+   2,
+   7,
+   8,
+   3,
+   12,
+   7,
+   2,
+   3,
+   0
+  ],
+  "momentsByMonth": [
+   5,
+   2,
+   1,
+   0,
+   3,
+   1,
+   0,
+   2,
+   1,
+   0,
+   1,
+   0
+  ],
+  "storiesByMonth": [
+   0,
+   9,
+   6,
+   2,
+   4,
+   7,
+   3,
+   10,
+   6,
+   2,
+   2,
+   0
+  ],
+  "topMonth": 7,
+  "activeHour": 18,
+  "activeWeekday": 4,
+  "places": {
+   "distinct": 5,
+   "top": [
+    {
+     "name": "La Barceloneta",
+     "count": 4
+    },
+    {
+     "name": "Barcelona",
+     "count": 3
+    },
+    {
+     "name": "Poble Espanyol",
+     "count": 1
+    }
+   ],
+   "pins": [
+    {
+     "lat": 41.3826807,
+     "lng": 2.1770239
+    },
+    {
+     "lat": 41.3826807,
+     "lng": 2.1770239
+    },
+    {
+     "lat": 41.3784581,
+     "lng": 2.1899221
+    },
+    {
+     "lat": 41.3784581,
+     "lng": 2.1899221
+    },
+    {
+     "lat": 41.3688218,
+     "lng": 2.1479029
+    },
+    {
+     "lat": 41.3784581,
+     "lng": 2.1899221
+    },
+    {
+     "lat": 41.3892294,
+     "lng": 2.1735224
+    },
+    {
+     "lat": 41.3826807,
+     "lng": 2.1770239
+    },
+    {
+     "lat": 41.3807477,
+     "lng": 2.1854349
+    }
+   ]
+  },
+  "topPeople": [
+   {
+    "userId": "u1",
+    "username": "friend1",
+    "profileImageURL": null
+   },
+   {
+    "userId": "u2",
+    "username": "friend2",
+    "profileImageURL": null
+   },
+   {
+    "userId": "u3",
+    "username": "friend3",
+    "profileImageURL": null
+   },
+   {
+    "userId": "u4",
+    "username": "friend4",
+    "profileImageURL": null
+   },
+   {
+    "userId": "u5",
+    "username": "friend5",
+    "profileImageURL": null
+   }
+  ],
+  "reactionsGiven": 55,
+  "signatureReaction": "feel",
+  "echoes": {
+   "count": 1,
+   "places": [
+    "Bar Example"
+   ]
+  },
+  "newFollowers": 23,
+  "profileVisits": 117,
+  "personality": "storyteller",
+  "isLight": false,
+  "username": "demo",
+  "profileImageURL": null,
+  "generatedAt": 1764500000000
+ }
+}

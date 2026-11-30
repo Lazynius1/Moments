@@ -2583,6 +2583,12 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Resumen anual: lo escribe getYearRecap (Admin SDK); solo lo lee su dueño.
+    match /users/{userId}/yearRecap/{year} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow write: if false;
+    }
+
     match /appConfig/{configId} {
       allow read: if true;
       allow write: if false;

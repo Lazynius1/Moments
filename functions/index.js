@@ -16,6 +16,7 @@ const registers = [
   require('./src/registers/http-story-music'),
   require('./src/registers/http-story-audio'),
   require('./src/registers/story-audio-usage'),
+  require('./src/registers/http-year-recap'),
   require('./src/registers/http-search'),
   require('./src/registers/http-groups'),
   require('./src/registers/http-messaging'),
