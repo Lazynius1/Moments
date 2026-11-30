@@ -59,22 +59,34 @@ final class YearRecapMusic: ObservableObject {
     }
 
     private func play() {
-        if player == nil {
-            guard let url = Bundle.main.url(forResource: "recap_music", withExtension: "mp3")
-                    ?? Bundle.main.url(forResource: "recap_music", withExtension: "mp3", subdirectory: "Audio"),
-                  let created = try? AVAudioPlayer(contentsOf: url) else { return }
-            created.numberOfLoops = -1
-            created.volume = 0.8
-            created.prepareToPlay()
-            player = created
-        }
         activationTask?.cancel()
         let category: AVAudioSession.Category = userInitiated ? .playback : .ambient
         activationTask = Task { @MainActor [weak self] in
-            guard let self, await self.audioSession.activate(category: category),
+            guard let self else { return }
+            if self.player == nil {
+                // Crear y preparar el reproductor lee el fichero: fuera del hilo principal.
+                let loaded = await Task.detached(priority: .userInitiated) { YearRecapMusic.makePlayer() }.value
+                guard !Task.isCancelled else { return }
+                if self.player == nil { self.player = loaded.player }
+            }
+            guard await self.audioSession.activate(category: category),
                   !Task.isCancelled, self.wantsPlayback, !self.isMuted else { return }
             self.player?.play()
         }
+    }
+
+    private struct LoadedPlayer: @unchecked Sendable {
+        let player: AVAudioPlayer?
+    }
+
+    private nonisolated static func makePlayer() -> LoadedPlayer {
+        guard let url = Bundle.main.url(forResource: "recap_music", withExtension: "mp3")
+                ?? Bundle.main.url(forResource: "recap_music", withExtension: "mp3", subdirectory: "Audio"),
+              let created = try? AVAudioPlayer(contentsOf: url) else { return LoadedPlayer(player: nil) }
+        created.numberOfLoops = -1
+        created.volume = 0.8
+        created.prepareToPlay()
+        return LoadedPlayer(player: created)
     }
 
     deinit {
