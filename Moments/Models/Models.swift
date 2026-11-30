@@ -2670,7 +2670,8 @@ struct Notification: Identifiable, Codable {
         self.groupImage = try container.decodeIfPresent(String.self, forKey: .groupImage)
         self.id = try container.decodeIfPresent(String.self, forKey: .id)
         let typeString = try container.decode(String.self, forKey: .type)
-        self.type = NotificationType(rawValue: typeString) ?? .newFollower
+        self.type = NotificationType(rawValue: typeString)
+            ?? (typeString == "year_recap" ? .yearRecap : .newFollower)
         self.senderId = try container.decodeIfPresent(String.self, forKey: .senderId) ?? ""
         self.senderUsername = try container.decodeIfPresent(String.self, forKey: .senderUsername) ?? ""
         if let firebaseTimestamp = try? container.decode(Timestamp.self, forKey: .timestamp) {
@@ -2795,6 +2796,7 @@ enum NotificationType: String, Codable, CaseIterable {
     case dataExportReady = "data_export_ready"
     case storyChainContinued = "storyChainContinued" // 🔗 Story Chain continuada
     case mediaModeration = "mediaModeration" // 🛡️ Moderación de contenido multimedia
+    case yearRecap = "yearRecap" // Push de lanzamiento del resumen anual (sin doc de actividad)
 
     var displayName: String {
         switch self {
@@ -2816,6 +2818,7 @@ enum NotificationType: String, Codable, CaseIterable {
         case .dataExportReady: return NSLocalizedString("notificationType.dataExportReady", comment: "Data export")
         case .storyChainContinued: return NSLocalizedString("notificationType.storyChainContinued", comment: "Story chain")
         case .mediaModeration: return NSLocalizedString("notificationType.mediaModeration", comment: "Moderation")
+        case .yearRecap: return NSLocalizedString("notification.yearRecap.title", comment: "Year recap")
         }
     }
 
@@ -2839,6 +2842,7 @@ enum NotificationType: String, Codable, CaseIterable {
         case .dataExportReady: return "tray.and.arrow.down.fill"
         case .storyChainContinued: return "link.circle.fill" // 🔗
         case .mediaModeration: return "exclamationmark.shield.fill" // 🛡️
+        case .yearRecap: return "sparkles"
         }
     }
 }

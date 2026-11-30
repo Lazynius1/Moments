@@ -3144,6 +3144,8 @@
 "notification.chatReaction.multiple" = "Reacted with %@ to your messages";
 "notification.chatBuzz.single" = "Sent you a buzz";
 "notification.gentleReminder.title" = "Moments";
+"notification.yearRecap.title" = "Your 2026 on Moments ✨";
+"notification.yearRecap.body" = "Your moments, your people and your personality of the year. Ready?";
 "notification.gentleReminder.body.neutral_day" = "Share something from your day, if you feel like it.";
 "notification.gentleReminder.body.neutral_available" = "If you feel like sharing something today, Moments is here.";
 "notification.gentleReminder.body.editorial_beautiful" = "Today could be a good day to share something beautiful.";

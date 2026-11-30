@@ -3170,6 +3170,8 @@
 "notification.chatReaction.multiple" = "Reaccionó con %@ a tus mensajes";
 "notification.chatBuzz.single" = "Te envió un zumbido";
 "notification.gentleReminder.title" = "Moments";
+"notification.yearRecap.title" = "Tu 2026 en Moments ✨";
+"notification.yearRecap.body" = "Tus momentos, tu gente y tu personalidad del año. ¿Lo vemos?";
 "notification.gentleReminder.body.neutral_day" = "Comparte algo de tu día, si te apetece.";
 "notification.gentleReminder.body.neutral_available" = "Si hoy te apetece compartir algo, Moments está aquí.";
 "notification.gentleReminder.body.editorial_beautiful" = "Hoy puede ser un buen día para compartir algo bonito.";

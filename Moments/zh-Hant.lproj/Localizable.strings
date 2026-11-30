@@ -2938,6 +2938,8 @@
 "notification.chatReaction.multiple" = "用 %@ 回應了你的訊息";
 "notification.chatBuzz.single" = "戳了你一下";
 "notification.gentleReminder.title" = "Moments";
+"notification.yearRecap.title" = "你在 Moments 的 2026 ✨";
+"notification.yearRecap.body" = "你的時刻、你的朋友，還有你的年度個性。一起看看？";
 "notification.gentleReminder.body.neutral_day" = "想分享今天的點滴嗎？隨心分享就好。";
 "notification.gentleReminder.body.neutral_available" = "今天想分享點什麼的話，Moments 隨時都在。";
 "notification.gentleReminder.body.editorial_beautiful" = "今天或許是分享美好事物的好日子。";

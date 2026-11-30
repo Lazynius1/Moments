@@ -2938,6 +2938,8 @@
 "notification.chatReaction.multiple" = "メッセージに%@でリアクションしました";
 "notification.chatBuzz.single" = "バズを送りました";
 "notification.gentleReminder.title" = "Moments";
+"notification.yearRecap.title" = "Momentsで過ごしたあなたの2026 ✨";
+"notification.yearRecap.body" = "あなたの瞬間、あなたの仲間、そして今年のあなたらしさ。見てみる？";
 "notification.gentleReminder.body.neutral_day" = "気が向いたら、今日の出来事をシェアしましょう。";
 "notification.gentleReminder.body.neutral_available" = "今日、何かシェアしたくなったら、Momentsへ。";
 "notification.gentleReminder.body.editorial_beautiful" = "今日は、何か素敵なことをシェアするのにぴったりかもしれません。";

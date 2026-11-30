@@ -2938,6 +2938,8 @@
 "notification.chatReaction.multiple" = "Mesajlarına %@ ile tepki verdi";
 "notification.chatBuzz.single" = "Sana bir dürtme gönderdi";
 "notification.gentleReminder.title" = "Moments";
+"notification.yearRecap.title" = "Moments'ta 2026 yılın ✨";
+"notification.yearRecap.body" = "Anların, insanların ve bu yılki kişiliğin. Bakalım mı?";
 "notification.gentleReminder.body.neutral_day" = "İstersen gününden bir şeyler paylaş.";
 "notification.gentleReminder.body.neutral_available" = "Bugün bir şeyler paylaşmak istersen Moments burada.";
 "notification.gentleReminder.body.editorial_beautiful" = "Bugün güzel bir şeyler paylaşmak için iyi bir gün olabilir.";

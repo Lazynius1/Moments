@@ -26,6 +26,7 @@ final class AppRouter {
         case ownProfileTab
         case userProfileInFeed(userId: String)
         case showExplore
+        case yearRecap
     }
 
     private(set) var pending: Destination?
@@ -162,6 +163,13 @@ extension AppRouter {
                 name: NSNotification.Name("ShowExploreView"),
                 object: nil
             )
+
+        case .yearRecap:
+            // FeedView presenta el resumen cuando YearRecapService confirma disponibilidad.
+            context.selectedTab.wrappedValue = 0
+            Task { @MainActor in
+                YearRecapService.shared.requestOpen()
+            }
         }
 
         clearPending()
@@ -192,7 +200,7 @@ extension AppRouter.Destination {
         case .echo(let echoId):
             return .echo(echoId)
         case .showUserProfile, .showMessages, .showNotifications, .showProfileVisits, .showStories, .scrollFeedToTop,
-             .ownProfileTab, .userProfileInFeed, .showExplore:
+             .ownProfileTab, .userProfileInFeed, .showExplore, .yearRecap:
             return nil
         }
     }

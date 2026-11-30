@@ -2938,6 +2938,8 @@
 "notification.chatReaction.multiple" = "आपके संदेशों पर %@ से प्रतिक्रिया दी";
 "notification.chatBuzz.single" = "आपको एक बज़ भेजा";
 "notification.gentleReminder.title" = "Moments";
+"notification.yearRecap.title" = "Moments पर आपका 2026 ✨";
+"notification.yearRecap.body" = "आपके पल, आपके लोग और इस साल की आपकी पर्सनैलिटी। देखें?";
 "notification.gentleReminder.body.neutral_day" = "मन हो तो अपने दिन की कोई बात शेयर करें।";
 "notification.gentleReminder.body.neutral_available" = "आज कुछ शेयर करने का मन हो, तो Moments आपके साथ है।";
 "notification.gentleReminder.body.editorial_beautiful" = "आज कुछ खूबसूरत शेयर करने के लिए अच्छा दिन हो सकता है।";

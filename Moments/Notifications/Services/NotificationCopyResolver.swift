@@ -37,6 +37,12 @@ enum NotificationCopyResolver {
             )
         case .gentleReminder:
             return gentleReminderCopy(for: notification)
+        case .yearRecap:
+            return NotificationBannerCopy(
+                title: NSLocalizedString("notification.yearRecap.title", comment: "Year recap launch push title"),
+                body: NSLocalizedString("notification.yearRecap.body", comment: "Year recap launch push body"),
+                preview: nil
+            )
         case .reaction:
             return momentReactionCopy(for: notification)
         case .storyReaction:

@@ -2193,6 +2193,8 @@ class AuthService: ObservableObject {
 
         private func finalizeLogout() {
             InAppNotificationService.shared.stopListening()
+            // clearFCMToken no borra el token del dispositivo: el topic seguiría vivo.
+            YearRecapService.shared.resetOnSignOut()
             if let userId = Auth.auth().currentUser?.uid {
                 ChatService.shared.removeConversationsListener(for: userId)
             }

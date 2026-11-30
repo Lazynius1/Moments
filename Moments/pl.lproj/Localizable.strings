@@ -2938,6 +2938,8 @@
 "notification.chatReaction.multiple" = "Użył(a) reakcji %@ na Twoje wiadomości";
 "notification.chatBuzz.single" = "Wysłał(a) Ci zaczepkę";
 "notification.gentleReminder.title" = "Moments";
+"notification.yearRecap.title" = "Twój 2026 w Moments ✨";
+"notification.yearRecap.body" = "Twoje momenty, twoi ludzie i twoja osobowość roku. Zerkniemy?";
 "notification.gentleReminder.body.neutral_day" = "Podziel się czymś ze swojego dnia, jeśli masz ochotę.";
 "notification.gentleReminder.body.neutral_available" = "Jeśli masz dziś ochotę czymś się podzielić, Moments jest dla Ciebie.";
 "notification.gentleReminder.body.editorial_beautiful" = "Dziś może być dobry dzień, żeby podzielić się czymś pięknym.";

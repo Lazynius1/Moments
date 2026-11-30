@@ -1,6 +1,7 @@
 import Foundation
 import FirebaseAuth
 import FirebaseFirestore
+import FirebaseMessaging
 import Kingfisher
 import UIKit
 
@@ -12,6 +13,9 @@ final class YearRecapService: ObservableObject {
 
     @Published private(set) var isAvailable = false
     @Published private(set) var year: Int = Calendar.current.component(.year, from: Date())
+    /// Apertura pedida desde el push `year_recap`. FeedView la consume en cuanto hay
+    /// disponibilidad; si la config confirma que no hay resumen, se descarta (se queda en el feed).
+    @Published private(set) var pendingOpen = false
 
     private var checkedUserId: String?
     private var lastCheck: Date?
@@ -20,6 +24,12 @@ final class YearRecapService: ObservableObject {
     private var cached: (userId: String, timeZone: String, recap: YearRecap, at: Date)?
     private let recheckInterval: TimeInterval = 15 * 60
     private let recapCacheInterval: TimeInterval = 10 * 60
+    /// Año del topic de lanzamiento según la última config leída.
+    private var launchTopicYear: Int?
+    /// `uid|topic` ya evaluado en esta instalación (suscrito o descartado por preferencias).
+    nonisolated private static let topicCheckedKey = "yearRecap.launchTopic.checked"
+    /// Topic al que está suscrito este dispositivo, para poder darse de baja.
+    nonisolated private static let topicSubscribedKey = "yearRecap.launchTopic.subscribed"
 
     private init() {}
 
@@ -46,12 +56,14 @@ final class YearRecapService: ObservableObject {
             Task { @MainActor in
                 guard let self else { return }
                 self.isChecking = false
+                defer { self.settlePendingOpen() }
                 guard Auth.auth().currentUser?.uid == uid else { return }
                 // Sin red no se cambia el estado anterior; se reintenta en la próxima aparición.
                 guard !failed else { return }
                 self.checkedUserId = uid
                 self.lastCheck = Date()
                 self.apply(config: data, uid: uid)
+                self.syncLaunchTopic(config: data, uid: uid)
             }
         }
     }
@@ -86,6 +98,84 @@ final class YearRecapService: ObservableObject {
         checkedUserId = nil
         lastCheck = nil
         cached = nil
+        pendingOpen = false
+    }
+
+    // MARK: - Push de lanzamiento
+
+    /// Tap en el push `year_recap`: relee la config y deja la apertura pendiente para FeedView.
+    func requestOpen() {
+        pendingOpen = true
+        refreshAvailability(force: true)
+    }
+
+    func consumePendingOpen() {
+        pendingOpen = false
+    }
+
+    /// Tras leer la config: sin resumen disponible el push solo deja al usuario en el feed.
+    private func settlePendingOpen() {
+        if pendingOpen && !isAvailable { pendingOpen = false }
+    }
+
+    /// Una vez por instalación y cuenta: suscribe a `year_recap_<año>` salvo que el usuario
+    /// tenga los recordatorios desactivados (`notificationPreferences.gentleReminders == false`).
+    private func syncLaunchTopic(config: [String: Any]?, uid: String) {
+        guard let configYear = (config?["year"] as? NSNumber)?.intValue, configYear > 2000 else { return }
+        launchTopicYear = configYear
+        let topic = Self.launchTopic(for: configYear)
+        let marker = "\(uid)|\(topic)"
+        guard UserDefaults.standard.string(forKey: Self.topicCheckedKey) != marker else { return }
+        Firestore.firestore().collection("users").document(uid).getDocument { snapshot, error in
+            guard error == nil, let data = snapshot?.data() else { return }
+            let preferences = data["notificationPreferences"] as? [String: Any]
+            let remindersOn = (preferences?["gentleReminders"] as? Bool) != false
+            Task { @MainActor in
+                guard Auth.auth().currentUser?.uid == uid else { return }
+                if remindersOn {
+                    Self.subscribe(to: topic, marker: marker)
+                } else {
+                    Self.unsubscribeLaunchTopic()
+                    UserDefaults.standard.set(marker, forKey: Self.topicCheckedKey)
+                }
+            }
+        }
+    }
+
+    nonisolated private static func launchTopic(for year: Int) -> String {
+        "year_recap_\(year)"
+    }
+
+    nonisolated private static func subscribe(to topic: String, marker: String? = nil) {
+        Messaging.messaging().subscribe(toTopic: topic) { error in
+            guard error == nil else { return }
+            UserDefaults.standard.set(topic, forKey: topicSubscribedKey)
+            if let marker { UserDefaults.standard.set(marker, forKey: topicCheckedKey) }
+        }
+    }
+
+    /// Interruptor de recordatorios en ajustes (o Nova): alta/baja inmediata del topic.
+    func setLaunchTopicEnabled(_ enabled: Bool) {
+        guard enabled else {
+            Self.unsubscribeLaunchTopic()
+            return
+        }
+        guard Auth.auth().currentUser != nil, let launchTopicYear else { return }
+        Self.subscribe(to: Self.launchTopic(for: launchTopicYear))
+    }
+
+    /// Baja del topic (recordatorios apagados o cierre de sesión).
+    nonisolated private static func unsubscribeLaunchTopic() {
+        guard let topic = UserDefaults.standard.string(forKey: topicSubscribedKey) else { return }
+        Messaging.messaging().unsubscribe(fromTopic: topic)
+        UserDefaults.standard.removeObject(forKey: topicSubscribedKey)
+    }
+
+    /// Cierre de sesión: baja del topic y olvida la evaluación para la próxima cuenta.
+    func resetOnSignOut() {
+        Self.unsubscribeLaunchTopic()
+        UserDefaults.standard.removeObject(forKey: Self.topicCheckedKey)
+        reset()
     }
 
     /// `nil` si el backend dice que no está disponible para esta cuenta.

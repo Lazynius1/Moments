@@ -189,7 +189,9 @@ final class NotificationPresentationCoordinator {
             keys: ["senderId", "followerId", "requesterId", "fromUserId", "userId"]
         ) ?? (notificationType == .gentleReminder ? "gentle_reminder" : "")
         let senderUsername = firstString(in: userInfo, keys: ["senderUsername", "username"]) ?? "Moments"
-        let conversationId = firstString(in: userInfo, keys: ["conversationId", "groupId", "targetId"])
+        // El resumen anual usa targetId = año: no debe leerse como momento ni conversación.
+        let isYearRecap = notificationType == .yearRecap
+        let conversationId = isYearRecap ? nil : firstString(in: userInfo, keys: ["conversationId", "groupId", "targetId"])
         let messageId = firstString(in: userInfo, keys: ["messageId", "targetMessageId"])
         let messageType = firstString(in: userInfo, keys: ["messageType"])
         let buzzEventId = firstString(in: userInfo, keys: ["buzzEventId"])
@@ -198,7 +200,7 @@ final class NotificationPresentationCoordinator {
         let reactionEmojis = firstString(in: userInfo, keys: ["reactionEmojis"])
         let isReactionPlural = Self.parseBool(userInfo["isReactionPlural"])
         let reactionCount = intValue(in: userInfo, keys: ["reactionCount"])
-        let momentId = firstString(in: userInfo, keys: ["momentId", "targetId"])
+        let momentId = isYearRecap ? nil : firstString(in: userInfo, keys: ["momentId", "targetId"])
         let storyId = firstString(in: userInfo, keys: ["storyId"])
         let storyAuthorId = firstString(in: userInfo, keys: ["storyAuthorId", "storyOwnerId"])
         let echoId = firstString(in: userInfo, keys: ["echoId"])
@@ -254,6 +256,7 @@ final class NotificationPresentationCoordinator {
         case "message_reaction": return .messageReaction
         case "chat_buzz": return .chatBuzz
         case "gentle_reminder": return .gentleReminder
+        case "year_recap": return .yearRecap
         case "moment_reaction": return .reaction
         case "moment_comment": return .comment
         case "story_reaction": return .storyReaction

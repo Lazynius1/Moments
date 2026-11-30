@@ -2938,6 +2938,8 @@
 "notification.chatReaction.multiple" = "회원님의 메시지에 %@ 반응을 보냈어요";
 "notification.chatBuzz.single" = "회원님에게 버즈를 보냈어요";
 "notification.gentleReminder.title" = "Moments";
+"notification.yearRecap.title" = "Moments에서의 나의 2026 ✨";
+"notification.yearRecap.body" = "나의 순간들, 나의 사람들, 그리고 올해의 나의 성격. 같이 볼까요?";
 "notification.gentleReminder.body.neutral_day" = "마음이 내키면 오늘의 순간을 공유해 보세요.";
 "notification.gentleReminder.body.neutral_available" = "오늘 무언가를 공유하고 싶다면 Moments가 함께할게요.";
 "notification.gentleReminder.body.editorial_beautiful" = "오늘은 멋진 순간을 공유하기 좋은 날일지도 몰라요.";

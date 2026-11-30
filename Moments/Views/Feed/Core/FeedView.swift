@@ -107,6 +107,10 @@ struct FeedView: View {
         AdaptiveColors(colorScheme: colorScheme)
     }
 
+    private var shouldOpenYearRecapFromPush: Bool {
+        yearRecapService.pendingOpen && yearRecapService.isAvailable
+    }
+
     private var feedHeaderHeight: CGFloat { 88 }
     private var feedSelectorHeight: CGFloat { 44 }
     private var floatingSelectorTopInset: CGFloat { feedHeaderHeight }
@@ -309,6 +313,13 @@ struct FeedView: View {
         .environmentObject(firestoreService)
         .fullScreenCover(isPresented: $showYearRecap) {
             YearRecapView()
+        }
+        // Push `year_recap`: AppRouter deja la apertura pendiente y se presenta
+        // solo cuando la config confirma que el resumen está disponible.
+        .onChange(of: shouldOpenYearRecapFromPush, initial: true) { _, shouldOpen in
+            guard shouldOpen else { return }
+            yearRecapService.consumePendingOpen()
+            showYearRecap = true
         }
         .feedPresentations(
             showNotifications: $showNotifications,

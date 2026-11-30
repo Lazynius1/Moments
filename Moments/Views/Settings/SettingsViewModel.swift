@@ -96,6 +96,12 @@ class SettingsViewModel: ObservableObject {
     func updateNotificationPreference(type: String, isEnabled: Bool) {
         guard let userId = Auth.auth().currentUser?.uid else { return }
         notificationPreferences[type] = isEnabled
+        if type == "gentleReminders" {
+            // El push de lanzamiento del resumen anual respeta este mismo interruptor.
+            Task { @MainActor in
+                YearRecapService.shared.setLaunchTopicEnabled(isEnabled)
+            }
+        }
         firestoreService.updateNotificationPreferences(userId: userId, preferences: notificationPreferences) { _ in }
     }
 }

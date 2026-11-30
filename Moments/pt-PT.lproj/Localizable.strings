@@ -3875,6 +3875,8 @@
 "notification.chatReaction.multiple" = "Reagiu com %@ às tuas mensagens";
 "notification.chatBuzz.single" = "Enviou-te um abanão";
 "notification.gentleReminder.title" = "Momentos";
+"notification.yearRecap.title" = "O teu 2026 no Moments ✨";
+"notification.yearRecap.body" = "Os teus momentos, a tua malta e a tua personalidade do ano. Vamos ver?";
 "notification.gentleReminder.body.neutral_day" = "Partilha algo do teu dia, se te apetecer.";
 "notification.gentleReminder.body.neutral_available" = "Se hoje te apetecer partilhar algo, o Moments está aqui.";
 "notification.gentleReminder.body.editorial_beautiful" = "Hoje pode ser um bom dia para partilhar algo bonito.";

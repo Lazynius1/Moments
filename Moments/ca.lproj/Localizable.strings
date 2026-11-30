@@ -3123,6 +3123,8 @@
 "notification.chatReaction.multiple" = "Ha reaccionat amb %@ als teus missatges";
 "notification.chatBuzz.single" = "T'ha enviat un brunzit";
 "notification.gentleReminder.title" = "Moments";
+"notification.yearRecap.title" = "El teu 2026 a Moments ✨";
+"notification.yearRecap.body" = "Els teus moments, la teva gent i la teva personalitat de l'any. Ho mirem?";
 "notification.gentleReminder.body.neutral_day" = "Comparteix alguna cosa del teu dia, si et ve de gust.";
 "notification.gentleReminder.body.neutral_available" = "Si avui et ve de gust compartir alguna cosa, Moments és aquí.";
 "notification.gentleReminder.body.editorial_beautiful" = "Avui pot ser un bon dia per compartir alguna cosa bonica.";

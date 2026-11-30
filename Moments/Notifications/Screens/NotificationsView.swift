@@ -465,6 +465,8 @@ struct NotificationsView: View {
             }
         case .gentleReminder:
             AppRouter.shared.navigate(to: .creator)
+        case .yearRecap:
+            AppRouter.shared.navigate(to: .yearRecap)
         case .echoSuggestion:
             // 🌊 Navigate to Echo Viewer
             if let echoId = firstNotification.echoId {

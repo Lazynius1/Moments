@@ -2938,6 +2938,8 @@
 "notification.chatReaction.multiple" = "Reageerde met %@ op je berichten";
 "notification.chatBuzz.single" = "Stuurde je een buzz";
 "notification.gentleReminder.title" = "Moments";
+"notification.yearRecap.title" = "Jouw 2026 op Moments ✨";
+"notification.yearRecap.body" = "Je momenten, je mensen en je persoonlijkheid van het jaar. Zullen we kijken?";
 "notification.gentleReminder.body.neutral_day" = "Deel iets uit je dag, als je daar zin in hebt.";
 "notification.gentleReminder.body.neutral_available" = "Als je vandaag iets wilt delen, staat Moments voor je klaar.";
 "notification.gentleReminder.body.editorial_beautiful" = "Vandaag is misschien wel een mooie dag om iets moois te delen.";

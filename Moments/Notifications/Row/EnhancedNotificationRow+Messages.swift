@@ -170,7 +170,7 @@ extension EnhancedNotificationRow {
                 )
             case .mediaModeration:
                 return AttributedString(NSLocalizedString("notifications.message.mediaModeration", comment: "Media moderation notification"))
-            case .messageReaction, .chatBuzz, .gentleReminder:
+            case .messageReaction, .chatBuzz, .gentleReminder, .yearRecap:
                 let copy = NotificationCopyResolver.resolve(firstNotification)
                 return AttributedString(copy.body ?? copy.title)
             }
@@ -278,7 +278,7 @@ extension EnhancedNotificationRow {
                 )
             case .mediaModeration:
                 return AttributedString(NSLocalizedString("notifications.message.mediaModeration", comment: "Media moderation notification"))
-            case .messageReaction, .chatBuzz, .gentleReminder:
+            case .messageReaction, .chatBuzz, .gentleReminder, .yearRecap:
                 let copy = NotificationCopyResolver.resolve(firstNotification)
                 return AttributedString(copy.body ?? copy.title)
             }

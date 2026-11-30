@@ -573,7 +573,7 @@ struct InAppBannerView: View {
             return BannerTextLines(headline: copy.title, detail: copy.body)
         }
 
-        if notification.type == .gentleReminder {
+        if notification.type == .gentleReminder || notification.type == .yearRecap {
             return BannerTextLines(headline: copy.title, detail: copy.body)
         }
 
@@ -739,6 +739,8 @@ struct InAppBannerView: View {
                UIApplication.shared.canOpenURL(url) {
                 UIApplication.shared.open(url)
             }
+        case .yearRecap:
+            AppRouter.shared.navigate(to: .yearRecap)
         default:
             navigationService.navigateToNotifications(filter: notificationsFilter(for: notification.type))
         }

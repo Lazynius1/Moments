@@ -266,6 +266,9 @@ actor NovaProfileTools {
                     if let error { continuation.resume(throwing: error) } else { continuation.resume(returning: ()) }
                 }
             }
+            if let gentleReminders = preferences["gentleReminders"] {
+                await YearRecapService.shared.setLaunchTopicEnabled(gentleReminders)
+            }
             return [
                 "success": .bool(true),
                 "preferences": .object(Dictionary(uniqueKeysWithValues: merged.map { ($0.key, .bool($0.value)) }))

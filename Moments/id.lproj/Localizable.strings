@@ -2938,6 +2938,8 @@
 "notification.chatReaction.multiple" = "Memberi reaksi %@ pada pesan-pesanmu";
 "notification.chatBuzz.single" = "Mengirimi kamu buzz";
 "notification.gentleReminder.title" = "Moments";
+"notification.yearRecap.title" = "2026-mu di Moments ✨";
+"notification.yearRecap.body" = "Momenmu, orang-orangmu, dan kepribadianmu tahun ini. Lihat yuk?";
 "notification.gentleReminder.body.neutral_day" = "Bagikan sesuatu dari harimu, kalau kamu mau.";
 "notification.gentleReminder.body.neutral_available" = "Kalau hari ini ingin berbagi sesuatu, Moments siap menemani.";
 "notification.gentleReminder.body.editorial_beautiful" = "Hari ini mungkin waktu yang tepat untuk membagikan sesuatu yang indah.";

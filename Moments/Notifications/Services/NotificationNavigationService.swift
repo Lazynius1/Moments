@@ -167,6 +167,10 @@ class NotificationNavigationService: ObservableObject {
 
         case "gentle_reminder":
             AppRouter.shared.navigate(to: .creator)
+
+        // Resumen anual: feed + reproductor (solo si sigue disponible para esta cuenta).
+        case "year_recap":
+            AppRouter.shared.navigate(to: .yearRecap)
             
         // 🔗 STORY CHAINS: Notificación cuando alguien continúa una cadena
         case "storyChainContinued":
