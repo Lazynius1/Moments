@@ -216,8 +216,9 @@ struct YearRecapPlayerView: View {
     @State private var pressStart: Date?
     @State private var holdTask: Task<Void, Never>?
     @State private var isHolding = false
+    /// Se presenta por item: la portada solo se abre cuando la imagen ya existe (con isPresented
+    /// el contenido podía evaluarse antes de tener la imagen y quedaba en negro).
     @State private var storyMedia: CreatorMedia?
-    @State private var showStoryCreator = false
     @State private var activityImage: YearRecapActivityItem?
     @State private var isPreparingShare = false
     @Environment(\.recapCanvas) private var canvas
@@ -277,21 +278,21 @@ struct YearRecapPlayerView: View {
                 music.suspend()
             }
         }
-        .fullScreenCover(isPresented: $showStoryCreator, onDismiss: {
-            storyMedia = nil
+        .fullScreenCover(item: $storyMedia, onDismiss: {
             // El creador suelta la retención de vídeo al cerrarse; el resumen sigue abierto.
             GlobalVideoManager.shared.beginPlaybackHold()
             playback.resume("share")
             music.resume()
-        }) {
-            if let storyMedia {
-                CreatorView(
-                    isCreatingStory: .constant(true),
-                    showCreatorView: $showStoryCreator,
-                    initialMedia: [storyMedia],
-                    openInStoryMode: true
-                )
-            }
+        }) { media in
+            CreatorView(
+                isCreatingStory: .constant(true),
+                showCreatorView: Binding(
+                    get: { storyMedia != nil },
+                    set: { if !$0 { storyMedia = nil } }
+                ),
+                initialMedia: [media],
+                openInStoryMode: true
+            )
         }
         .sheet(item: $activityImage, onDismiss: {
             playback.resume("share")
@@ -409,7 +410,6 @@ struct YearRecapPlayerView: View {
                     aspectRatio: .nineBySixteen,
                     recommendedAspectRatio: .nineBySixteen
                 )
-                showStoryCreator = true
             case .system:
                 activityImage = YearRecapActivityItem(image: image)
             }
