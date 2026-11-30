@@ -5182,3 +5182,23 @@ Per domande o richieste sulla privacy, contattaci a soporte@momentsapp.app o vis
 "whatsNew.privacy232.description" = "Abbiamo rafforzato la protezione dei tuoi dati e del tuo account.";
 "whatsNew.fluid232.title" = "Più rapidità e fluidità";
 "whatsNew.fluid232.description" = "Prestazioni migliori nel feed, nelle storie e nelle chat.";
+
+/* Enviar comentarios (Ajustes) */
+"feedback.settingsRow.title" = "Invia feedback";
+"feedback.settingsRow.subtitle" = "Segnala un problema o condividi un'idea";
+"feedback.title" = "Invia feedback";
+"feedback.subtitle" = "Raccontaci cosa succede. Il tuo messaggio arriva direttamente al team di Moments.";
+"feedback.type.bug.title" = "Qualcosa non funziona";
+"feedback.type.bug.subtitle" = "Errori, arresti anomali o contenuti che non si caricano";
+"feedback.type.idea.title" = "Idea o suggerimento";
+"feedback.type.idea.subtitle" = "Dicci cosa renderebbe Moments migliore";
+"feedback.type.safety.title" = "Problema di sicurezza";
+"feedback.type.safety.subtitle" = "Qualcuno a rischio, un minore in pericolo o comportamenti dannosi";
+"feedback.type.other.title" = "Altro";
+"feedback.type.other.subtitle" = "Qualsiasi altro commento sull'app";
+"feedback.message.title" = "Il tuo messaggio";
+"feedback.message.placeholder" = "Descrivi cosa è successo o cosa ti piacerebbe vedere…";
+"feedback.send" = "Invia";
+"feedback.success.title" = "Grazie per il tuo feedback";
+"feedback.success.message" = "Leggiamo ogni messaggio. Le segnalazioni di sicurezza hanno la precedenza.";
+"feedback.error" = "Invio non riuscito. Controlla la connessione e riprova.";

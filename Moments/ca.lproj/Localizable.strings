@@ -5205,3 +5205,23 @@ Per a preguntes o sol·licituds de privacitat, contacta amb nosaltres a soporte@
 "whatsNew.privacy232.description" = "Hem reforçat la protecció de les teves dades i del teu compte.";
 "whatsNew.fluid232.title" = "Més ràpid i fluid";
 "whatsNew.fluid232.description" = "Millores de rendiment al feed, les històries i els xats.";
+
+/* Enviar comentarios (Ajustes) */
+"feedback.settingsRow.title" = "Enviar comentaris";
+"feedback.settingsRow.subtitle" = "Informa d'un problema o comparteix una idea";
+"feedback.title" = "Enviar comentaris";
+"feedback.subtitle" = "Explica'ns què passa. El teu missatge arriba directament a l'equip de Moments.";
+"feedback.type.bug.title" = "Alguna cosa no funciona";
+"feedback.type.bug.subtitle" = "Errors, tancaments o coses que no carreguen";
+"feedback.type.idea.title" = "Idea o suggeriment";
+"feedback.type.idea.subtitle" = "Digues-nos què faria Moments millor";
+"feedback.type.safety.title" = "Problema de seguretat";
+"feedback.type.safety.subtitle" = "Algú en risc, un menor en perill o conductes perjudicials";
+"feedback.type.other.title" = "Una altra cosa";
+"feedback.type.other.subtitle" = "Qualsevol altre comentari sobre l'app";
+"feedback.message.title" = "El teu missatge";
+"feedback.message.placeholder" = "Descriu què ha passat o què t'agradaria veure…";
+"feedback.send" = "Enviar";
+"feedback.success.title" = "Gràcies pels teus comentaris";
+"feedback.success.message" = "Llegim tots els missatges. Els de seguretat es revisen primer.";
+"feedback.error" = "No s'ha pogut enviar. Revisa la connexió i torna-ho a provar.";

@@ -5957,3 +5957,23 @@ Para dúvidas ou solicitações sobre privacidade, contacta-nos pelo e-mail supo
 "whatsNew.privacy232.description" = "Reforçámos a proteção dos teus dados e da tua conta.";
 "whatsNew.fluid232.title" = "Mais rápido e fluido";
 "whatsNew.fluid232.description" = "Melhorias de desempenho no feed, nas histórias e nas conversas.";
+
+/* Enviar comentarios (Ajustes) */
+"feedback.settingsRow.title" = "Enviar comentários";
+"feedback.settingsRow.subtitle" = "Comunica um problema ou partilha uma ideia";
+"feedback.title" = "Enviar comentários";
+"feedback.subtitle" = "Diz-nos o que se passa. A tua mensagem chega diretamente à equipa do Moments.";
+"feedback.type.bug.title" = "Algo não funciona";
+"feedback.type.bug.subtitle" = "Erros, falhas ou coisas que não carregam";
+"feedback.type.idea.title" = "Ideia ou sugestão";
+"feedback.type.idea.subtitle" = "Diz-nos o que tornaria o Moments melhor";
+"feedback.type.safety.title" = "Problema de segurança";
+"feedback.type.safety.subtitle" = "Alguém em risco, um menor em perigo ou comportamentos prejudiciais";
+"feedback.type.other.title" = "Outra coisa";
+"feedback.type.other.subtitle" = "Qualquer outro comentário sobre a app";
+"feedback.message.title" = "A tua mensagem";
+"feedback.message.placeholder" = "Descreve o que aconteceu ou o que gostarias de ver…";
+"feedback.send" = "Enviar";
+"feedback.success.title" = "Obrigado pelos teus comentários";
+"feedback.success.message" = "Lemos todas as mensagens. As de segurança são revistas primeiro.";
+"feedback.error" = "Não foi possível enviar. Verifica a ligação e tenta novamente.";

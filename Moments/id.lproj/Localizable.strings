@@ -4919,3 +4919,23 @@ Anda dapat mengubah izin ini di Pengaturan iOS. Jika izin dinonaktifkan, beberap
 "whatsNew.privacy232.description" = "Kami memperkuat perlindungan data dan akunmu.";
 "whatsNew.fluid232.title" = "Lebih cepat dan lancar";
 "whatsNew.fluid232.description" = "Peningkatan performa di feed, story, dan chat.";
+
+/* Enviar comentarios (Ajustes) */
+"feedback.settingsRow.title" = "Kirim Masukan";
+"feedback.settingsRow.subtitle" = "Laporkan masalah atau bagikan ide";
+"feedback.title" = "Kirim Masukan";
+"feedback.subtitle" = "Ceritakan apa yang terjadi. Pesanmu langsung sampai ke tim Moments.";
+"feedback.type.bug.title" = "Ada yang tidak berfungsi";
+"feedback.type.bug.subtitle" = "Error, aplikasi tertutup, atau konten tidak termuat";
+"feedback.type.idea.title" = "Ide atau saran";
+"feedback.type.idea.subtitle" = "Beri tahu kami apa yang bisa membuat Moments lebih baik";
+"feedback.type.safety.title" = "Masalah keamanan";
+"feedback.type.safety.subtitle" = "Seseorang dalam bahaya, anak di bawah umur terancam, atau perilaku berbahaya";
+"feedback.type.other.title" = "Hal lain";
+"feedback.type.other.subtitle" = "Komentar lain tentang aplikasi";
+"feedback.message.title" = "Pesanmu";
+"feedback.message.placeholder" = "Jelaskan apa yang terjadi atau apa yang ingin kamu lihat…";
+"feedback.send" = "Kirim";
+"feedback.success.title" = "Terima kasih atas masukanmu";
+"feedback.success.message" = "Kami membaca setiap pesan. Laporan keamanan ditinjau lebih dulu.";
+"feedback.error" = "Gagal mengirim. Periksa koneksimu lalu coba lagi.";

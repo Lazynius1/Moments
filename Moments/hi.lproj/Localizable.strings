@@ -4919,3 +4919,23 @@
 "whatsNew.privacy232.description" = "हमने आपके डेटा और अकाउंट की सुरक्षा मज़बूत की है।";
 "whatsNew.fluid232.title" = "ज़्यादा तेज़ और सहज";
 "whatsNew.fluid232.description" = "फ़ीड, स्टोरी और चैट में बेहतर परफ़ॉर्मेंस।";
+
+/* Enviar comentarios (Ajustes) */
+"feedback.settingsRow.title" = "फ़ीडबैक भेजें";
+"feedback.settingsRow.subtitle" = "कोई समस्या बताएँ या आइडिया शेयर करें";
+"feedback.title" = "फ़ीडबैक भेजें";
+"feedback.subtitle" = "हमें बताएँ क्या हो रहा है। आपका मैसेज सीधे Moments टीम तक पहुँचता है।";
+"feedback.type.bug.title" = "कुछ काम नहीं कर रहा";
+"feedback.type.bug.subtitle" = "एरर, क्रैश या चीज़ें जो लोड नहीं होतीं";
+"feedback.type.idea.title" = "आइडिया या सुझाव";
+"feedback.type.idea.subtitle" = "बताएँ किस चीज़ से Moments बेहतर होगा";
+"feedback.type.safety.title" = "सुरक्षा से जुड़ी चिंता";
+"feedback.type.safety.subtitle" = "कोई खतरे में है, कोई नाबालिग जोखिम में है या नुकसानदेह व्यवहार";
+"feedback.type.other.title" = "कुछ और";
+"feedback.type.other.subtitle" = "ऐप के बारे में कोई और टिप्पणी";
+"feedback.message.title" = "आपका मैसेज";
+"feedback.message.placeholder" = "बताएँ क्या हुआ या आप क्या देखना चाहेंगे…";
+"feedback.send" = "भेजें";
+"feedback.success.title" = "फ़ीडबैक के लिए धन्यवाद";
+"feedback.success.message" = "हम हर मैसेज पढ़ते हैं। सुरक्षा रिपोर्ट पहले देखी जाती हैं।";
+"feedback.error" = "भेजा नहीं जा सका। अपना कनेक्शन जाँचें और फिर से कोशिश करें।";

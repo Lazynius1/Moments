@@ -4919,3 +4919,23 @@ Je kunt deze toestemmingen wijzigen in de iOS-instellingen. Als je ze uitschakel
 "whatsNew.privacy232.description" = "We hebben de bescherming van je gegevens en account versterkt.";
 "whatsNew.fluid232.title" = "Sneller en soepeler";
 "whatsNew.fluid232.description" = "Betere prestaties in de feed, verhalen en chats.";
+
+/* Enviar comentarios (Ajustes) */
+"feedback.settingsRow.title" = "Feedback sturen";
+"feedback.settingsRow.subtitle" = "Meld een probleem of deel een idee";
+"feedback.title" = "Feedback sturen";
+"feedback.subtitle" = "Vertel ons wat er aan de hand is. Je bericht gaat direct naar het Moments-team.";
+"feedback.type.bug.title" = "Iets werkt niet";
+"feedback.type.bug.subtitle" = "Fouten, crashes of dingen die niet laden";
+"feedback.type.idea.title" = "Idee of suggestie";
+"feedback.type.idea.subtitle" = "Vertel ons wat Moments beter zou maken";
+"feedback.type.safety.title" = "Veiligheidsprobleem";
+"feedback.type.safety.subtitle" = "Iemand in gevaar, een minderjarige in nood of schadelijk gedrag";
+"feedback.type.other.title" = "Iets anders";
+"feedback.type.other.subtitle" = "Elke andere opmerking over de app";
+"feedback.message.title" = "Je bericht";
+"feedback.message.placeholder" = "Beschrijf wat er gebeurde of wat je graag zou zien…";
+"feedback.send" = "Versturen";
+"feedback.success.title" = "Bedankt voor je feedback";
+"feedback.success.message" = "We lezen elk bericht. Veiligheidsmeldingen bekijken we eerst.";
+"feedback.error" = "Versturen mislukt. Controleer je verbinding en probeer het opnieuw.";

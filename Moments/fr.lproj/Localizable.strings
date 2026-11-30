@@ -5182,3 +5182,23 @@ Pour toute question ou demande relative à la confidentialité, contactez-nous �
 "whatsNew.privacy232.description" = "Nous avons renforcé la protection de tes données et de ton compte.";
 "whatsNew.fluid232.title" = "Plus rapide et fluide";
 "whatsNew.fluid232.description" = "Meilleures performances dans le fil, les stories et les chats.";
+
+/* Enviar comentarios (Ajustes) */
+"feedback.settingsRow.title" = "Envoyer un avis";
+"feedback.settingsRow.subtitle" = "Signale un problème ou partage une idée";
+"feedback.title" = "Envoyer un avis";
+"feedback.subtitle" = "Dis-nous ce qui se passe. Ton message arrive directement à l'équipe Moments.";
+"feedback.type.bug.title" = "Quelque chose ne marche pas";
+"feedback.type.bug.subtitle" = "Erreurs, plantages ou contenus qui ne chargent pas";
+"feedback.type.idea.title" = "Idée ou suggestion";
+"feedback.type.idea.subtitle" = "Dis-nous ce qui rendrait Moments meilleur";
+"feedback.type.safety.title" = "Problème de sécurité";
+"feedback.type.safety.subtitle" = "Quelqu'un en danger, un mineur menacé ou un comportement nuisible";
+"feedback.type.other.title" = "Autre chose";
+"feedback.type.other.subtitle" = "Tout autre commentaire sur l'app";
+"feedback.message.title" = "Ton message";
+"feedback.message.placeholder" = "Décris ce qui s'est passé ou ce que tu aimerais voir…";
+"feedback.send" = "Envoyer";
+"feedback.success.title" = "Merci pour ton avis";
+"feedback.success.message" = "Nous lisons chaque message. Les signalements de sécurité sont traités en priorité.";
+"feedback.error" = "Échec de l'envoi. Vérifie ta connexion et réessaie.";

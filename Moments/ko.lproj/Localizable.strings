@@ -4919,3 +4919,23 @@
 "whatsNew.privacy232.description" = "데이터와 계정 보호를 강화했어요.";
 "whatsNew.fluid232.title" = "더 빠르고 부드럽게";
 "whatsNew.fluid232.description" = "피드, 스토리, 채팅 성능을 개선했어요.";
+
+/* Enviar comentarios (Ajustes) */
+"feedback.settingsRow.title" = "의견 보내기";
+"feedback.settingsRow.subtitle" = "문제를 신고하거나 아이디어를 공유하세요";
+"feedback.title" = "의견 보내기";
+"feedback.subtitle" = "무슨 일인지 알려 주세요. 메시지는 Moments 팀에 바로 전달돼요.";
+"feedback.type.bug.title" = "뭔가 작동하지 않아요";
+"feedback.type.bug.subtitle" = "오류, 앱 종료 또는 로드되지 않는 항목";
+"feedback.type.idea.title" = "아이디어 또는 제안";
+"feedback.type.idea.subtitle" = "Moments를 더 좋게 만들 방법을 알려 주세요";
+"feedback.type.safety.title" = "안전 문제";
+"feedback.type.safety.subtitle" = "위험에 처한 사람, 위험한 상황의 미성년자 또는 유해한 행동";
+"feedback.type.other.title" = "기타";
+"feedback.type.other.subtitle" = "앱에 대한 기타 의견";
+"feedback.message.title" = "메시지";
+"feedback.message.placeholder" = "무슨 일이 있었는지 또는 원하는 기능을 적어 주세요…";
+"feedback.send" = "보내기";
+"feedback.success.title" = "의견 감사합니다";
+"feedback.success.message" = "모든 메시지를 읽고 있어요. 안전 관련 신고는 가장 먼저 검토해요.";
+"feedback.error" = "보내지 못했어요. 연결을 확인하고 다시 시도해 주세요.";

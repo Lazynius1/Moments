@@ -5136,3 +5136,23 @@ For privacy questions or requests, contact us at soporte@momentsapp.app or visit
 "whatsNew.privacy232.description" = "We've strengthened the protection of your data and account.";
 "whatsNew.fluid232.title" = "Faster and smoother";
 "whatsNew.fluid232.description" = "Performance improvements in the feed, stories and chats.";
+
+/* Enviar comentarios (Ajustes) */
+"feedback.settingsRow.title" = "Send Feedback";
+"feedback.settingsRow.subtitle" = "Report a problem or share an idea";
+"feedback.title" = "Send Feedback";
+"feedback.subtitle" = "Tell us what's going on. Your message goes straight to the Moments team.";
+"feedback.type.bug.title" = "Something isn't working";
+"feedback.type.bug.subtitle" = "Errors, crashes or things that don't load";
+"feedback.type.idea.title" = "Idea or suggestion";
+"feedback.type.idea.subtitle" = "Tell us what would make Moments better";
+"feedback.type.safety.title" = "Safety concern";
+"feedback.type.safety.subtitle" = "Someone at risk, a minor in danger or harmful behavior";
+"feedback.type.other.title" = "Something else";
+"feedback.type.other.subtitle" = "Any other comment about the app";
+"feedback.message.title" = "Your message";
+"feedback.message.placeholder" = "Describe what happened or what you'd like to see…";
+"feedback.send" = "Send";
+"feedback.success.title" = "Thanks for your feedback";
+"feedback.success.message" = "We read every message. Safety reports are reviewed first.";
+"feedback.error" = "Couldn't send it. Check your connection and try again.";

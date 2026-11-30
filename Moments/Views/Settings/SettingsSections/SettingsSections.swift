@@ -1620,6 +1620,7 @@ struct NotificationsSection: View {
 struct HelpSection: View {
     @Binding var route: SettingsRoute?
     @State private var requiresPrivacyOptions = false
+    @State private var showFeedback = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -1634,11 +1635,10 @@ struct HelpSection: View {
                 action: { if let url = URL(string: "https://momentsapp.app/help") { UIApplication.shared.open(url) } },
                 isExternal: true)
 
-            SettingsRow(icon: "exclamationmark.triangle",
-                title: NSLocalizedString("settings.sections.reportProblem", comment: "Report a Problem"),
-                subtitle: NSLocalizedString("settings.sections.reportProblem.subtitle", comment: "Let us know if something isn't working"),
-                action: { if let url = URL(string: "https://momentsapp.app/report") { UIApplication.shared.open(url) } },
-                isExternal: true)
+            SettingsRow(icon: "exclamationmark.bubble",
+                title: NSLocalizedString("feedback.settingsRow.title", comment: "Send Feedback"),
+                subtitle: NSLocalizedString("feedback.settingsRow.subtitle", comment: "Report a problem or share an idea"),
+                action: { showFeedback = true })
 
             SettingsRow(icon: "doc.text",
                 title: NSLocalizedString("settings.sections.termsOfUse", comment: "Terms of Use"),
@@ -1665,6 +1665,9 @@ struct HelpSection: View {
         .onAppear {
             // Actualizar el estado al cargar la vista
             requiresPrivacyOptions = UserMessagingPlatform.ConsentInformation.shared.privacyOptionsRequirementStatus == .required
+        }
+        .sheet(isPresented: $showFeedback) {
+            FeedbackSheet()
         }
     }
 }

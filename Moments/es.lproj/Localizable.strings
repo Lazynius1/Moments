@@ -5157,3 +5157,23 @@ Para preguntas o solicitudes de privacidad, contacta con nosotros en soporte@mom
 "whatsNew.privacy232.description" = "Reforzamos la protección de tus datos y de tu cuenta.";
 "whatsNew.fluid232.title" = "Más rápido y fluido";
 "whatsNew.fluid232.description" = "Mejoras de rendimiento en el feed, las historias y los chats.";
+
+/* Enviar comentarios (Ajustes) */
+"feedback.settingsRow.title" = "Enviar comentarios";
+"feedback.settingsRow.subtitle" = "Informa de un problema o comparte una idea";
+"feedback.title" = "Enviar comentarios";
+"feedback.subtitle" = "Cuéntanos qué pasa. Tu mensaje llega directamente al equipo de Moments.";
+"feedback.type.bug.title" = "Algo no funciona";
+"feedback.type.bug.subtitle" = "Errores, cierres o cosas que no cargan";
+"feedback.type.idea.title" = "Idea o sugerencia";
+"feedback.type.idea.subtitle" = "Dinos qué haría Moments mejor";
+"feedback.type.safety.title" = "Problema de seguridad";
+"feedback.type.safety.subtitle" = "Alguien en riesgo, un menor en peligro o conductas dañinas";
+"feedback.type.other.title" = "Otra cosa";
+"feedback.type.other.subtitle" = "Cualquier otro comentario sobre la app";
+"feedback.message.title" = "Tu mensaje";
+"feedback.message.placeholder" = "Describe qué ha pasado o qué te gustaría ver…";
+"feedback.send" = "Enviar";
+"feedback.success.title" = "Gracias por tus comentarios";
+"feedback.success.message" = "Leemos todos los mensajes. Los de seguridad se revisan primero.";
+"feedback.error" = "No se ha podido enviar. Revisa tu conexión e inténtalo de nuevo.";

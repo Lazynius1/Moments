@@ -4919,3 +4919,23 @@
 "whatsNew.privacy232.description" = "加強保護你的資料與帳號。";
 "whatsNew.fluid232.title" = "更快、更流暢";
 "whatsNew.fluid232.description" = "提升動態消息、限時動態和聊天的效能。";
+
+/* Enviar comentarios (Ajustes) */
+"feedback.settingsRow.title" = "傳送意見回饋";
+"feedback.settingsRow.subtitle" = "回報問題或分享想法";
+"feedback.title" = "傳送意見回饋";
+"feedback.subtitle" = "告訴我們發生了什麼事。你的訊息會直接送到 Moments 團隊。";
+"feedback.type.bug.title" = "有功能無法正常運作";
+"feedback.type.bug.subtitle" = "錯誤、當機或無法載入的內容";
+"feedback.type.idea.title" = "想法或建議";
+"feedback.type.idea.subtitle" = "告訴我們怎樣能讓 Moments 更好";
+"feedback.type.safety.title" = "安全疑慮";
+"feedback.type.safety.subtitle" = "有人身處危險、未成年人遭受威脅或有害行為";
+"feedback.type.other.title" = "其他";
+"feedback.type.other.subtitle" = "關於 App 的其他意見";
+"feedback.message.title" = "你的訊息";
+"feedback.message.placeholder" = "描述發生了什麼事，或你希望看到的功能…";
+"feedback.send" = "傳送";
+"feedback.success.title" = "感謝你的意見回饋";
+"feedback.success.message" = "我們會閱讀每一則訊息，並優先處理安全相關回報。";
+"feedback.error" = "無法傳送。請檢查網路連線後再試一次。";

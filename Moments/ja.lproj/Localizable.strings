@@ -4919,3 +4919,23 @@ iOSの設定から、これらのアクセス許可を変更できます。オ�
 "whatsNew.privacy232.description" = "データとアカウントの保護を強化しました。";
 "whatsNew.fluid232.title" = "より速く、なめらかに";
 "whatsNew.fluid232.description" = "フィード、ストーリー、チャットのパフォーマンスを改善しました。";
+
+/* Enviar comentarios (Ajustes) */
+"feedback.settingsRow.title" = "フィードバックを送信";
+"feedback.settingsRow.subtitle" = "問題の報告やアイデアの共有";
+"feedback.title" = "フィードバックを送信";
+"feedback.subtitle" = "どんなことでも教えてください。メッセージはMomentsチームに直接届きます。";
+"feedback.type.bug.title" = "うまく動かない";
+"feedback.type.bug.subtitle" = "エラー、クラッシュ、読み込まないもの";
+"feedback.type.idea.title" = "アイデア・提案";
+"feedback.type.idea.subtitle" = "Momentsをもっと良くするアイデア";
+"feedback.type.safety.title" = "安全上の懸念";
+"feedback.type.safety.subtitle" = "危険にさらされている人、未成年者への危険、有害な行為";
+"feedback.type.other.title" = "その他";
+"feedback.type.other.subtitle" = "アプリに関するその他のご意見";
+"feedback.message.title" = "メッセージ";
+"feedback.message.placeholder" = "何が起きたか、どんな機能がほしいかを書いてください…";
+"feedback.send" = "送信";
+"feedback.success.title" = "フィードバックありがとうございます";
+"feedback.success.message" = "すべてのメッセージを読んでいます。安全に関する報告は最優先で確認します。";
+"feedback.error" = "送信できませんでした。接続を確認してもう一度お試しください。";

@@ -4919,3 +4919,23 @@ Bu izinleri iOS Ayarları’ndan değiştirebilirsiniz. İzinleri kapatırsanız
 "whatsNew.privacy232.description" = "Verilerinin ve hesabının korumasını güçlendirdik.";
 "whatsNew.fluid232.title" = "Daha hızlı ve akıcı";
 "whatsNew.fluid232.description" = "Akış, hikâyeler ve sohbetlerde performans iyileştirmeleri.";
+
+/* Enviar comentarios (Ajustes) */
+"feedback.settingsRow.title" = "Geri bildirim gönder";
+"feedback.settingsRow.subtitle" = "Bir sorun bildir veya fikrini paylaş";
+"feedback.title" = "Geri bildirim gönder";
+"feedback.subtitle" = "Neler olduğunu anlat. Mesajın doğrudan Moments ekibine ulaşır.";
+"feedback.type.bug.title" = "Bir şey çalışmıyor";
+"feedback.type.bug.subtitle" = "Hatalar, çökmeler veya yüklenmeyen şeyler";
+"feedback.type.idea.title" = "Fikir veya öneri";
+"feedback.type.idea.subtitle" = "Moments'ı neyin daha iyi yapacağını söyle";
+"feedback.type.safety.title" = "Güvenlik endişesi";
+"feedback.type.safety.subtitle" = "Risk altında biri, tehlikedeki bir çocuk veya zararlı davranış";
+"feedback.type.other.title" = "Başka bir şey";
+"feedback.type.other.subtitle" = "Uygulama hakkında diğer yorumlar";
+"feedback.message.title" = "Mesajın";
+"feedback.message.placeholder" = "Ne olduğunu veya ne görmek istediğini anlat…";
+"feedback.send" = "Gönder";
+"feedback.success.title" = "Geri bildirimin için teşekkürler";
+"feedback.success.message" = "Her mesajı okuyoruz. Güvenlik bildirimlerine öncelik veriyoruz.";
+"feedback.error" = "Gönderilemedi. Bağlantını kontrol edip tekrar dene.";

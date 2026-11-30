@@ -2336,6 +2336,21 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Comentarios enviados desde Ajustes → «Enviar comentarios» (solo los lee el panel con Admin SDK).
+    match /feedback/{feedbackId} {
+      allow read, update, delete: if false;
+      allow create: if request.auth != null
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.category in ['bug', 'idea', 'safety', 'other']
+        && request.resource.data.message is string
+        && request.resource.data.message.size() > 0
+        && request.resource.data.message.size() <= 4000
+        && request.resource.data.platform in ['ios', 'android']
+        && request.resource.data.status == 'new'
+        && request.resource.data.keys().hasOnly(['userId', 'category', 'message', 'platform', 'appVersion',
+             'osVersion', 'device', 'locale', 'status', 'priority', 'createdAt']);
+    }
+
     match /moderationLogs/{logId} {
       allow read: if false;
       allow create: if request.auth != null;

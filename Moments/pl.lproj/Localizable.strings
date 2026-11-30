@@ -4919,3 +4919,23 @@ Możesz zmienić te uprawnienia w ustawieniach iOS. Jeśli je wyłączysz, niekt
 "whatsNew.privacy232.description" = "Wzmocniliśmy ochronę Twoich danych i konta.";
 "whatsNew.fluid232.title" = "Szybciej i płynniej";
 "whatsNew.fluid232.description" = "Lepsza wydajność kanału, relacji i czatów.";
+
+/* Enviar comentarios (Ajustes) */
+"feedback.settingsRow.title" = "Wyślij opinię";
+"feedback.settingsRow.subtitle" = "Zgłoś problem lub podziel się pomysłem";
+"feedback.title" = "Wyślij opinię";
+"feedback.subtitle" = "Powiedz nam, co się dzieje. Twoja wiadomość trafi prosto do zespołu Moments.";
+"feedback.type.bug.title" = "Coś nie działa";
+"feedback.type.bug.subtitle" = "Błędy, awarie lub rzeczy, które się nie ładują";
+"feedback.type.idea.title" = "Pomysł lub sugestia";
+"feedback.type.idea.subtitle" = "Powiedz nam, co ulepszyłoby Moments";
+"feedback.type.safety.title" = "Problem z bezpieczeństwem";
+"feedback.type.safety.subtitle" = "Ktoś w niebezpieczeństwie, zagrożone dziecko lub szkodliwe zachowanie";
+"feedback.type.other.title" = "Coś innego";
+"feedback.type.other.subtitle" = "Każdy inny komentarz o aplikacji";
+"feedback.message.title" = "Twoja wiadomość";
+"feedback.message.placeholder" = "Opisz, co się stało lub co chciałbyś zobaczyć…";
+"feedback.send" = "Wyślij";
+"feedback.success.title" = "Dzięki za opinię";
+"feedback.success.message" = "Czytamy każdą wiadomość. Zgłoszenia dotyczące bezpieczeństwa sprawdzamy najpierw.";
+"feedback.error" = "Nie udało się wysłać. Sprawdź połączenie i spróbuj ponownie.";
