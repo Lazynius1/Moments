@@ -341,6 +341,7 @@ struct ProfileView: View {
     @Namespace private var profileZoomNamespace
     @State private var editingMoment: Moment? = nil
     @State private var pendingDeleteMoment: Moment? = nil
+    @State private var showYearRecap = false
     enum UserListType: Identifiable {
         case visits
         case followers
@@ -405,12 +406,16 @@ struct ProfileView: View {
                         incognitoModeService: incognitoModeService,
                         isIncognitoActive: incognitoModeService.isActive,
                         editingMoment: $editingMoment,
-                        pendingDeleteMoment: $pendingDeleteMoment
+                        pendingDeleteMoment: $pendingDeleteMoment,
+                        onOpenYearRecap: { showYearRecap = true }
                     )
                     .frame(maxWidth: .infinity)
                     .environmentObject(heroCoordinator)
                 }
                 .ignoresSafeArea(edges: .top)
+                .fullScreenCover(isPresented: $showYearRecap) {
+                    YearRecapView()
+                }
                 .fullScreenCover(isPresented: $isShowingSettings) {
                     SettingsView()
                         .environmentObject(authService)
@@ -560,6 +565,7 @@ struct ProfileView: View {
                         socialConnectionsRoute = SocialConnectionsRoute(initialTab: .visits)
                     }
                     incognitoModeService.loadState()
+                    YearRecapService.shared.refreshAvailability()
                     if let authListener { Auth.auth().removeStateDidChangeListener(authListener) }
                     authListener = Auth.auth().addStateDidChangeListener { _, user in
                         if let userId = user?.uid {

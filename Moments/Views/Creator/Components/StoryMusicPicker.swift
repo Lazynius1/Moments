@@ -88,13 +88,13 @@ enum StoryMusicCatalog {
         try await request("getStoryMusicTrack", body: ["trackId": trackId].merging(storyId.map { ["storyId": $0] } ?? [:]) { _, new in new })
     }
 
-    static func request<T: Decodable>(_ function: String, body: [String: Any]) async throws -> T {
+    static func request<T: Decodable>(_ function: String, body: [String: Any], timeout: TimeInterval = 20) async throws -> T {
         guard let user = Auth.auth().currentUser else { throw CatalogError.unauthorized }
         guard let project = FirebaseApp.app()?.options.projectID,
               let url = URL(string: "https://europe-southwest1-\(project).cloudfunctions.net/\(function)") else { throw CatalogError.unavailable }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
-        request.timeoutInterval = 20
+        request.timeoutInterval = timeout
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("Bearer \(try await user.getIDToken())", forHTTPHeaderField: "Authorization")
         request.httpBody = try JSONSerialization.data(withJSONObject: body)

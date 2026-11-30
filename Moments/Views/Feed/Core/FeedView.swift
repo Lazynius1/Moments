@@ -100,6 +100,8 @@ struct FeedView: View {
     @State private var pendingEchoInvitationRoute: FeedEchoInvitationRoute?
     @State private var pendingEchoesListener: ListenerRegistration?
     @State private var timeUpdateTimer: Timer?
+    @State private var showYearRecap = false
+    @ObservedObject private var yearRecapService = YearRecapService.shared
 
     private var adaptiveColors: AdaptiveColors {
         AdaptiveColors(colorScheme: colorScheme)
@@ -233,6 +235,9 @@ struct FeedView: View {
                 }
 
                 WhatsNewPresentationCoordinator.shared.feedBecameActive()
+
+                // Resumen anual: interruptor remoto cacheado (no lee Firestore en cada aparición).
+                YearRecapService.shared.refreshAvailability()
             }
         .onDisappear {
             WhatsNewPresentationCoordinator.shared.feedBecameInactive()
@@ -302,6 +307,9 @@ struct FeedView: View {
             }
         }
         .environmentObject(firestoreService)
+        .fullScreenCover(isPresented: $showYearRecap) {
+            YearRecapView()
+        }
         .feedPresentations(
             showNotifications: $showNotifications,
             showNova: $showNova,
@@ -596,8 +604,10 @@ struct FeedView: View {
                         userId: userId,
                         anchorFrame: frame
                     )
-                }
+                },
+                onOpenYearRecap: { showYearRecap = true }
             )
+            .animation(MotionPolicy.animation(MotionPolicy.Spring.row, value: yearRecapService.isAvailable), value: yearRecapService.isAvailable)
             .offset(y: isFeedHeaderHidden ? -(feedHeaderHeight + 20) : 0)
             .opacity(isFeedHeaderHidden ? 0 : 1)
             .allowsHitTesting(!isFeedHeaderHidden)

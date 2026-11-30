@@ -89,6 +89,8 @@ struct ModernProfileContentView: View {
     let isIncognitoActive: Bool
     @Binding var editingMoment: Moment?
     @Binding var pendingDeleteMoment: Moment?
+    /// Resumen anual: tarjeta encima de las pestañas mientras esté disponible.
+    var onOpenYearRecap: () -> Void = {}
     @StateObject private var savedMomentsViewModel = SavedMomentsViewModel()  // ✅ NUEVO: Guardados
     @State private var showingFullInfo = false // ✅ NUEVO: Para expandir intereses dentro del bloque social
     @EnvironmentObject private var heroCoordinator: ProfileGridHeroTransitionCoordinator
@@ -208,6 +210,10 @@ struct ModernProfileContentView: View {
                             isCompact: true
                         )
                         .padding(.bottom, 6)
+
+                        YearRecapProfileBanner(action: onOpenYearRecap)
+                            .padding(.horizontal, 20)
+                            .padding(.bottom, 10)
 
                         if viewModel.isRefreshing {
                             ModernRefreshIndicator()

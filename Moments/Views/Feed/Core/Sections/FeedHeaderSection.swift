@@ -38,6 +38,8 @@ struct FeedHeaderBar: View {
     let storyZoomNamespace: Namespace.ID
     let onOpenStory: (String) -> Void
     let onPreviewStory: (String, CGRect) -> Void
+    /// Resumen anual: primera burbuja de la fila mientras esté disponible.
+    var onOpenYearRecap: () -> Void = {}
 
     /// Ancho medido de los iconos. La fila pasa por debajo; el fundido los tapa.
     @State private var chromeWidth: CGFloat = 160
@@ -71,6 +73,8 @@ struct FeedHeaderBar: View {
             } else {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 10) {
+                        YearRecapTrayBubble(action: onOpenYearRecap)
+
                         YourStoryCircleWithProgress(
                             hasStory: storyRingCoordinator.storyUsers.first?.userId == Auth.auth().currentUser?.uid
                                 ? (storyRingCoordinator.storyUsers.first?.hasStory ?? false) : false,
