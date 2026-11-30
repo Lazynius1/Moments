@@ -1,5 +1,6 @@
 import Foundation
 import UIKit
+import FirebaseAuth
 
 // MARK: - Data Models
 struct AppealRequest: Codable {
@@ -80,6 +81,18 @@ class AppealService: ObservableObject {
     private let baseURL = "https://moment-admin-panel.vercel.app" // 🔧 CAMBIAR POR TU URL
     
     init() {}
+
+    /// Añade el ID token del usuario con sesión iniciada. Si no hay sesión o no se puede
+    /// obtener el token, la petición se envía igualmente sin cabecera.
+    private func authorized(_ request: URLRequest) async -> URLRequest {
+        guard let user = Auth.auth().currentUser,
+              let token = try? await user.getIDToken() else {
+            return request
+        }
+        var request = request
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        return request
+    }
     
     func submitAppeal(
         userId: String,
@@ -143,6 +156,7 @@ class AppealService: ObservableObject {
         } catch {
             throw AppealError.encodingError
         }
+        request = await authorized(request)
         
         // Realizar petición
         do {
@@ -384,6 +398,7 @@ extension AppealService {
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try JSONEncoder().encode(reviewRequest)
+        request = await authorized(request)
 
         do {
             let (data, response) = try await URLSession.shared.data(for: request)
@@ -450,6 +465,7 @@ extension AppealService {
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request = await authorized(request)
         
         // Realizar petición
         do {
@@ -507,6 +523,7 @@ extension AppealService {
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request = await authorized(request)
         
         // Realizar petición
         do {
@@ -555,7 +572,8 @@ extension AppealService {
             throw AppealError.invalidURL
         }
 
-        let (data, response) = try await URLSession.shared.data(for: URLRequest(url: url))
+        let request = await authorized(URLRequest(url: url))
+        let (data, response) = try await URLSession.shared.data(for: request)
 
         guard let httpResponse = response as? HTTPURLResponse else {
             throw AppealError.invalidResponse
