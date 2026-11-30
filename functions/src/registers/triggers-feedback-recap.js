@@ -31,7 +31,7 @@ const onFeedbackCreated = onDocumentCreated(
 // Lanzamiento del resumen anual: un único envío al tema al que se suscriben las versiones que
 // ya lo incluyen (las antiguas no tienen los textos y verían las claves sin traducir).
 const sendYearRecapLaunchPush = onSchedule(
-  {schedule: '0 10 12 12 *', timeZone: 'Europe/Madrid', retry: false},
+  {schedule: '0 10 12 12 *', timeZone: 'Europe/Madrid', region: 'us-central1', retry: false},
   async () => {
     const ref = admin.firestore().doc('appConfig/yearRecap');
     const snap = await ref.get();
