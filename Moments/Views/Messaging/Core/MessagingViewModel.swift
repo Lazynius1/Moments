@@ -28,6 +28,10 @@ class MessagingViewModel: ObservableObject {
     @Published var isSearchingContent: Bool = false
     @Published private(set) var participantStates: [String: InboxParticipantState] = [:]
     @Published private(set) var draftTexts: [String: String] = [:]
+    /// Paginación del inbox directo (ventana viva + páginas antiguas en ChatService).
+    @Published private(set) var canLoadMoreConversations = false
+    @Published private(set) var isLoadingMoreConversations = false
+    @Published private(set) var loadedConversationPages = 0
 
     private let chatService = ChatService.shared
     private let messageRequestService = MessageRequestService()
@@ -303,6 +307,7 @@ class MessagingViewModel: ObservableObject {
                     self.applyingInboxSnapshot(active, to: &self.conversations)
                     self.applyingInboxSnapshot(archived, to: &self.archivedConversations)
                     self.hasUnreadMessages = (active + archived).contains { !($0.readStatus[userId] ?? true) }
+                    self.canLoadMoreConversations = self.chatService.directInboxHasMore(for: userId)
                     self.errorMessage = nil
 
                     LocalPersistenceService.shared.saveConversations(active + archived, sync: self.isFirstFetch)
@@ -319,6 +324,25 @@ class MessagingViewModel: ObservableObject {
                             error.localizedDescription
                         )
                     }
+                }
+            }
+        }
+    }
+
+    /// Siguiente página antigua del inbox directo; llega fusionada por `fetchConversations`.
+    func loadMoreConversationsIfNeeded() {
+        guard let userId = Auth.auth().currentUser?.uid,
+              hasLoadedConversations,
+              !isLoadingMoreConversations,
+              chatService.directInboxHasMore(for: userId) else { return }
+        isLoadingMoreConversations = true
+        chatService.loadMoreDirectConversations(for: userId) { [weak self] loaded in
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                self.isLoadingMoreConversations = false
+                self.canLoadMoreConversations = self.chatService.directInboxHasMore(for: userId)
+                if loaded {
+                    self.loadedConversationPages += 1
                 }
             }
         }
@@ -794,6 +818,7 @@ class MessagingViewModel: ObservableObject {
                     }
                 } else {
                     DispatchQueue.main.async {
+                        self?.chatService.refreshPagedDirectConversation(conversationId)
                         if let index = self?.conversations.firstIndex(where: { $0.id == conversationId }) {
                             var updatedConversation = conversation
                             var readStatus = conversation.readStatus
@@ -816,6 +841,8 @@ class MessagingViewModel: ObservableObject {
 
     func stopListening() {
         hasLoadedConversations = false
+        canLoadMoreConversations = false
+        isLoadingMoreConversations = false
         if let userId = Auth.auth().currentUser?.uid {
             chatService.removeConversationsListener(for: userId)
         }

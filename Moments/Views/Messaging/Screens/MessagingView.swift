@@ -819,7 +819,7 @@ struct MessagingView: View {
              ProgressView()
                  .tint(adaptiveColors.primary)
                  .frame(maxWidth: .infinity, maxHeight: .infinity)
-         } else if viewModel.conversations.isEmpty && viewModel.archivedConversations.isEmpty && messageRequestService.outgoingPendingRequests.isEmpty && !isSearching {
+         } else if viewModel.conversations.isEmpty && viewModel.archivedConversations.isEmpty && messageRequestService.outgoingPendingRequests.isEmpty && !isSearching && !viewModel.canLoadMoreConversations {
              VStack(spacing: 22) {
                  Image(systemName: "bubble.left.and.bubble.right")
                      .font(.system(size: 31, weight: .medium))
@@ -1125,18 +1125,31 @@ struct MessagingView: View {
 
     @ViewBuilder
     private var conversationsSection: some View {
-        ForEach(mergedConversationRows) { row in
-            switch row {
-            case .conversation(let conversation):
-                conversationRow(conversation)
-            case .outgoingRequest(let request):
-                OutgoingSentRequestRow(request: request) { user in
-                    openOutgoingPendingChat(for: user)
+        let rows = mergedConversationRows
+        // Las últimas filas piden la siguiente página antes de llegar al final.
+        let prefetchRowIds: Set<String> = viewModel.canLoadMoreConversations ? Set(rows.suffix(5).map(\.id)) : []
+        ForEach(rows) { row in
+            Group {
+                switch row {
+                case .conversation(let conversation):
+                    conversationRow(conversation)
+                case .outgoingRequest(let request):
+                    OutgoingSentRequestRow(request: request) { user in
+                        openOutgoingPendingChat(for: user)
+                    }
+                    .listRowInsets(EdgeInsets())
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
                 }
-                .listRowInsets(EdgeInsets())
-                .listRowSeparator(.hidden)
-                .listRowBackground(Color.clear)
             }
+            .onAppear {
+                if prefetchRowIds.contains(row.id) {
+                    viewModel.loadMoreConversationsIfNeeded()
+                }
+            }
+        }
+        if viewModel.canLoadMoreConversations {
+            InboxLoadMoreRow(viewModel: viewModel)
         }
     }
 
@@ -1271,6 +1284,31 @@ struct MessagingView: View {
         return groupDirectory.groups[id]?.members.map(\.id) ?? []
     }
 
+}
+
+// MARK: - Inbox load more row
+
+/// Fila final del inbox: al aparecer pide la siguiente página antigua y muestra un
+/// indicador mientras llega. `task(id:)` vuelve a pedir si sigue visible tras una página
+/// sin filas nuevas visibles (p. ej. todas archivadas).
+struct InboxLoadMoreRow: View {
+    @ObservedObject var viewModel: MessagingViewModel
+
+    var body: some View {
+        ZStack {
+            if viewModel.isLoadingMoreConversations {
+                ProgressView()
+                    .controlSize(.small)
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: 44)
+        .listRowInsets(EdgeInsets())
+        .listRowSeparator(.hidden)
+        .listRowBackground(Color.clear)
+        .task(id: viewModel.loadedConversationPages) {
+            viewModel.loadMoreConversationsIfNeeded()
+        }
+    }
 }
 
 // MARK: - Outgoing sent request row

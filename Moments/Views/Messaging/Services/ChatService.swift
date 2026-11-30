@@ -38,6 +38,8 @@ class ChatService: ObservableObject {
     private var conversationPreviewCache: [String: (signature: String, snapshot: ConversationLatestSnapshot)] = [:]
     /// Merge vivo del inbox; si ya hay listeners, no se recrean al volver a Mensajes.
     var inboxMerge: GroupInboxMerge?
+    /// Ventana viva + páginas antiguas del inbox directo (ver ChatService+InboxPaging).
+    var directInboxPaging: DirectInboxPaging?
     
     private var typingTimer: Timer?
     private let typingTimeout: TimeInterval = 3.0
@@ -211,6 +213,9 @@ class ChatService: ObservableObject {
         activeListeners.removeValue(forKey: listenerKey)
         if inboxMerge?.userId == userId {
             inboxMerge = nil
+        }
+        if directInboxPaging?.userId == userId {
+            directInboxPaging = nil
         }
     }
     
@@ -1876,6 +1881,11 @@ class ChatService: ObservableObject {
                 }
 
                 batch.commit { error in
+                    if error == nil {
+                        for doc in conversationsToMarkAsDeleted {
+                            self.refreshPagedDirectConversation(doc.documentID)
+                        }
+                    }
                     completion(error)
                 }
             }
@@ -1891,6 +1901,7 @@ class ChatService: ObservableObject {
                 if let error = error {
                     completion(error)
                 } else {
+                    self.refreshPagedDirectConversation(conversationId)
                     completion(nil)
                 }
             }
@@ -1945,6 +1956,7 @@ class ChatService: ObservableObject {
                 if let error = error {
                     completion(error)
                 } else {
+                    self.refreshPagedDirectConversation(conversationId)
                     completion(nil)
                 }
             }
@@ -1960,6 +1972,7 @@ class ChatService: ObservableObject {
                 if let error = error {
                     completion(error)
                 } else {
+                    self.refreshPagedDirectConversation(conversationId)
                     completion(nil)
                 }
             }
@@ -1980,6 +1993,7 @@ class ChatService: ObservableObject {
                 if let error = error {
                     completion(error)
                 } else {
+                    self.refreshPagedDirectConversation(conversationId)
                     completion(nil)
                 }
             }
@@ -1996,6 +2010,7 @@ class ChatService: ObservableObject {
                 if let error = error {
                     completion(error)
                 } else {
+                    self.refreshPagedDirectConversation(conversationId)
                     completion(nil)
                 }
             }
@@ -2009,6 +2024,7 @@ class ChatService: ObservableObject {
             ]) { error in
                 if error == nil {
                     self.archivedConversationIds.insert(conversationId)
+                    self.refreshPagedDirectConversation(conversationId)
                 }
                 completion(error)
             }
@@ -2022,6 +2038,7 @@ class ChatService: ObservableObject {
             ]) { error in
                 if error == nil {
                     self.archivedConversationIds.remove(conversationId)
+                    self.refreshPagedDirectConversation(conversationId)
                 }
                 completion(error)
             }
@@ -2038,10 +2055,21 @@ class ChatService: ObservableObject {
         let listenerKey = "conversations_\(userId)"
         activeListeners[listenerKey]?.remove()
         
+        // Listener nuevo → páginas antiguas desde cero; se republican junto a la ventana viva.
+        let paging = DirectInboxPaging(userId: userId)
+        directInboxPaging = paging
+        paging.publish = { [weak self, weak paging] in
+            guard let self, let paging, paging.hasReceivedLive,
+                  self.directInboxPaging === paging,
+                  Auth.auth().currentUser?.uid == userId else { return }
+            self.archivedConversationIds = paging.archivedIds
+            completion(.success(paging.merged()))
+        }
+
         var snapshotRevision = 0
         // Sin includeMetadataChanges: nada aquí depende de hasPendingWrites y cada cambio
-        // de metadatos rehidrataba todo el inbox. El límite acota lecturas en cuentas
-        // grandes; la UI aún no pagina el inbox, por eso es alto (ver inboxConversationLimit).
+        // de metadatos rehidrataba todo el inbox. Ventana viva de inboxConversationLimit;
+        // las más antiguas llegan con loadMoreDirectConversations al final de la lista.
         let listener = db.collection("conversations")
             .whereField("participants", arrayContains: userId)
             .order(by: "timestamp", descending: true)
@@ -2064,170 +2092,21 @@ class ChatService: ObservableObject {
                 snapshotRevision += 1
                 let currentRevision = snapshotRevision
                 let documents = snapshot.documents
+                let liveIds = Set(documents.map(\.documentID))
+                let isWindowFull = documents.count >= Self.inboxConversationLimit
 
-                var conversations: [Conversation] = []
-                var archivedIds: Set<String> = []
+                // Con páginas antiguas cargadas, lo que sale por abajo de la ventana pasa a ellas.
+                let pushedOut = paging.hasStartedPaging && isWindowFull
+                    ? Self.documentsPushedOutOfInboxWindow(snapshot, liveIds: liveIds)
+                    : []
+                let rescued = pushedOut.isEmpty
+                    ? []
+                    : self.ingestDirectInboxDocuments(pushedOut, userId: userId).conversations
+                paging.insertOlder(rescued, excluding: liveIds)
 
-                // Conversaciones que necesitan auto-restauración (mensaje nuevo tras borrado)
-                var toRestore: [DocumentReference] = []
-
-                for doc in documents {
-                    let data = doc.data()
-
-                    let deletedFor = data["deletedFor"] as? [String] ?? []
-                    let isDeletedForMe = deletedFor.contains(userId)
-
-                    // Leer lastDeletedAt para este usuario
-                    let lastDeletedAtMap = data["lastDeletedAt"] as? [String: Timestamp]
-                    let myDeletedAt = lastDeletedAtMap?[userId]?.dateValue()
-
-                    if isDeletedForMe {
-                        // Comparar el timestamp del último mensaje con el punto de corte
-                        if let lastMsgTimestamp = (data["timestamp"] as? Timestamp)?.dateValue(),
-                           let cutoff = myDeletedAt,
-                           lastMsgTimestamp > cutoff {
-                            // Auto-restaurar silenciosamente: llegó un mensaje nuevo
-                            toRestore.append(doc.reference)
-                        } else {
-                            // Sigue borrada para este usuario
-                            continue
-                        }
-                    }
-
-                    guard
-                        let participants = data["participants"] as? [String],
-                        let timestamp = (data["timestamp"] as? Timestamp)?.dateValue(),
-                        let readStatus = data["readStatus"] as? [String: Bool]
-                    else {
-                        continue
-                    }
-
-                    let otherParticipantId = participants.first { $0 != userId } ?? ""
-                    let encryptionVersion = data["encryptionVersion"] as? String
-                    let lastMessage = sanitizedConversationPreview(
-                        data["lastMessage"] as? String,
-                        encryptionVersion: encryptionVersion
-                    )
-
-                    // ✅ Intentar obtener datos del participantData (bidireccional)
-                    let otherParticipantUsername: String
-                    let otherParticipantProfileImagePath: String
-
-                    if let participantData = data["participantData"] as? [String: [String: Any]],
-                       let otherData = participantData[otherParticipantId] {
-                        // ✅ Usar datos bidireccionales
-                        otherParticipantUsername = otherData["username"] as? String ?? NSLocalizedString("messaging.user.default", comment: "Default user name")
-                        otherParticipantProfileImagePath = otherData["profileImagePath"] as? String ?? ""
-                    } else {
-                        // ✅ Fallback: usar datos del sistema anterior o cache
-                        if let cachedUser = UserCacheService.shared.getCachedUser(userId: otherParticipantId) {
-                            otherParticipantUsername = cachedUser.username
-                            otherParticipantProfileImagePath = cachedUser.profileImagePath ?? ""
-                        } else {
-                            // Último fallback: datos almacenados del sistema anterior
-                            otherParticipantUsername = data["otherParticipantUsername"] as? String ?? NSLocalizedString("messaging.user.default", comment: "Default user name")
-                            otherParticipantProfileImagePath = data["otherParticipantProfileImagePath"] as? String ?? ""
-                        }
-                    }
-
-                    // ✅ Extraer campos de pin y mute
-                    let pinnedByUserIds = data["pinnedByUserIds"] as? [String] ?? []
-                    let legacyPinnedBy = data["pinnedBy"] as? String
-                    let legacyIsPinned = data["isPinned"] as? Bool ?? false
-                    let isPinned = pinnedByUserIds.contains(userId) || (legacyIsPinned && legacyPinnedBy == userId)
-                    let mutedByUserIds = data["mutedByUserIds"] as? [String] ?? []
-                    let legacyMutedBy = data["mutedBy"] as? String
-                    let legacyIsMuted = data["isMuted"] as? Bool ?? false
-                    let isMuted = mutedByUserIds.contains(userId) || (legacyIsMuted && legacyMutedBy == userId)
-                    let archivedByUserIds = data["archivedByUserIds"] as? [String] ?? []
-                    if archivedByUserIds.contains(userId) {
-                        archivedIds.insert(doc.documentID)
-                    }
-
-                    var conversation = Conversation(
-                        id: doc.documentID,
-                        participants: participants,
-                        lastMessage: lastMessage,
-                        timestamp: timestamp,
-                        readStatus: readStatus,
-                        otherParticipantId: otherParticipantId,
-                        otherParticipantUsername: otherParticipantUsername,
-                        otherParticipantProfileImagePath: otherParticipantProfileImagePath,
-                        isPinned: isPinned,
-                        pinnedByUserIds: pinnedByUserIds,
-                        pinnedBy: legacyPinnedBy,
-                        isMuted: isMuted,
-                        mutedByUserIds: mutedByUserIds,
-                        mutedUntil: (data["mutedUntil"] as? [String: Timestamp])?.mapValues { $0.dateValue() },
-                        mutedBy: legacyMutedBy,
-                        archivedByUserIds: archivedByUserIds,
-                        encryptionVersion: encryptionVersion,
-                        conversationKeyVersion: data["conversationKeyVersion"] as? Int
-                    )
-                    if let readReceiptPreferences = data["readReceiptPreferences"] as? [String: Bool] {
-                        conversation.readReceiptPreferences = readReceiptPreferences
-                    }
-                    if let forwardingPreferences = data["forwardingPreferences"] as? [String: Bool] {
-                        conversation.forwardingPreferences = forwardingPreferences
-                    }
-                    if let buzzPreferences = data["buzzPreferences"] as? [String: Bool] {
-                        conversation.buzzPreferences = buzzPreferences
-                    }
-                    // Hidratar lastDeletedAt desde Firestore
-                    if let rawMap = data["lastDeletedAt"] as? [String: Timestamp] {
-                        conversation.lastDeletedAt = rawMap.mapValues { $0.dateValue() }
-                    }
-                    if let rawMap = data["lastReadAt"] as? [String: Timestamp] {
-                        conversation.lastReadAt = rawMap.mapValues { $0.dateValue() }
-                    }
-                    conversation.lastMessageSenderId = data["lastMessageSenderId"] as? String
-                    if let rawType = data["lastMessageType"] as? String {
-                        conversation.lastMessageType = MessageType(rawValue: rawType)
-                    }
-                    if let rawMap = data["lastMessageSeenAt"] as? [String: Timestamp], !rawMap.isEmpty {
-                        conversation.lastMessageSeenAt = rawMap.mapValues { $0.dateValue() }
-                    }
-                    if let rawReaction = data["lastMessageReaction"] as? [String: String],
-                       let messageId = rawReaction["messageId"],
-                       let emoji = rawReaction["emoji"],
-                       let byUserId = rawReaction["byUserId"] {
-                        conversation.lastMessageReaction = ConversationLastMessageReaction(
-                            messageId: messageId,
-                            emoji: emoji,
-                            byUserId: byUserId
-                        )
-                    }
-                    conversation.vanishModeActive = data["vanishModeActive"] as? Bool ?? false
-                    conversation.vanishModeEnabledBy = data["vanishModeEnabledBy"] as? String
-                    if let enabledAt = data["vanishModeEnabledAt"] as? Timestamp {
-                        conversation.vanishModeEnabledAt = enabledAt.dateValue()
-                    }
-                    conversation.vanishMessageTimer = data["vanishMessageTimer"] as? String
-                        ?? VanishMessageTimer.default.rawValue
-                    conversation.vanishSettingsNoticeMessageId = data["vanishSettingsNoticeMessageId"] as? String
-                    conversation.vanishDisabledNoticeMessageId = data["vanishDisabledNoticeMessageId"] as? String
-                    conversations.append(conversation)
-                }
-
-                // Actualizar mapa de cutoffs en memoria (para filtrar mensajes)
-                for conversation in conversations {
-                    guard let convId = conversation.id else { continue }
-                    if let cutoff = conversation.deletedAtCutoff(for: userId) {
-                        self.conversationCutoffs[convId] = cutoff
-                    } else {
-                        self.conversationCutoffs.removeValue(forKey: convId)
-                    }
-                }
-
-                // Restaurar conversaciones auto-restauradas (sin batch para no acumular escrituras)
-                for ref in toRestore {
-                    ref.updateData([
-                        "deletedFor": FieldValue.arrayRemove([userId])
-                    ])
-                }
-
-                conversations.sort { $0.timestamp > $1.timestamp }
-                self.archivedConversationIds = archivedIds
+                let parsed = self.ingestDirectInboxDocuments(documents, userId: userId)
+                let conversations = parsed.conversations
+                self.archivedConversationIds = parsed.archivedIds.union(paging.olderArchivedIds.subtracting(liveIds))
 
                 Task { [weak self] in
                     guard let self else {
@@ -2235,14 +2114,196 @@ class ChatService: ObservableObject {
                         return
                     }
 
+                    if !rescued.isEmpty {
+                        paging.replaceOlderIfPresent(await self.hydrateConversationPreviews(rescued))
+                    }
                     let hydratedConversations = await self.hydrateConversationPreviews(conversations)
                     guard currentRevision == snapshotRevision,
                           Auth.auth().currentUser?.uid == userId else { return }
-                    completion(.success(hydratedConversations))
+                    paging.applyLiveWindow(
+                        hydratedConversations,
+                        liveIds: liveIds,
+                        archivedIds: parsed.archivedIds,
+                        lastDocument: documents.last,
+                        isFull: isWindowFull
+                    )
+                    paging.publish?()
                 }
             }
         
         activeListeners[listenerKey] = listener
+    }
+
+    /// Convierte documentos de `conversations` en filas del inbox con los mismos filtros para
+    /// la ventana viva y las páginas antiguas: borradas para mí (salvo auto-restauración por
+    /// mensaje nuevo tras `lastDeletedAt`), datos incompletos y archivadas. Actualiza cutoffs.
+    func ingestDirectInboxDocuments(
+        _ documents: [DocumentSnapshot],
+        userId: String
+    ) -> (conversations: [Conversation], archivedIds: Set<String>) {
+        var conversations: [Conversation] = []
+        var archivedIds: Set<String> = []
+
+        // Conversaciones que necesitan auto-restauración (mensaje nuevo tras borrado)
+        var toRestore: [DocumentReference] = []
+
+        for doc in documents {
+            guard let data = doc.data() else { continue }
+
+            let deletedFor = data["deletedFor"] as? [String] ?? []
+            let isDeletedForMe = deletedFor.contains(userId)
+
+            // Leer lastDeletedAt para este usuario
+            let lastDeletedAtMap = data["lastDeletedAt"] as? [String: Timestamp]
+            let myDeletedAt = lastDeletedAtMap?[userId]?.dateValue()
+
+            if isDeletedForMe {
+                // Comparar el timestamp del último mensaje con el punto de corte
+                if let lastMsgTimestamp = (data["timestamp"] as? Timestamp)?.dateValue(),
+                   let cutoff = myDeletedAt,
+                   lastMsgTimestamp > cutoff {
+                    // Auto-restaurar silenciosamente: llegó un mensaje nuevo
+                    toRestore.append(doc.reference)
+                } else {
+                    // Sigue borrada para este usuario
+                    continue
+                }
+            }
+
+            guard
+                let participants = data["participants"] as? [String],
+                let timestamp = (data["timestamp"] as? Timestamp)?.dateValue(),
+                let readStatus = data["readStatus"] as? [String: Bool]
+            else {
+                continue
+            }
+
+            let otherParticipantId = participants.first { $0 != userId } ?? ""
+            let encryptionVersion = data["encryptionVersion"] as? String
+            let lastMessage = sanitizedConversationPreview(
+                data["lastMessage"] as? String,
+                encryptionVersion: encryptionVersion
+            )
+
+            // ✅ Intentar obtener datos del participantData (bidireccional)
+            let otherParticipantUsername: String
+            let otherParticipantProfileImagePath: String
+
+            if let participantData = data["participantData"] as? [String: [String: Any]],
+               let otherData = participantData[otherParticipantId] {
+                // ✅ Usar datos bidireccionales
+                otherParticipantUsername = otherData["username"] as? String ?? NSLocalizedString("messaging.user.default", comment: "Default user name")
+                otherParticipantProfileImagePath = otherData["profileImagePath"] as? String ?? ""
+            } else {
+                // ✅ Fallback: usar datos del sistema anterior o cache
+                if let cachedUser = UserCacheService.shared.getCachedUser(userId: otherParticipantId) {
+                    otherParticipantUsername = cachedUser.username
+                    otherParticipantProfileImagePath = cachedUser.profileImagePath ?? ""
+                } else {
+                    // Último fallback: datos almacenados del sistema anterior
+                    otherParticipantUsername = data["otherParticipantUsername"] as? String ?? NSLocalizedString("messaging.user.default", comment: "Default user name")
+                    otherParticipantProfileImagePath = data["otherParticipantProfileImagePath"] as? String ?? ""
+                }
+            }
+
+            // ✅ Extraer campos de pin y mute
+            let pinnedByUserIds = data["pinnedByUserIds"] as? [String] ?? []
+            let legacyPinnedBy = data["pinnedBy"] as? String
+            let legacyIsPinned = data["isPinned"] as? Bool ?? false
+            let isPinned = pinnedByUserIds.contains(userId) || (legacyIsPinned && legacyPinnedBy == userId)
+            let mutedByUserIds = data["mutedByUserIds"] as? [String] ?? []
+            let legacyMutedBy = data["mutedBy"] as? String
+            let legacyIsMuted = data["isMuted"] as? Bool ?? false
+            let isMuted = mutedByUserIds.contains(userId) || (legacyIsMuted && legacyMutedBy == userId)
+            let archivedByUserIds = data["archivedByUserIds"] as? [String] ?? []
+            if archivedByUserIds.contains(userId) {
+                archivedIds.insert(doc.documentID)
+            }
+
+            var conversation = Conversation(
+                id: doc.documentID,
+                participants: participants,
+                lastMessage: lastMessage,
+                timestamp: timestamp,
+                readStatus: readStatus,
+                otherParticipantId: otherParticipantId,
+                otherParticipantUsername: otherParticipantUsername,
+                otherParticipantProfileImagePath: otherParticipantProfileImagePath,
+                isPinned: isPinned,
+                pinnedByUserIds: pinnedByUserIds,
+                pinnedBy: legacyPinnedBy,
+                isMuted: isMuted,
+                mutedByUserIds: mutedByUserIds,
+                mutedUntil: (data["mutedUntil"] as? [String: Timestamp])?.mapValues { $0.dateValue() },
+                mutedBy: legacyMutedBy,
+                archivedByUserIds: archivedByUserIds,
+                encryptionVersion: encryptionVersion,
+                conversationKeyVersion: data["conversationKeyVersion"] as? Int
+            )
+            if let readReceiptPreferences = data["readReceiptPreferences"] as? [String: Bool] {
+                conversation.readReceiptPreferences = readReceiptPreferences
+            }
+            if let forwardingPreferences = data["forwardingPreferences"] as? [String: Bool] {
+                conversation.forwardingPreferences = forwardingPreferences
+            }
+            if let buzzPreferences = data["buzzPreferences"] as? [String: Bool] {
+                conversation.buzzPreferences = buzzPreferences
+            }
+            // Hidratar lastDeletedAt desde Firestore
+            if let rawMap = data["lastDeletedAt"] as? [String: Timestamp] {
+                conversation.lastDeletedAt = rawMap.mapValues { $0.dateValue() }
+            }
+            if let rawMap = data["lastReadAt"] as? [String: Timestamp] {
+                conversation.lastReadAt = rawMap.mapValues { $0.dateValue() }
+            }
+            conversation.lastMessageSenderId = data["lastMessageSenderId"] as? String
+            if let rawType = data["lastMessageType"] as? String {
+                conversation.lastMessageType = MessageType(rawValue: rawType)
+            }
+            if let rawMap = data["lastMessageSeenAt"] as? [String: Timestamp], !rawMap.isEmpty {
+                conversation.lastMessageSeenAt = rawMap.mapValues { $0.dateValue() }
+            }
+            if let rawReaction = data["lastMessageReaction"] as? [String: String],
+               let messageId = rawReaction["messageId"],
+               let emoji = rawReaction["emoji"],
+               let byUserId = rawReaction["byUserId"] {
+                conversation.lastMessageReaction = ConversationLastMessageReaction(
+                    messageId: messageId,
+                    emoji: emoji,
+                    byUserId: byUserId
+                )
+            }
+            conversation.vanishModeActive = data["vanishModeActive"] as? Bool ?? false
+            conversation.vanishModeEnabledBy = data["vanishModeEnabledBy"] as? String
+            if let enabledAt = data["vanishModeEnabledAt"] as? Timestamp {
+                conversation.vanishModeEnabledAt = enabledAt.dateValue()
+            }
+            conversation.vanishMessageTimer = data["vanishMessageTimer"] as? String
+                ?? VanishMessageTimer.default.rawValue
+            conversation.vanishSettingsNoticeMessageId = data["vanishSettingsNoticeMessageId"] as? String
+            conversation.vanishDisabledNoticeMessageId = data["vanishDisabledNoticeMessageId"] as? String
+            conversations.append(conversation)
+        }
+
+        // Actualizar mapa de cutoffs en memoria (para filtrar mensajes)
+        for conversation in conversations {
+            guard let convId = conversation.id else { continue }
+            if let cutoff = conversation.deletedAtCutoff(for: userId) {
+                conversationCutoffs[convId] = cutoff
+            } else {
+                conversationCutoffs.removeValue(forKey: convId)
+            }
+        }
+
+        // Restaurar conversaciones auto-restauradas (sin batch para no acumular escrituras)
+        for ref in toRestore {
+            ref.updateData([
+                "deletedFor": FieldValue.arrayRemove([userId])
+            ])
+        }
+
+        conversations.sort { $0.timestamp > $1.timestamp }
+        return (conversations, archivedIds)
     }
 
     /// Escucha cambios en preferencias de privacidad del chat (reenvío, zumbidos…).
@@ -2709,8 +2770,8 @@ class ChatService: ObservableObject {
         var isProvisional: Bool = false
     }
 
-    /// Conversaciones directas que escucha el inbox. TODO: paginar (limit 50 + cargar más
-    /// al final de la lista) cuando la UI tenga hook; con más de 200 las más antiguas no salen.
+    /// Ventana viva del inbox directo; las más antiguas se paginan con
+    /// `loadMoreDirectConversations` (ver ChatService+InboxPaging).
     nonisolated static let inboxConversationLimit = 200
 
     func hydrateConversationPreviews(_ conversations: [Conversation]) async -> [Conversation] {

@@ -32,7 +32,7 @@ struct ArchivedConversationsView: View {
         ZStack {
             GlassmorphicBackground(adaptiveColors: adaptiveColors)
 
-            if viewModel.archivedConversations.isEmpty {
+            if viewModel.archivedConversations.isEmpty && !viewModel.canLoadMoreConversations {
                 emptyState
             } else {
                 List {
@@ -40,6 +40,10 @@ struct ArchivedConversationsView: View {
                         if let conversationId = conversation.id, !conversationId.isEmpty {
                             conversationRow(conversation)
                         }
+                    }
+                    // Las archivadas antiguas llegan con las páginas del inbox.
+                    if viewModel.canLoadMoreConversations {
+                        InboxLoadMoreRow(viewModel: viewModel)
                     }
                 }
                 .listStyle(.plain)
