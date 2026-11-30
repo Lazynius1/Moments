@@ -2,6 +2,7 @@ import SwiftUI
 import AVFoundation
 import FirebaseAuth
 import FirebaseCore
+import Kingfisher
 
 struct StoryMusicTrack: Codable, Identifiable, Hashable {
     let id: String
@@ -335,12 +336,98 @@ final class StoryMusicLibrary: ObservableObject {
     }
 }
 
+/// Historia o momento que usa el mismo audio (canción del catálogo o audio original).
+struct StoryAudioUsage: Decodable, Identifiable, Hashable {
+    enum Kind: String, Hashable { case story, moment }
+    let kind: Kind
+    let itemId: String
+    let ownerId: String
+    let username: String
+    let profileImageURL: URL?
+    let thumbnailURL: URL?
+    let isVideo: Bool
+    var id: String { "\(kind.rawValue):\(ownerId):\(itemId)" }
+    private enum CodingKeys: String, CodingKey { case kind, id, storyId, ownerId, username, profileImageURL, thumbnailURL, mediaType }
+    struct UnknownKind: Error {}
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        // Respuestas antiguas (`stories`) no traen `kind` y usan `storyId` en vez de `id`.
+        let rawKind = try c.decodeIfPresent(String.self, forKey: .kind) ?? Kind.story.rawValue
+        guard let kind = Kind(rawValue: rawKind) else { throw UnknownKind() }
+        self.kind = kind
+        itemId = try c.decodeIfPresent(String.self, forKey: .id) ?? c.decode(String.self, forKey: .storyId)
+        ownerId = try c.decode(String.self, forKey: .ownerId)
+        username = try c.decodeIfPresent(String.self, forKey: .username) ?? ""
+        profileImageURL = try c.decodeIfPresent(String.self, forKey: .profileImageURL).flatMap(URL.init(string:))
+        thumbnailURL = try c.decodeIfPresent(String.self, forKey: .thumbnailURL).flatMap(URL.init(string:))
+        isVideo = try c.decodeIfPresent(String.self, forKey: .mediaType) == "video"
+    }
+}
+
+enum StoryAudioUsageCatalog {
+    private struct Response: Decodable {
+        let items: [StoryAudioUsage]
+        private enum CodingKeys: String, CodingKey { case items, stories }
+        // Un elemento malformado o de un tipo desconocido no debe tumbar toda la lista.
+        private struct Lossy: Decodable {
+            let value: StoryAudioUsage?
+            init(from decoder: Decoder) throws { value = try? StoryAudioUsage(from: decoder) }
+        }
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            let raw = try c.decodeIfPresent([Lossy].self, forKey: .items) ?? c.decodeIfPresent([Lossy].self, forKey: .stories) ?? []
+            items = raw.compactMap(\.value)
+        }
+    }
+    /// Canción del catálogo: `trackId`. Audio original: `audioId` (id hex de 64 caracteres).
+    static func items(trackId: String? = nil, audioId: String? = nil) async throws -> [StoryAudioUsage] {
+        let body: [String: Any] = audioId.map { ["audioId": $0] } ?? ["trackId": trackId ?? ""]
+        let response: Response = try await StoryMusicCatalog.request("getStoryAudioStories", body: body)
+        return response.items
+    }
+}
+
+private struct StoryAudioUsageCell: View {
+    let item: StoryAudioUsage
+    var body: some View {
+        Rectangle().fill(.primary.opacity(0.06)).aspectRatio(3.0 / 4.0, contentMode: .fit)
+            .overlay { if let url = item.thumbnailURL { KFImage(url).cancelOnDisappear(true).resizable().scaledToFill() } }
+            .overlay(alignment: .topTrailing) {
+                if item.isVideo { Image(systemName: "play.fill").font(.caption).foregroundStyle(.white).shadow(color: .black.opacity(0.4), radius: 2).padding(8) }
+            }
+            .overlay(alignment: .bottom) {
+                HStack(spacing: 6) {
+                    Group {
+                        if let url = item.profileImageURL { KFImage(url).resizable().scaledToFill() }
+                        else { Image(systemName: "person.fill").resizable().scaledToFit().padding(4).background(.white.opacity(0.25)) }
+                    }
+                    .frame(width: 18, height: 18).clipShape(Circle())
+                    Text(item.username).font(.caption2.weight(.semibold)).lineLimit(1)
+                }
+                .foregroundStyle(.white).padding(.horizontal, 8).padding(.top, 16).padding(.bottom, 8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(LinearGradient(colors: [.clear, .black.opacity(0.55)], startPoint: .top, endPoint: .bottom))
+            }
+            .clipped().contentShape(Rectangle())
+    }
+}
+
 struct StoryMusicTrackSheet: View {
     let track: StoryMusicTrack
     var originalAudio: StoryOriginalAudioSource? = nil
+    /// Historia desde la que se abre la hoja; no se repite en la cuadrícula.
+    var currentStoryId: String? = nil
     var onCreatorTap: ((String) -> Void)? = nil
+    var onItemTap: ((_ kind: StoryAudioUsage.Kind, _ ownerId: String, _ id: String) -> Void)? = nil
     @State private var originalDetail: StoryOriginalAudioDetail?
     @State private var originalBusy = false
+    @State private var usages: [StoryAudioUsage]?
+    /// Las canciones se consultan por `trackId`; el audio original solo cuando su detalle ya resolvió el id.
+    private var usageKey: String? { originalAudio == nil ? "track:\(track.id)" : originalDetail.map { "audio:\($0.track.id)" } }
+    private var visibleUsages: [StoryAudioUsage]? {
+        let excluded = currentStoryId ?? originalAudio?.storyId
+        return usages?.filter { !($0.kind == .story && $0.itemId == excluded) }
+    }
     private var isSaved: Bool { originalAudio == nil ? library.contains(track.id) : originalDetail?.saved == true }
     private var shownTrack: StoryMusicTrack { originalDetail?.track ?? track }
     @Environment(\.colorScheme) private var colorScheme
@@ -391,18 +478,41 @@ struct StoryMusicTrackSheet: View {
         .padding(24).padding(.top, 12)
         VStack(alignment: .leading, spacing: 12) {
             Text(NSLocalizedString("story.music.posts", comment: "Song posts")).font(.headline).padding(.horizontal, 24)
-            Text(NSLocalizedString("story.music.posts.placeholder", comment: "Future song posts")).font(.footnote).foregroundStyle(.secondary).padding(.horizontal, 24)
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 2), count: 3), spacing: 2) {
-                ForEach(0..<6, id: \.self) { _ in
-                    Rectangle().fill(.primary.opacity(0.06)).aspectRatio(3.0 / 4.0, contentMode: .fit)
-                        .accessibilityHidden(true)
+            if let items = visibleUsages, items.isEmpty {
+                Text(NSLocalizedString("story.music.posts.empty", comment: "No other stories with this audio")).font(.footnote).foregroundStyle(.secondary).padding(.horizontal, 24)
+            } else {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 2), count: 3), spacing: 2) {
+                    if let items = visibleUsages {
+                        ForEach(items) { item in
+                            Button {
+                                audio.stop()
+                                onItemTap?(item.kind, item.ownerId, item.itemId)
+                            } label: { StoryAudioUsageCell(item: item) }
+                            .buttonStyle(.plain).disabled(onItemTap == nil).accessibilityLabel(Text(item.username))
+                        }
+                    } else {
+                        ForEach(0..<6, id: \.self) { _ in
+                            Rectangle().fill(.primary.opacity(0.06)).aspectRatio(3.0 / 4.0, contentMode: .fit)
+                                .accessibilityHidden(true)
+                        }
+                    }
                 }
-            }.allowsHitTesting(false)
+            }
         }
         }.tint(.primary)
         .presentationDetents([.medium, .large]).presentationDragIndicator(.visible)
-        .task { if let originalAudio { do { originalDetail = try await StoryOriginalAudioCatalog.detail(originalAudio) } catch { failed = true } } else { await library.load() } }
+        .task { if let originalAudio { do { originalDetail = try await StoryOriginalAudioCatalog.detail(originalAudio) } catch { failed = true; usages = usages ?? [] } } else { await library.load() } }
+        .task(id: usageKey) { await loadUsages() }
         .onDisappear { audio.stop() }
+    }
+    private func loadUsages() async {
+        guard usageKey != nil else { return }
+        let audioId = originalAudio == nil ? nil : originalDetail?.track.id
+        do {
+            let items = try await StoryAudioUsageCatalog.items(trackId: track.id, audioId: audioId)
+            guard !Task.isCancelled else { return }
+            usages = items
+        } catch { if !Task.isCancelled { usages = usages ?? [] } }
     }
     private var previewButton: some View {
         let button = Button { Task { await preview() } } label: {

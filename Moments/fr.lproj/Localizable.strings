@@ -4919,7 +4919,7 @@ Pour toute question ou demande relative à la confidentialité, contactez-nous �
 "story.music.save" = "Enregistrer la chanson";
 "story.music.unsave" = "Retirer des chansons enregistrées";
 "story.music.posts" = "Publications avec cette chanson";
-"story.music.posts.placeholder" = "Les publications avec de la musique apparaîtront ici.";
+"story.music.posts.empty" = "Aucune autre publication avec cet audio pour le moment.";
 "story.music.saved.confirmation" = "Chanson ajoutée aux favoris";
 "story.music.unsaved.confirmation" = "Chanson retirée des favoris";
 "chat.wallpaper.title" = "Style du chat";

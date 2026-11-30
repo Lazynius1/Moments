@@ -4656,7 +4656,7 @@
 "story.music.save" = "गाना सहेजें";
 "story.music.unsave" = "सहेजे गए से हटाएँ";
 "story.music.posts" = "इस गाने वाले पोस्ट";
-"story.music.posts.placeholder" = "संगीत वाले पोस्ट यहाँ दिखाई देंगे।";
+"story.music.posts.empty" = "अभी इस ऑडियो वाला कोई और पोस्ट नहीं है।";
 "story.music.saved.confirmation" = "गाना पसंदीदा में सहेजा गया";
 "story.music.unsaved.confirmation" = "गाना पसंदीदा से हटा दिया गया";
 "chat.wallpaper.title" = "चैट की शैली";

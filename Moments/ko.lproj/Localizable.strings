@@ -4656,7 +4656,7 @@
 "story.music.save" = "노래 저장";
 "story.music.unsave" = "저장 목록에서 삭제";
 "story.music.posts" = "이 노래를 사용한 게시물";
-"story.music.posts.placeholder" = "음악이 포함된 게시물이 여기에 표시됩니다.";
+"story.music.posts.empty" = "지금은 이 오디오를 사용한 다른 게시물이 없어요.";
 "story.music.saved.confirmation" = "노래를 즐겨찾기에 저장했어요";
 "story.music.unsaved.confirmation" = "노래를 즐겨찾기에서 삭제했어요";
 "chat.wallpaper.title" = "채팅 스타일";

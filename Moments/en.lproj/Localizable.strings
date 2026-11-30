@@ -4871,7 +4871,7 @@ For privacy questions or requests, contact us at soporte@momentsapp.app or visit
 "story.music.save" = "Save song";
 "story.music.unsave" = "Remove from saved";
 "story.music.posts" = "Posts with this song";
-"story.music.posts.placeholder" = "Posts with music will appear here.";
+"story.music.posts.empty" = "No other posts with this audio right now.";
 "story.music.saved.confirmation" = "Song saved to favorites";
 "story.music.unsaved.confirmation" = "Song removed from favorites";
 "chat.wallpaper.title" = "Chat style";

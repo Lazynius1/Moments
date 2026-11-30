@@ -4656,7 +4656,7 @@ Możesz zmienić te uprawnienia w ustawieniach iOS. Jeśli je wyłączysz, niekt
 "story.music.save" = "Zapisz utwór";
 "story.music.unsave" = "Usuń z zapisanych";
 "story.music.posts" = "Posty z tym utworem";
-"story.music.posts.placeholder" = "Tutaj pojawią się posty z muzyką.";
+"story.music.posts.empty" = "Obecnie nie ma innych postów z tym dźwiękiem.";
 "story.music.saved.confirmation" = "Utwór dodany do ulubionych";
 "story.music.unsaved.confirmation" = "Utwór usunięty z ulubionych";
 "chat.wallpaper.title" = "Styl czatu";

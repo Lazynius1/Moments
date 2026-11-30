@@ -4656,7 +4656,7 @@ Anda dapat mengubah izin ini di Pengaturan iOS. Jika izin dinonaktifkan, beberap
 "story.music.save" = "Simpan lagu";
 "story.music.unsave" = "Hapus dari tersimpan";
 "story.music.posts" = "Postingan dengan lagu ini";
-"story.music.posts.placeholder" = "Postingan dengan musik akan muncul di sini.";
+"story.music.posts.empty" = "Saat ini tidak ada postingan lain dengan audio ini.";
 "story.music.saved.confirmation" = "Lagu disimpan ke favorit";
 "story.music.unsaved.confirmation" = "Lagu dihapus dari favorit";
 "chat.wallpaper.title" = "Gaya chat";

@@ -4656,7 +4656,7 @@
 "story.music.save" = "儲存歌曲";
 "story.music.unsave" = "從已儲存移除";
 "story.music.posts" = "使用這首歌的貼文";
-"story.music.posts.placeholder" = "含音樂的貼文將顯示在這裡。";
+"story.music.posts.empty" = "目前沒有其他使用這段音訊的貼文。";
 "story.music.saved.confirmation" = "歌曲已儲存至最愛";
 "story.music.unsaved.confirmation" = "歌曲已從最愛移除";
 "chat.wallpaper.title" = "聊天風格";

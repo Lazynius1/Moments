@@ -4919,7 +4919,7 @@ Bei Fragen oder Anfragen zum Datenschutz kontaktiere uns unter soporte@momentsap
 "story.music.save" = "Song speichern";
 "story.music.unsave" = "Aus Gespeichert entfernen";
 "story.music.posts" = "Beiträge mit diesem Song";
-"story.music.posts.placeholder" = "Beiträge mit Musik erscheinen hier.";
+"story.music.posts.empty" = "Gerade gibt es keine weiteren Beiträge mit diesem Audio.";
 "story.music.saved.confirmation" = "Song zu Favoriten hinzugefügt";
 "story.music.unsaved.confirmation" = "Song aus Favoriten entfernt";
 "chat.wallpaper.title" = "Chatstil";

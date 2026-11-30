@@ -4656,7 +4656,7 @@ Bu izinleri iOS Ayarları’ndan değiştirebilirsiniz. İzinleri kapatırsanız
 "story.music.save" = "Şarkıyı kaydet";
 "story.music.unsave" = "Kaydedilenlerden kaldır";
 "story.music.posts" = "Bu şarkıyı kullanan gönderiler";
-"story.music.posts.placeholder" = "Müzikli gönderiler burada görünecek.";
+"story.music.posts.empty" = "Şu anda bu sesi kullanan başka gönderi yok.";
 "story.music.saved.confirmation" = "Şarkı favorilere kaydedildi";
 "story.music.unsaved.confirmation" = "Şarkı favorilerden kaldırıldı";
 "chat.wallpaper.title" = "Sohbet stili";

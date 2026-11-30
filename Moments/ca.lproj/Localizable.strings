@@ -4942,7 +4942,7 @@ Per a preguntes o sol·licituds de privacitat, contacta amb nosaltres a soporte@
 "story.music.save" = "Desar la cançó";
 "story.music.unsave" = "Treure de Desades";
 "story.music.posts" = "Publicacions amb aquesta cançó";
-"story.music.posts.placeholder" = "Les publicacions amb música apareixeran aquí.";
+"story.music.posts.empty" = "Ara mateix no hi ha més publicacions amb aquest àudio.";
 "story.music.saved.confirmation" = "Cançó desada als preferits";
 "story.music.unsaved.confirmation" = "Cançó eliminada dels preferits";
 "chat.wallpaper.title" = "Estil del xat";

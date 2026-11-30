@@ -4656,7 +4656,7 @@ Je kunt deze toestemmingen wijzigen in de iOS-instellingen. Als je ze uitschakel
 "story.music.save" = "Nummer opslaan";
 "story.music.unsave" = "Verwijderen uit opgeslagen";
 "story.music.posts" = "Posts met dit nummer";
-"story.music.posts.placeholder" = "Posts met muziek verschijnen hier.";
+"story.music.posts.empty" = "Er zijn op dit moment geen andere posts met deze audio.";
 "story.music.saved.confirmation" = "Nummer opgeslagen in favorieten";
 "story.music.unsaved.confirmation" = "Nummer verwijderd uit favorieten";
 "chat.wallpaper.title" = "Chatstijl";

@@ -4656,7 +4656,7 @@ iOSの設定から、これらのアクセス許可を変更できます。オ�
 "story.music.save" = "曲を保存";
 "story.music.unsave" = "保存済みから削除";
 "story.music.posts" = "この曲を使った投稿";
-"story.music.posts.placeholder" = "音楽付きの投稿がここに表示されます。";
+"story.music.posts.empty" = "現在、このオーディオを使った他の投稿はありません。";
 "story.music.saved.confirmation" = "曲をお気に入りに保存しました";
 "story.music.unsaved.confirmation" = "曲をお気に入りから削除しました";
 "chat.wallpaper.title" = "チャットのスタイル";

@@ -4919,7 +4919,7 @@ Per domande o richieste sulla privacy, contattaci a soporte@momentsapp.app o vis
 "story.music.save" = "Salva brano";
 "story.music.unsave" = "Rimuovi dai salvati";
 "story.music.posts" = "Post con questo brano";
-"story.music.posts.placeholder" = "I post con musica appariranno qui.";
+"story.music.posts.empty" = "Al momento non ci sono altri post con questo audio.";
 "story.music.saved.confirmation" = "Brano salvato nei preferiti";
 "story.music.unsaved.confirmation" = "Brano rimosso dai preferiti";
 "chat.wallpaper.title" = "Stile della chat";

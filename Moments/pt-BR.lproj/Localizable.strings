@@ -4919,7 +4919,7 @@ Para dúvidas ou solicitações sobre privacidade, entre em contato pelo e-mail 
 "story.music.save" = "Salvar música";
 "story.music.unsave" = "Remover das salvas";
 "story.music.posts" = "Posts com esta música";
-"story.music.posts.placeholder" = "Os posts com música aparecerão aqui.";
+"story.music.posts.empty" = "No momento, não há outros posts com este áudio.";
 "story.music.saved.confirmation" = "Música salva nos favoritos";
 "story.music.unsaved.confirmation" = "Música removida dos favoritos";
 "chat.wallpaper.title" = "Estilo do chat";

@@ -5694,7 +5694,7 @@ Para dúvidas ou solicitações sobre privacidade, contacta-nos pelo e-mail supo
 "story.music.save" = "Guardar música";
 "story.music.unsave" = "Remover das guardadas";
 "story.music.posts" = "Publicações com esta música";
-"story.music.posts.placeholder" = "As publicações com música aparecerão aqui.";
+"story.music.posts.empty" = "De momento, não há outras publicações com este áudio.";
 "story.music.saved.confirmation" = "Música guardada nos favoritos";
 "story.music.unsaved.confirmation" = "Música removida dos favoritos";
 "chat.wallpaper.title" = "Estilo da conversa";

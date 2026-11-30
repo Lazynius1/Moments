@@ -325,7 +325,14 @@ struct StoriesView: View {
                     onProfileTap: {},
                     isDeckPageActive: isDeckPageActive,
                     highlightTitle: highlightTitle,
-                    initialElapsed: story.id == handoffStoryId ? handoffElapsed : 0
+                    initialElapsed: story.id == handoffStoryId ? handoffElapsed : 0,
+                    onJumpToStory: { storyId in
+                        guard userId == userIds[safe: currentUserIndex],
+                              let index = storyViewModel.stories[userId]?.firstIndex(where: { $0.id == storyId }) else { return false }
+                        currentStoryIndex = index
+                        if isInChainMode { currentChainIndex = index }
+                        return true
+                    }
                 )
             } else {
                 Color.clear

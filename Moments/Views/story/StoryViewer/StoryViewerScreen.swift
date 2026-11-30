@@ -30,6 +30,8 @@ struct StoryViewerScreen: View {
     var isDeckPageActive: Bool
     var highlightTitle: String?
     var initialElapsed: TimeInterval
+    /// Salta a otra historia del mismo autor dentro del visor actual; `false` si el host no puede.
+    var onJumpToStory: ((String) -> Bool)?
 
     init(
         story: Story,
@@ -49,7 +51,8 @@ struct StoryViewerScreen: View {
         onProfileTap: @escaping () -> Void,
         isDeckPageActive: Bool = true,
         highlightTitle: String? = nil,
-        initialElapsed: TimeInterval = 0
+        initialElapsed: TimeInterval = 0,
+        onJumpToStory: ((String) -> Bool)? = nil
     ) {
         self.story = story
         self.storyCount = storyCount
@@ -69,12 +72,15 @@ struct StoryViewerScreen: View {
         self.isDeckPageActive = isDeckPageActive
         self.highlightTitle = highlightTitle
         self.initialElapsed = initialElapsed
+        self.onJumpToStory = onJumpToStory
     }
 
     @State private var musicTrackSheet: StoryMusicTrack?
     @State private var originalAudioSheet: StoryOriginalAudioSource?
     @State private var showAIInfoSheet = false
     @State private var pendingOriginalAudioCreatorId: String?
+    @State private var pendingAudioItem: (kind: StoryAudioUsage.Kind, ownerId: String, id: String)?
+    @State private var audioStoryRoute: StoryUserPresentationRoute?
     @State private var showMomentDetail: Bool = false
     @State private var targetMomentId: String? = nil
     @State private var targetMomentUserId: String? = nil
@@ -644,23 +650,27 @@ struct StoryViewerScreen: View {
             interactionCaptureRect = newValue
         }
         .permissionPrimerGate(photosSaveGate)
-        .sheet(item: $originalAudioSheet, onDismiss: {
-            if let creatorId = pendingOriginalAudioCreatorId {
-                pendingOriginalAudioCreatorId = nil
-                profileRoute = FeedProfileSheetRoute(userId: creatorId)
-                pauseStory()
-            } else {
-                resumeStory()
-            }
-        }) { source in
+        .sheet(item: $originalAudioSheet, onDismiss: finishAudioSheet) { source in
             let clip = story.stickers?.first { $0.stickerId == source.stickerId }
             StoryMusicTrackSheet(track: StoryMusicTrack(id: source.id, title: NSLocalizedString("story.audio.original", comment: "Original audio"), artist: clip?.originalAudioId == nil ? story.username : "", duration: clip?.audioDuration ?? 15), originalAudio: source, onCreatorTap: { creatorId in
                 pendingOriginalAudioCreatorId = creatorId
                 originalAudioSheet = nil
+            }, onItemTap: { kind, ownerId, id in
+                pendingAudioItem = (kind, ownerId, id)
+                originalAudioSheet = nil
             })
         }
-        .sheet(item: $musicTrackSheet, onDismiss: { resumeStory() }) { track in
-            StoryMusicTrackSheet(track: track)
+        .sheet(item: $musicTrackSheet, onDismiss: finishAudioSheet) { track in
+            StoryMusicTrackSheet(track: track, currentStoryId: story.id, onItemTap: { kind, ownerId, id in
+                pendingAudioItem = (kind, ownerId, id)
+                musicTrackSheet = nil
+            })
+        }
+        .fullScreenCover(item: $audioStoryRoute, onDismiss: {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { resumeStory() }
+        }) { route in
+            StoriesView(startAtUserId: route.userId, ringNavigationUserIds: [route.userId], startStoryId: route.startStoryId)
+                .environmentObject(FirestoreService.shared)
         }
         .sheet(isPresented: $showAIInfoSheet, onDismiss: { resumeStory() }) {
             AIContentInfoSheet(source: story.aiLabelSource)
@@ -875,6 +885,39 @@ struct StoryViewerScreen: View {
             .onChange(of: showEphemeralPicker) { _, isOpen in
                 pauseOrResumeStory(forOverlay: isOpen)
             }
+    }
+
+    /// Al cerrar la hoja de audio: perfil del creador, historia/momento elegido en la cuadrícula o reanudar.
+    private func finishAudioSheet() {
+        if let creatorId = pendingOriginalAudioCreatorId {
+            pendingOriginalAudioCreatorId = nil
+            profileRoute = FeedProfileSheetRoute(userId: creatorId)
+            pauseStory()
+        } else if let item = pendingAudioItem {
+            pendingAudioItem = nil
+            openAudioItem(kind: item.kind, ownerId: item.ownerId, id: item.id)
+        } else {
+            resumeStory()
+        }
+    }
+
+    private func openAudioItem(kind: StoryAudioUsage.Kind, ownerId: String, id: String) {
+        switch kind {
+        case .moment:
+            targetMomentId = id
+            targetMomentUserId = ownerId
+            showMomentDetail = true
+            pauseStory()
+        case .story:
+            if id == story.id {
+                resumeStory()
+            } else if ownerId == story.authorId, onJumpToStory?(id) == true {
+                // El cambio de `story.id` prepara y arranca la nueva historia.
+            } else {
+                audioStoryRoute = StoryUserPresentationRoute(userId: ownerId, startStoryId: id)
+                pauseStory()
+            }
+        }
     }
 
     private func pauseOrResumeStory(forOverlay isPresented: Bool) {
@@ -2698,7 +2741,7 @@ struct StoryViewerScreen: View {
 
     private func resumeStory() {
         // ✅ REFUERZO SEGURO: No reanudar si cualquier overlay está visible o si hay teclado/drag
-        let isAnyOverlayVisible = musicTrackSheet != nil || originalAudioSheet != nil || showAIInfoSheet || showQuickActions || showViewers || showingReportSheet || showingBlockConfirmation || profileRoute != nil || showChainView || showReactions || showEphemeralPicker || showBestFriendsOptOutConfirmation || showDeleteConfirmation || showUnfollowConfirmation || showMuteConfirmation
+        let isAnyOverlayVisible = musicTrackSheet != nil || originalAudioSheet != nil || audioStoryRoute != nil || showMomentDetail || showAIInfoSheet || showQuickActions || showViewers || showingReportSheet || showingBlockConfirmation || profileRoute != nil || showChainView || showReactions || showEphemeralPicker || showBestFriendsOptOutConfirmation || showDeleteConfirmation || showUnfollowConfirmation || showMuteConfirmation
 
         let canResume = !isKeyboardVisible && !isDragging && !isMenuInteractionActive && !isAnyOverlayVisible && isDeckPageActive
         playbackCoordinator.resumeStory(story, canResume: canResume, onImageComplete: onNext)
