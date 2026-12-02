@@ -49,7 +49,6 @@ class FeedViewModel {
     private var feedLoadedFromBackend: [FeedType: Bool] = [.following: false, .forYou: false]
     private var backendReachedEnd: [FeedType: Bool] = [.following: false, .forYou: false]
     private var cachedFollowingIds: Set<String> = []
-    private var forYouLegacyGlobalStreamCursor: ForYouDiscoveryService.GlobalStreamCursor?
 
     // ✅ NUEVO: Queue para sincronización segura de arrays
     private let momentsQueue = DispatchQueue(label: "moments.sync", attributes: .concurrent)
@@ -73,7 +72,6 @@ class FeedViewModel {
         backendCursors.removeAll()
         feedLoadedFromBackend = [.following: false, .forYou: false]
         backendReachedEnd = [.following: false, .forYou: false]
-        forYouLegacyGlobalStreamCursor = nil
         mutedUserIdsCache.removeAll()
         mutedUserIdsCacheTimestamp = .distantPast
         clearListeners()
@@ -591,7 +589,6 @@ class FeedViewModel {
     /// Legacy forYou: discovery outside following graph
     private func fetchForYouMomentsLegacy(userId: String) {
         let generation = feedGeneration
-        forYouLegacyGlobalStreamCursor = nil
         loadLegacyForYouPage(userId: userId, existingMomentIds: [], isInitialLoad: true) { [weak self] finalMoments in
             guard let self else { return }
             DispatchQueue.main.async {
@@ -651,8 +648,6 @@ class FeedViewModel {
                 group.notify(queue: .main) {
                     self.cachedFollowingIds = followingIds
                     let blockedUserIds = Set(user.blockedUsers)
-                    let excludingAuthors = followingIds.union([userId]).union(blockedUserIds)
-                    let streamCursor = isInitialLoad ? nil : self.forYouLegacyGlobalStreamCursor
 
                     ForYouDiscoveryService.loadDiscoveryAuthors(
                         viewerId: userId,
@@ -663,7 +658,6 @@ class FeedViewModel {
                     ) { discovery in
                         let fetchGroup = DispatchGroup()
                         var authorMoments: [Moment] = []
-                        var globalMoments: [Moment] = []
 
                         fetchGroup.enter()
                         self.firestoreService.fetchMomentsFromUsers(
@@ -677,20 +671,9 @@ class FeedViewModel {
                             fetchGroup.leave()
                         }
 
-                        fetchGroup.enter()
-                        ForYouDiscoveryService.fetchGlobalEveryoneMoments(
-                            excludingAuthorIds: excludingAuthors,
-                            excludingMomentIds: existingMomentIds,
-                            globalStreamCursor: streamCursor
-                        ) { moments, nextStreamCursor in
-                            globalMoments = moments
-                            self.forYouLegacyGlobalStreamCursor = nextStreamCursor ?? self.forYouLegacyGlobalStreamCursor
-                            fetchGroup.leave()
-                        }
-
                         fetchGroup.notify(queue: .main) {
                             var mergedById: [String: Moment] = [:]
-                            for moment in authorMoments + globalMoments {
+                            for moment in authorMoments {
                                 guard let momentId = moment.id else { continue }
                                 guard !existingMomentIds.contains(momentId) else { continue }
                                 mergedById[momentId] = moment

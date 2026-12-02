@@ -153,12 +153,15 @@ final class StoryRingResolverService {
         db: Firestore,
         completion: @escaping (StoryRingSnapshot) -> Void
     ) {
-        db.collection("users").document(authorId).collection("stories")
-            .whereField("expirationDate", isGreaterThan: Date())
-            .order(by: "timestamp", descending: false)
-            .getDocuments { [weak self] snapshot, _ in
+        // Solo historias activas de audiencias que el usuario puede ver (las reglas lo comprueban).
+        VisibleContentQueries.getDocuments(
+            kind: .stories,
+            ownerId: authorId,
+            sort: VisibleContentQueries.oldestFirst,
+            build: { $0.order(by: "timestamp", descending: false) }
+        ) { [weak self] documents, _ in
                 guard let self else { return }
-                guard let documents = snapshot?.documents, !documents.isEmpty else {
+                guard !documents.isEmpty else {
                     self.cacheAndComplete(
                         viewerId: viewerId,
                         authorId: authorId,

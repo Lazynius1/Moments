@@ -1278,16 +1278,22 @@ class FirestoreService: ObservableObject {
 
         await withTaskGroup(of: (String, Int).self) { group in
             for authorId in authorIds.prefix(60) {
-                group.addTask { [weak self] in
-                    guard let self else { return (authorId, 0) }
+                group.addTask {
+                    // Solo cuenta lo que el usuario puede ver (sin archivados ni programados).
                     do {
-                        let snapshot = try await self.db.collection("users")
-                            .document(authorId)
-                            .collection("moments")
-                            .whereField("timestamp", isGreaterThan: sinceTimestamp)
-                            .limit(to: 10)
-                            .getDocuments()
-                        return (authorId, snapshot.documents.count)
+                        let documents = try await VisibleContentQueries.getDocuments(
+                            kind: .moments,
+                            ownerId: authorId,
+                            limit: 10,
+                            build: { $0.whereField("timestamp", isGreaterThan: sinceTimestamp).order(by: "timestamp", descending: true).limit(to: 10) }
+                        )
+                        let now = Date()
+                        let visible = documents.filter { doc in
+                            if doc.get("isArchived") as? Bool == true { return false }
+                            if let scheduled = (doc.get("scheduledDate") as? Timestamp)?.dateValue(), scheduled > now { return false }
+                            return true
+                        }
+                        return (authorId, visible.count)
                     } catch {
                         return (authorId, 0)
                     }
@@ -1890,31 +1896,74 @@ class FirestoreService: ObservableObject {
             return
         }
 
-        // Try optimized collectionGroup query first.
-        db.collectionGroup("moments")
-            .whereField("authorId", in: userIds)
-            .order(by: "timestamp", descending: true)
-            .limit(to: max(perUserLimit * userIds.count, 20))
-            .getDocuments { [weak self] snapshot, error in
-                guard let self = self else {
-                    completion(.failure(NSError(domain: "FirestoreService", code: -1, userInfo: [NSLocalizedDescriptionKey: "Service deallocated"])))
-                    return
-                }
+        // Autores ajenos: cada consulta fija las audiencias que el usuario puede ver de esos
+        // autores (las reglas lo comprueban); se agrupan por audiencias para seguir usando
+        // collectionGroup. Las listas personalizadas van aparte, por autor.
+        ContentAudienceScopeService.shared.scopes(ownerIds: userIds) { [weak self] scopes in
+            guard let self else { return }
+            let currentUserId = Auth.auth().currentUser?.uid ?? ""
+            var queries: [Query] = []
 
-                if error != nil {
-                    // Fallback path keeps behavior and safety if index/query is unavailable.
+            if userIds.contains(currentUserId), !currentUserId.isEmpty {
+                queries.append(self.db.collectionGroup("moments")
+                    .whereField("authorId", isEqualTo: currentUserId)
+                    .order(by: "timestamp", descending: true)
+                    .limit(to: max(perUserLimit, 1)))
+            }
+
+            let others = userIds.filter { $0 != currentUserId }
+            var byAudiences: [[String]: [String]] = [:]
+            for authorId in others {
+                let audiences = scopes[authorId]?.audiences ?? ["everyone"]
+                byAudiences[audiences, default: []].append(authorId)
+            }
+            for (audiences, authors) in byAudiences {
+                // Firestore admite como mucho 30 combinaciones autor × audiencia por consulta.
+                let chunkSize = max(1, 30 / max(audiences.count, 1))
+                for chunk in authors.chunked(into: chunkSize) {
+                    queries.append(self.db.collectionGroup("moments")
+                        .whereField("authorId", in: chunk)
+                        .whereField("audience", in: audiences)
+                        .order(by: "timestamp", descending: true)
+                        .limit(to: max(perUserLimit * chunk.count, 20)))
+                }
+            }
+            for authorId in others {
+                guard let scope = scopes[authorId], !scope.customListIds.isEmpty else { continue }
+                let listQueries = VisibleContentQueries.queries(kind: .moments, scope: scope) {
+                    $0.order(by: "timestamp", descending: true).limit(to: max(perUserLimit, 1))
+                }
+                queries.append(contentsOf: listQueries.dropFirst())
+            }
+
+            let group = DispatchGroup()
+            let sync = DispatchQueue(label: "moments.from.users.batch.sync")
+            var documents: [QueryDocumentSnapshot] = []
+            var failed = false
+            for query in queries {
+                group.enter()
+                query.getDocuments { snapshot, error in
+                    sync.sync {
+                        if error != nil { failed = true }
+                        documents.append(contentsOf: snapshot?.documents ?? [])
+                    }
+                    group.leave()
+                }
+            }
+
+            group.notify(queue: .main) {
+                let (docs, hadError) = sync.sync { (documents, failed) }
+                if hadError {
+                    // Sin índice o con una relación cambiada: consulta por autor (también filtrada).
                     self.fetchMomentsFromUsersLegacy(userIds: userIds, perUserLimit: perUserLimit, completion: completion)
                     return
                 }
 
-                guard let documents = snapshot?.documents else {
-                    completion(.success([]))
-                    return
-                }
-
-                let decoded = documents.compactMap { doc -> Moment? in
-                    try? doc.data(as: Moment.self)
-                }
+                var seen = Set<String>()
+                let decoded = docs
+                    .filter { seen.insert($0.reference.path).inserted }
+                    .compactMap { doc -> Moment? in try? doc.data(as: Moment.self) }
+                    .sorted { $0.timestamp > $1.timestamp }
 
                 let filteredScheduled = self.filterScheduledMomentsForCurrentViewer(decoded)
                 var perAuthorCount: [String: Int] = [:]
@@ -1927,6 +1976,7 @@ class FirestoreService: ObservableObject {
 
                 completion(.success(perAuthorLimited))
             }
+        }
     }
 
     private func fetchMomentsFromUsersLegacy(

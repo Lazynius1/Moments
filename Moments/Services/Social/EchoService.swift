@@ -93,7 +93,6 @@ class EchoService {
             Array(authorIds[start..<min(start + batchSize, authorIds.count)])
         }
 
-        let db = self.db
         var allDocuments: [QueryDocumentSnapshot] = []
         allDocuments.reserveCapacity(chunks.count * 32)
 
@@ -107,17 +106,19 @@ class EchoService {
                 for chunk in wave {
                     for authorId in chunk where !authorId.isEmpty {
                         group.addTask {
-                            // Subcolección por autor: evita permission denied de collectionGroup
-                            // cuando hay posts con audiencia restringida entre mutuos.
+                            // Subcolección por autor, solo con audiencias que el usuario puede ver.
                             do {
-                                let snapshot = try await db.collection("users")
-                                    .document(authorId)
-                                    .collection("moments")
-                                    .whereField("timestamp", isGreaterThan: Timestamp(date: searchWindow))
-                                    .order(by: "timestamp", descending: true)
-                                    .limit(to: 50)
-                                    .getDocuments()
-                                return snapshot.documents
+                                return try await VisibleContentQueries.getDocuments(
+                                    kind: .moments,
+                                    ownerId: authorId,
+                                    sort: VisibleContentQueries.newestFirst,
+                                    limit: 50,
+                                    build: {
+                                        $0.whereField("timestamp", isGreaterThan: Timestamp(date: searchWindow))
+                                            .order(by: "timestamp", descending: true)
+                                            .limit(to: 50)
+                                    }
+                                )
                             } catch {
                                 return []
                             }

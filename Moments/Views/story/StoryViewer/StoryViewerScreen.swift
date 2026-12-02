@@ -2845,6 +2845,7 @@ struct StoryViewerScreen: View {
 
         firestoreService.db.collection("users").document(authorId).collection("stories")
             .whereField("chainId", isEqualTo: chainId)
+            .whereField("audience", isEqualTo: "everyone") // Las cadenas son públicas; así lo pueden comprobar las reglas
             .whereField("chainPosition", isEqualTo: 1) // Primera parte
             .limit(to: 1)
             .getDocuments { snapshot, error in

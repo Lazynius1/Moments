@@ -398,12 +398,15 @@ test('datos privados: solo el dueño los lee y solo escribe token, bloqueados y 
 const inOneHour = () => Timestamp.fromMillis(Date.now() + 3600000);
 const oneHourAgo = () => Timestamp.fromMillis(Date.now() - 3600000);
 
-// Consultas tal cual las hacen las apps (ver inventario en el PR).
-const appQueries = (db, owner) => ({
-  perfilFijados: query(collection(db, `users/${owner}/moments`), where('isPinned', '==', true), limit(50)),
-  perfilRecientes: query(collection(db, `users/${owner}/moments`), orderBy('timestamp', 'desc'), limit(50)),
-  feedLote: query(collectionGroup(db, 'moments'), where('authorId', 'in', [owner]), orderBy('timestamp', 'desc'), limit(20)),
-  historiasActivas: query(collection(db, `users/${owner}/stories`), where('expirationDate', '>', Timestamp.now()), orderBy('timestamp')),
+// Consultas tal cual las hacen las apps desde iOS 2.34 / Android 1.4.1 (VisibleContentQueries):
+// el contenido ajeno se lista filtrado por las audiencias que el lector puede ver; aquí, un
+// seguidor normal ('everyone'). Para el dueño son las mismas consultas sin ese filtro.
+// Las antiguas, sin filtro, están en firestore-rules-fase2.test.cjs.
+const appQueries = (db, owner, audiences = ['everyone']) => ({
+  perfilFijados: query(collection(db, `users/${owner}/moments`), where('audience', 'in', audiences), where('isPinned', '==', true), limit(50)),
+  perfilRecientes: query(collection(db, `users/${owner}/moments`), where('audience', 'in', audiences), orderBy('timestamp', 'desc'), limit(50)),
+  feedLote: query(collectionGroup(db, 'moments'), where('authorId', 'in', [owner]), where('audience', 'in', audiences), orderBy('timestamp', 'desc'), limit(20)),
+  historiasActivas: query(collection(db, `users/${owner}/stories`), where('audience', 'in', audiences), where('expirationDate', '>', Timestamp.now()), orderBy('timestamp')),
   capas: query(collection(db, `users/${owner}/moments/m1/hiddenLayers`), orderBy('zIndex'))
 });
 
@@ -468,8 +471,9 @@ test('programados: nadie salvo el autor abre el momento ni sus capas antes de ti
   await assertSucceeds(getDocs(query(collection(bob, 'users/alice/moments/m2/hiddenLayers'), orderBy('zIndex'))));
   await assertSucceeds(getDoc(doc(as('alice'), 'users/alice/moments/m1')));
   await assertSucceeds(getDocs(query(collection(as('alice'), 'users/alice/moments/m1/hiddenLayers'), orderBy('zIndex'))));
-  // Limitación conocida: la lista del perfil sin filtro sigue devolviéndolo (lo filtran
-  // las apps y el backend). Si esto empieza a fallar, se han roto los fallbacks de perfil.
+  // Limitación conocida (también en la fase 2): en listas, scheduledDate se evalúa con su
+  // valor por defecto, así que la lista del perfil sigue devolviéndolo (lo filtran las apps
+  // y el backend). Si esto empieza a fallar, se han roto los fallbacks de perfil.
   await assertSucceeds(getDocs(appQueries(bob, 'alice').perfilRecientes));
 });
 

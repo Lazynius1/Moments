@@ -685,37 +685,41 @@ extension FirestoreService {
     }
 
     func fetchMoments(for userId: String, completion: @escaping (Result<[Moment], Error>) -> Void) {
-        let momentsRef = self.db.collection("users").document(userId).collection("moments")
-        let pinnedQuery = momentsRef
-            .whereField("isPinned", isEqualTo: true)
-            .limit(to: 50)
-        let recentQuery = momentsRef
-            .order(by: "timestamp", descending: true)
-            .limit(to: 50)
-
+        // Perfil ajeno: solo audiencias que el usuario puede ver (las reglas lo comprueban).
         let group = DispatchGroup()
         var pinnedDocuments: [QueryDocumentSnapshot] = []
         var recentDocuments: [QueryDocumentSnapshot] = []
         var firstError: Error?
 
         group.enter()
-        pinnedQuery.getDocuments { snapshot, error in
+        VisibleContentQueries.getDocuments(
+            kind: .moments,
+            ownerId: userId,
+            limit: 50,
+            build: { $0.whereField("isPinned", isEqualTo: true).limit(to: 50) }
+        ) { documents, error in
             defer { group.leave() }
             if let error {
                 firstError = error
                 return
             }
-            pinnedDocuments = snapshot?.documents ?? []
+            pinnedDocuments = documents
         }
 
         group.enter()
-        recentQuery.getDocuments { snapshot, error in
+        VisibleContentQueries.getDocuments(
+            kind: .moments,
+            ownerId: userId,
+            sort: VisibleContentQueries.newestFirst,
+            limit: 50,
+            build: { $0.order(by: "timestamp", descending: true).limit(to: 50) }
+        ) { documents, error in
             defer { group.leave() }
             if let error {
                 firstError = error
                 return
             }
-            recentDocuments = snapshot?.documents ?? []
+            recentDocuments = documents
         }
 
         group.notify(queue: .main) {

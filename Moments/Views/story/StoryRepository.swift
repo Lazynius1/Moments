@@ -54,18 +54,21 @@ final class StoryRepository {
     }
 
     func fetchActiveStories(for userId: String, completion: @escaping (Result<[Story], Error>) -> Void) {
-        firestoreService.db.collection("users").document(userId).collection("stories")
-            .whereField("expirationDate", isGreaterThan: Date())
-            .order(by: "timestamp", descending: false)
-            .getDocuments { snapshot, error in
-                if let error {
-                    completion(.failure(error))
-                    return
-                }
-
-                let stories = snapshot?.documents.compactMap(Self.decodeStory) ?? []
-                completion(.success(stories))
+        // Autor ajeno: solo historias activas de audiencias que el usuario puede ver.
+        VisibleContentQueries.getDocuments(
+            kind: .stories,
+            ownerId: userId,
+            sort: VisibleContentQueries.oldestFirst,
+            build: { $0.order(by: "timestamp", descending: false) }
+        ) { documents, error in
+            if let error {
+                completion(.failure(error))
+                return
             }
+
+            let stories = documents.compactMap(Self.decodeStory)
+            completion(.success(stories))
+        }
     }
 
     func hasActiveStories(userId: String, completion: @escaping (Bool) -> Void) {

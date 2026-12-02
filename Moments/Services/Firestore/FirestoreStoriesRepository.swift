@@ -816,35 +816,9 @@ extension FirestoreService {
             return
         }
 
-        db.collectionGroup("stories")
-            .whereField("authorId", in: userIds)
-            .whereField("expirationDate", isGreaterThan: Timestamp(date: Date()))
-            .limit(to: 500)
-            .getDocuments { [weak self] snapshot, error in
-                guard let self = self else {
-                    completion(.failure(NSError(domain: "FirestoreService", code: -1, userInfo: [NSLocalizedDescriptionKey: "Service deallocated"])))
-                    return
-                }
-
-                if error != nil {
-                    // Fallback para mantener compatibilidad sin depender de índice nuevo.
-                    self.fetchActiveStoriesLegacy(userIds: userIds, completion: completion)
-                    return
-                }
-
-                guard let documents = snapshot?.documents else {
-                    completion(.success([:]))
-                    return
-                }
-
-                var storiesByUser: [String: [Story]] = [:]
-                for document in documents {
-                    guard let story = try? document.data(as: Story.self) else { continue }
-                    storiesByUser[story.authorId, default: []].append(story)
-                }
-
-                completion(.success(storiesByUser))
-            }
+        // Las reglas solo dejan listar historias por collectionGroup en cadenas públicas, así
+        // que esta consulta siempre se rechazaba: se va directo a la consulta por autor.
+        fetchActiveStoriesLegacy(userIds: userIds, completion: completion)
     }
 
     private func fetchActiveStoriesLegacy(
@@ -858,14 +832,13 @@ extension FirestoreService {
 
         for userId in userIds {
             group.enter()
-            db.collection("users").document(userId).collection("stories")
-                .whereField("expirationDate", isGreaterThan: Timestamp(date: Date()))
-                .getDocuments { snapshot, error in
+            // Solo historias activas de audiencias que el usuario puede ver.
+            VisibleContentQueries.getDocuments(kind: .stories, ownerId: userId) { documents, error in
                     syncQueue.sync {
                         if let error = error {
                             capturedError = capturedError ?? error
                         } else {
-                            let stories = snapshot?.documents.compactMap { try? $0.data(as: Story.self) } ?? []
+                            let stories = documents.compactMap { try? $0.data(as: Story.self) }
                             storiesByUser[userId] = stories.sorted { $0.timestamp < $1.timestamp }
                         }
                     }
@@ -941,6 +914,11 @@ extension FirestoreService {
     func rebuildStorySummary(for userId: String, completion: ((Error?) -> Void)? = nil) {
         guard !userId.isEmpty else {
             completion?(NSError(domain: "FirestoreService", code: -1, userInfo: [NSLocalizedDescriptionKey: "userId vacío"]))
+            return
+        }
+        // Solo el dueño puede leer todas sus historias activas y escribir su ficha.
+        guard userId == Auth.auth().currentUser?.uid else {
+            completion?(nil)
             return
         }
 
@@ -1158,12 +1136,14 @@ extension FirestoreService {
     func prefetchStoriesForUser(userId: String) {
         guard let currentUserId = Auth.auth().currentUser?.uid else { return }
 
-        db.collection("users").document(userId).collection("stories")
-            .whereField("expirationDate", isGreaterThan: Timestamp(date: Date()))
-            .order(by: "timestamp", descending: true)
-            .limit(to: 5)
-            .getDocuments { snapshot, _ in
-                guard let documents = snapshot?.documents, !documents.isEmpty else { return }
+        VisibleContentQueries.getDocuments(
+            kind: .stories,
+            ownerId: userId,
+            sort: VisibleContentQueries.newestFirst,
+            limit: 5,
+            build: { $0.order(by: "timestamp", descending: true).limit(to: 5) }
+        ) { documents, _ in
+                guard !documents.isEmpty else { return }
 
                 let stories = documents.compactMap { try? $0.data(as: Story.self) }
 

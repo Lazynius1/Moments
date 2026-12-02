@@ -648,10 +648,11 @@ final class FeedStoryRingCoordinator: ObservableObject {
         firestoreService: FirestoreService,
         completion: @escaping (Bool, Bool, Int, [Bool], [String?]) -> Void
     ) {
-        firestoreService.db.collection("users").document(userId).collection("stories")
-            .whereField("expirationDate", isGreaterThan: Date())
-            .getDocuments { snapshot, _ in
-                guard let documents = snapshot?.documents, !documents.isEmpty else {
+        VisibleContentQueries.getDocuments(
+            kind: .stories,
+            ownerId: userId
+        ) { documents, _ in
+                guard !documents.isEmpty else {
                     completion(false, false, 0, [], [])
                     return
                 }

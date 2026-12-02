@@ -8,7 +8,6 @@ enum ForYouDiscoveryService {
     static let secondDegreeCap = 30
     static let interestUserCap = 40
     static let followerPublicCap = 20
-    static let globalEveryoneFetchLimit = 120
 
     struct DiscoveryResult {
         let authorIds: [String]
@@ -94,76 +93,6 @@ enum ForYouDiscoveryService {
             }
             completion(DiscoveryResult(authorIds: Array(merged), authorTierById: authorTierById))
         }
-    }
-
-    static func fetchGlobalEveryoneMoments(
-        excludingAuthorIds: Set<String>,
-        excludingMomentIds: Set<String> = [],
-        globalStreamCursor: GlobalStreamCursor? = nil,
-        limit: Int = globalEveryoneFetchLimit,
-        completion: @escaping (_ moments: [Moment], _ nextStreamCursor: GlobalStreamCursor?) -> Void
-    ) {
-        let runQuery: (DocumentSnapshot?) -> Void = { cursorSnapshot in
-            var query: Query = Firestore.firestore()
-                .collectionGroup("moments")
-                .whereField("audience", isEqualTo: "everyone")
-                .order(by: "timestamp", descending: true)
-
-            if let cursorSnapshot {
-                query = query.start(afterDocument: cursorSnapshot)
-            }
-
-            query
-                .limit(to: limit)
-                .getDocuments { snapshot, _ in
-                    let documents = snapshot?.documents ?? []
-                    let moments = documents.compactMap { doc -> Moment? in
-                        guard var moment = try? doc.data(as: Moment.self) else { return nil }
-                        moment.id = doc.documentID
-                        guard !excludingAuthorIds.contains(moment.authorId) else { return nil }
-                        guard let momentId = moment.id, !excludingMomentIds.contains(momentId) else { return nil }
-                        return moment
-                    }
-
-                    let nextStreamCursor: GlobalStreamCursor?
-                    if let lastDoc = documents.last, documents.count >= limit {
-                        let data = lastDoc.data()
-                        if let authorId = data["authorId"] as? String, !authorId.isEmpty {
-                            nextStreamCursor = GlobalStreamCursor(
-                                timestamp: (data["timestamp"] as? Timestamp)?.dateValue() ?? Date.distantPast,
-                                momentId: lastDoc.documentID,
-                                authorId: authorId
-                            )
-                        } else {
-                            nextStreamCursor = nil
-                        }
-                    } else {
-                        nextStreamCursor = nil
-                    }
-
-                    completion(moments, nextStreamCursor)
-                }
-        }
-
-        guard let globalStreamCursor else {
-            runQuery(nil)
-            return
-        }
-
-        Firestore.firestore()
-            .collection("users")
-            .document(globalStreamCursor.authorId)
-            .collection("moments")
-            .document(globalStreamCursor.momentId)
-            .getDocument { snapshot, _ in
-                runQuery(snapshot?.exists == true ? snapshot : nil)
-            }
-    }
-
-    struct GlobalStreamCursor {
-        let timestamp: Date
-        let momentId: String
-        let authorId: String
     }
 
     private static func loadSecondDegreeUserIds(
