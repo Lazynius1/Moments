@@ -331,18 +331,33 @@ const onStoryChainCreated = onDocumentCreated('users/{userId}/stories/{storyId}'
 
     console.log(`🔗 Creando entrada de cadena: ${story.chainId} - ${story.chainTitle}`);
 
-    // Crear entrada en la colección storyChains
-    await admin.firestore().collection('storyChains').doc(story.chainId).set({
-      id: story.chainId,
-      title: story.chainTitle || '',
-      createdBy: userId,
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
-      partCount: 1,
-      lastUpdated: admin.firestore.FieldValue.serverTimestamp(),
-      lastPartBy: story.authorId,
-      lastPartUsername: story.username,
-      isExpired: false
-    });
+    // Crear entrada en la colección storyChains. create() falla si ya existe:
+    // otra "parte 1" con el mismo chainId no puede reescribir la cadena de otro.
+    try {
+      await admin.firestore().collection('storyChains').doc(story.chainId).create({
+        id: story.chainId,
+        title: story.chainTitle || '',
+        createdBy: userId,
+        createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        partCount: 1,
+        lastUpdated: admin.firestore.FieldValue.serverTimestamp(),
+        lastPartBy: story.authorId,
+        lastPartUsername: story.username,
+        isExpired: false
+      });
+    } catch (error) {
+      if (error && (error.code === 6 || error.code === 'already-exists')) {
+        // Lo normal: la app del creador ya escribió la cadena con su configuración
+        // de continuación. Solo avisamos si la "parte 1" viene de otra persona.
+        const existing = await admin.firestore().doc(`storyChains/${story.chainId}`).get();
+        const ownerId = existing.data()?.createdBy || existing.data()?.authorId;
+        if (ownerId && ownerId !== userId) {
+          console.warn(`⚠️ Parte 1 ajena para storyChains/${story.chainId} (creador ${ownerId}, autor ${userId}); no se sobrescribe`);
+        }
+        return null;
+      }
+      throw error;
+    }
 
     console.log(`✅ Entrada de cadena creada: ${story.chainId}`);
 
@@ -563,17 +578,27 @@ const onStoryChainContinued = onDocumentCreated('users/{userId}/stories/{storyId
 
     // ✅ ACTUALIZAR METADATOS DE LA CADENA
     try {
+      // Título, creador y fecha de creación son de la cadena original: solo se
+      // rellenan si faltaba el documento. Reescribir createdAt movía la caducidad
+      // oficial (48 h desde la creación) con cada parte nueva.
       const chainRef = admin.firestore().doc(`storyChains/${story.chainId}`);
-      await chainRef.set({
-        id: story.chainId,
-        title: story.chainTitle || '',
-        createdBy: chainCreatorId,
-        createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      const progress = {
         partCount: totalParts,
         lastUpdated: admin.firestore.FieldValue.serverTimestamp(),
         lastPartBy: continuerId,
         lastPartUsername: continuerData.username
-      }, { merge: true });
+      };
+      if (chainMetaDoc.exists) {
+        await chainRef.update(progress);
+      } else {
+        await chainRef.set({
+          id: story.chainId,
+          title: story.chainTitle || '',
+          createdBy: chainCreatorId,
+          createdAt: admin.firestore.FieldValue.serverTimestamp(),
+          ...progress
+        }, { merge: true });
+      }
 
       console.log(`✅ Metadatos de cadena actualizados: ${story.chainId} - ${totalParts} partes`);
     } catch (chainError) {

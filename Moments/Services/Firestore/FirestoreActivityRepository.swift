@@ -126,35 +126,12 @@ extension FirestoreService {
                                 return
                             }
 
-                            self.updateVisitSummary(targetUserId: targetUserId, visitorId: visitorId)
                             completion(nil)
                         }
                     } catch {
                         completion(error)
                     }
                 }
-        }
-    }
-
-    private func updateVisitSummary(targetUserId: String, visitorId: String) {
-        let dateFormatter = DateFormatter()
-        // Clave interna: formato fijo, ajeno al idioma y calendario del usuario.
-        dateFormatter.locale = Locale(identifier: "en_US_POSIX")
-        dateFormatter.calendar = Calendar(identifier: .gregorian)
-        dateFormatter.dateFormat = "yyyy-MM-dd"
-        let today = dateFormatter.string(from: Date())
-
-        let visitSummaryRef = db.collection("users").document(targetUserId).collection("visitSummaries").document(today)
-
-        visitSummaryRef.setData([
-            "date": today,
-            "visitorIds": FieldValue.arrayUnion([visitorId]),
-            "visitCount": FieldValue.increment(Int64(1)),
-            "timestamp": Timestamp(date: Date())
-        ], merge: true) { error in
-            if error != nil {
-                // Error silencioso al actualizar resumen
-            }
         }
     }
 }

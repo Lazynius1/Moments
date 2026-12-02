@@ -95,10 +95,33 @@ service cloud.firestore {
           return expiration > expected - duration.value(5, 'm') && expiration < expected + duration.value(5, 'm');
         }
 
+        // "Ocultar mi contenido de": depende solo de la ficha del dueño, así que
+        // también se aplica a las consultas de lista sin filtros extra.
+        function isHiddenFromOwnerContent(viewerId, ownerId) {
+          let settings = get(/databases/$(database)/documents/users/$(ownerId)).data.get('contentVisibilitySettings', {});
+          return settings is map &&
+                 settings.get('hiddenFromUsers', []) is list &&
+                 viewerId in settings.get('hiddenFromUsers', []);
+        }
+
+        // Momento programado que aún no se ha publicado.
+        function isScheduledForLater(data) {
+          let scheduled = data.get('scheduledDate', null);
+          return scheduled is timestamp && scheduled > request.time;
+        }
+
+        // Subcolecciones de un momento (capas, comentarios, reacciones…):
+        // nada antes de su publicación, salvo para el autor.
+        function isMomentLive(viewerId, ownerId, momentId) {
+          return viewerId == ownerId ||
+                 !isScheduledForLater(get(/databases/$(database)/documents/users/$(ownerId)/moments/$(momentId)).data);
+        }
+
         function canViewContentWithAudience(viewerId, ownerId, audience, contentType, contentId, customListId) {
           // ✅ Verificación básica primero
           return viewerId == ownerId ||
                  (get(/databases/$(database)/documents/users/$(ownerId)).data.get('isActive', true) &&
+                  !isHiddenFromOwnerContent(viewerId, ownerId) &&
                   canViewContent(viewerId, ownerId) &&
                   (audience == 'everyone' ||
                    (audience == 'mutuals' &&
@@ -183,6 +206,37 @@ service cloud.firestore {
       return chainId is string &&
              chainId != '' &&
              resource.data.get('audience', '') == 'everyone';
+    }
+
+    // 🔗 STORY CHAINS: quién puede añadir una parte. La configuración la escribe el
+    // creador en storyChains/{chainId} al publicar la parte 1; si aún no existe
+    // (carrera de segundos o cadenas antiguas) no se puede comprobar y se permite.
+    function canContinueStoryChain(chain, creatorId) {
+      let audience = chain.get('continuationAudience', 'everyone');
+      return chain.get('allowOthersToContinue', true) != false && (
+        audience == 'everyone' ||
+        (audience == 'mutuals' &&
+         exists(/databases/$(database)/documents/users/$(request.auth.uid)/mutuals/$(creatorId))) ||
+        (audience == 'bestFriends' &&
+         request.auth.uid in get(/databases/$(database)/documents/users/$(creatorId)).data.get('bestFriends', [])) ||
+        (audience == 'custom' &&
+         request.auth.uid in chain.get('continuationCustomViewers', [])) ||
+        (audience == 'customList' &&
+         isUserInCustomList(request.auth.uid, creatorId, chain.get('continuationCustomListId', '')))
+      );
+    }
+
+    function storyChainPartAllowed(chain, position) {
+      let creatorId = chain.get('createdBy', chain.get('authorId', ''));
+      return (position == 1 && creatorId == request.auth.uid) ||
+             (position > 1 &&
+              chain.get('partCount', 0) < 10 &&
+              (creatorId == request.auth.uid || canContinueStoryChain(chain, creatorId)));
+    }
+
+    function canAddStoryChainPart(data) {
+      return !exists(/databases/$(database)/documents/storyChains/$(data.chainId)) ||
+             storyChainPartAllowed(get(/databases/$(database)/documents/storyChains/$(data.chainId)).data, data.chainPosition);
     }
 
     function isValidChatRecoveryBundle(data) {
@@ -754,7 +808,10 @@ service cloud.firestore {
 
       // ✅ ACTUALIZADO: Reglas mejoradas para momentos con configuración avanzada
       match /moments/{momentId} {
+        // Ojo: en listas sin filtro, scheduledDate y audience se evalúan con su valor por
+        // defecto, así que estas dos comprobaciones solo protegen las lecturas sueltas.
         allow read: if request.auth != null &&
+                      (request.auth.uid == userId || !isScheduledForLater(resource.data)) &&
                       canViewContentWithAudience(
                         request.auth.uid,
                         userId,
@@ -809,6 +866,7 @@ service cloud.firestore {
 
         match /hiddenLayers/{layerId} {
           allow read: if request.auth != null &&
+                         isMomentLive(request.auth.uid, userId, momentId) &&
                          canViewContentWithAudience(
                            request.auth.uid,
                            userId,
@@ -851,6 +909,7 @@ service cloud.firestore {
 
             allow create, update: if request.auth != null &&
                                      request.auth.uid == viewerId &&
+                                     isMomentLive(request.auth.uid, userId, momentId) &&
                                      canViewContentWithAudience(
                                        request.auth.uid,
                                        userId,
@@ -873,6 +932,7 @@ service cloud.firestore {
 
           allow create, update: if request.auth != null &&
                                    request.auth.uid == viewerId &&
+                                   isMomentLive(request.auth.uid, userId, momentId) &&
                                    canViewContentWithAudience(
                                      request.auth.uid,
                                      userId,
@@ -892,6 +952,7 @@ service cloud.firestore {
         // ✅ ACTUALIZADO: Comentarios con validación de configuración avanzada
         match /comments/{commentId} {
           allow read: if request.auth != null &&
+                         isMomentLive(request.auth.uid, userId, momentId) &&
                          canViewContentWithAudience(
                            request.auth.uid,
                            userId,
@@ -907,6 +968,7 @@ service cloud.firestore {
                           get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('isActive', true) &&
                           // ✅ VALIDAR: Comentarios habilitados en el momento
                           get(/databases/$(database)/documents/users/$(userId)/moments/$(momentId)).data.get('disableComments', false) == false &&
+                          isMomentLive(request.auth.uid, userId, momentId) &&
                            canViewContentWithAudience(
                              request.auth.uid,
                              userId,
@@ -938,6 +1000,7 @@ service cloud.firestore {
         // ✅ ACTUALIZADO: Reacciones con validación de configuración avanzada
         match /reactions/{reactionId} {
           allow read: if request.auth != null &&
+                         isMomentLive(request.auth.uid, userId, momentId) &&
                          canViewContentWithAudience(
                            request.auth.uid,
                            userId,
@@ -951,6 +1014,7 @@ service cloud.firestore {
           allow create: if request.auth != null
                         && request.resource.data.userId == request.auth.uid
                         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('isActive', true)
+                        && isMomentLive(request.auth.uid, userId, momentId)
                         && canViewContentWithAudience(
                               request.auth.uid,
                               userId,
@@ -976,6 +1040,7 @@ service cloud.firestore {
         // ✅ ACTUALIZADO: Likes legacy con validación de configuración avanzada
         match /likes/{likeId} {
           allow read: if request.auth != null &&
+                         isMomentLive(request.auth.uid, userId, momentId) &&
                          canViewContentWithAudience(
                            request.auth.uid,
                            userId,
@@ -989,6 +1054,7 @@ service cloud.firestore {
           allow create: if request.auth != null
                         && request.resource.data.userId == request.auth.uid
                         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('isActive', true)
+                        && isMomentLive(request.auth.uid, userId, momentId)
                         && canViewContentWithAudience(
                               request.auth.uid,
                               userId,
@@ -1056,13 +1122,16 @@ service cloud.firestore {
                            request.resource.data.chainPosition is int &&
                            request.resource.data.chainPosition > 0 &&
                            request.resource.data.chainTitle is string &&
-                           request.resource.data.chainTitle.size() > 0))
+                           request.resource.data.chainTitle.size() > 0 &&
+                           request.resource.data.chainTitle.size() <= 50 &&
+                           canAddStoryChainPart(request.resource.data)))
                       && (!("chainPosition" in request.resource.data) ||
                           (request.resource.data.chainPosition is int &&
                            request.resource.data.chainPosition > 0))
                       && (!("chainTitle" in request.resource.data) ||
                           (request.resource.data.chainTitle is string &&
-                           request.resource.data.chainTitle.size() > 0))
+                           request.resource.data.chainTitle.size() > 0 &&
+                           request.resource.data.chainTitle.size() <= 50))
                       // 🔗 STORY CHAINS: Validación para configuración de continuación
                       && (!("allowOthersToContinue" in request.resource.data) ||
                           request.resource.data.allowOthersToContinue is bool)
@@ -2604,7 +2673,7 @@ service cloud.firestore {
                     && request.resource.data.id is string
                     && request.resource.data.title is string
                     && request.resource.data.title.size() > 0
-                    && request.resource.data.title.size() <= 100
+                    && request.resource.data.title.size() <= 50
                     && request.resource.data.createdBy is string
                     && request.resource.data.createdBy == request.auth.uid
                     && request.resource.data.createdAt is timestamp
@@ -2620,9 +2689,9 @@ service cloud.firestore {
       allow update: if request.auth != null
                     && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('isActive', true)
                     && (request.auth.uid == resource.data.get('createdBy', resource.data.get('authorId', '')) ||
-                        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['partCount', 'lastUpdated', 'isExpired', 'expiredAt', 'lastPartBy', 'lastPartUsername']) &&
-                         request.resource.data.partCount is int &&
-                         request.resource.data.partCount > 0 &&
+                        // partCount lo mantiene el servidor: si otro pudiera bajarlo, se saltaría
+                        // el máximo de 10 partes que comprueba la creación de historias.
+                        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastUpdated', 'isExpired', 'expiredAt', 'lastPartBy', 'lastPartUsername']) &&
                          request.resource.data.lastUpdated is timestamp));
       
       allow delete: if request.auth != null && request.auth.uid == resource.data.createdBy;
@@ -2668,12 +2737,14 @@ service cloud.firestore {
     
     match /{path=**}/moments/{momentId} {
       allow get: if request.auth != null &&
+                    (resource.data.get('authorId', '') == request.auth.uid || !isScheduledForLater(resource.data)) &&
                     canViewCollectionGroupContent(request.auth.uid, 'moment', momentId);
       
       // Keep collectionGroup list queries bounded and enforce the same
       // per-document audience checks required for direct reads.
       allow list: if request.auth != null &&
                      request.query.limit <= 500 &&
+                     (resource.data.get('authorId', '') == request.auth.uid || !isScheduledForLater(resource.data)) &&
                      canViewCollectionGroupContent(request.auth.uid, 'moment', momentId);
     }
     

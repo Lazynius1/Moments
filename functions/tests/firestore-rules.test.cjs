@@ -11,8 +11,8 @@ const {
   initializeTestEnvironment, assertSucceeds, assertFails
 } = require('@firebase/rules-unit-testing');
 const {
-  doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, orderBy, limitToLast, Timestamp,
-  arrayUnion, deleteField, serverTimestamp, writeBatch
+  doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, collectionGroup, query, where, orderBy, limit, limitToLast,
+  Timestamp, arrayUnion, deleteField, serverTimestamp, writeBatch
 } = require('firebase/firestore');
 
 let env;
@@ -389,4 +389,153 @@ test('datos privados: solo el dueño los lee y solo escribe token, bloqueados y 
   await assertSucceeds(getDoc(doc(as('priv1'), 'users/priv1/private/relations')));
   await assertFails(getDoc(doc(as('z'), 'users/priv1/private/relations')));
   await assertFails(setDoc(doc(as('priv1'), 'users/priv1/private/relations'), { blockedBy: [] }));
+});
+
+// ---------------------------------------------------------------------------
+// Endurecimiento 2026-12: ocultar contenido, programados y cadenas.
+// ---------------------------------------------------------------------------
+
+const inOneHour = () => Timestamp.fromMillis(Date.now() + 3600000);
+const oneHourAgo = () => Timestamp.fromMillis(Date.now() - 3600000);
+
+// Consultas tal cual las hacen las apps (ver inventario en el PR).
+const appQueries = (db, owner) => ({
+  perfilFijados: query(collection(db, `users/${owner}/moments`), where('isPinned', '==', true), limit(50)),
+  perfilRecientes: query(collection(db, `users/${owner}/moments`), orderBy('timestamp', 'desc'), limit(50)),
+  feedLote: query(collectionGroup(db, 'moments'), where('authorId', 'in', [owner]), orderBy('timestamp', 'desc'), limit(20)),
+  historiasActivas: query(collection(db, `users/${owner}/stories`), where('expirationDate', '>', Timestamp.now()), orderBy('timestamp')),
+  capas: query(collection(db, `users/${owner}/moments/m1/hiddenLayers`), orderBy('zIndex'))
+});
+
+const seedContent = owner => seed(async db => {
+  await setDoc(doc(db, `users/${owner}/moments/m1`), { authorId: owner, audience: 'everyone', timestamp: Timestamp.now() });
+  await setDoc(doc(db, `users/${owner}/moments/m1/hiddenLayers/l1`), { id: 'l1', zIndex: 1, unlockMode: 'immediate' });
+  await setDoc(doc(db, `users/${owner}/stories/s1`), { authorId: owner, audience: 'everyone', mediaItem: { url: 'u' },
+    timestamp: Timestamp.now(), expirationDate: inOneHour() });
+});
+
+test('compat: las consultas de las apps siguen funcionando para un seguidor normal', { skip }, async () => {
+  await seedContent('alice');
+  for (const [name, q] of Object.entries(appQueries(as('bob'), 'alice'))) {
+    await assertSucceeds(getDocs(q), name);
+  }
+  await assertSucceeds(getDoc(doc(as('bob'), 'users/alice/moments/m1')));
+  await assertSucceeds(getDoc(doc(as('bob'), 'users/alice/stories/s1')));
+});
+
+test('ocultar mi contenido: el oculto no lee ni lista momentos, historias ni capas', { skip }, async () => {
+  await seedContent('alice');
+  await seed(db => updateDoc(doc(db, 'users/alice'), { 'contentVisibilitySettings.hiddenFromUsers': ['bob'] }));
+  const bob = as('bob');
+  await assertFails(getDoc(doc(bob, 'users/alice/moments/m1')));
+  await assertFails(getDoc(doc(bob, 'users/alice/stories/s1')));
+  for (const [name, q] of Object.entries(appQueries(bob, 'alice'))) {
+    await assertFails(getDocs(q), name);
+  }
+  await assertFails(setDoc(doc(bob, 'users/alice/moments/m1/comments/c1'), { authorId: 'bob', text: 'hola' }));
+  // Los demás y la propia autora, igual que antes.
+  for (const [name, q] of Object.entries(appQueries(as('carol'), 'alice'))) {
+    await assertSucceeds(getDocs(q), name);
+  }
+  for (const [name, q] of Object.entries(appQueries(as('alice'), 'alice'))) {
+    await assertSucceeds(getDocs(q), name);
+  }
+});
+
+test('ocultar mi contenido: ajustes vacíos o con otra forma no bloquean a nadie', { skip }, async () => {
+  await seedContent('alice');
+  await seed(db => updateDoc(doc(db, 'users/alice'), { contentVisibilitySettings: { allowStoryReactions: true } }));
+  await assertSucceeds(getDoc(doc(as('bob'), 'users/alice/moments/m1')));
+  await seed(db => updateDoc(doc(db, 'users/alice'), { contentVisibilitySettings: { hiddenFromUsers: [] } }));
+  await assertSucceeds(getDocs(appQueries(as('bob'), 'alice').perfilRecientes));
+});
+
+test('programados: nadie salvo el autor abre el momento ni sus capas antes de tiempo', { skip }, async () => {
+  await seed(async db => {
+    await setDoc(doc(db, 'users/alice/moments/m1'), { authorId: 'alice', audience: 'everyone', timestamp: Timestamp.now(), scheduledDate: inOneHour() });
+    await setDoc(doc(db, 'users/alice/moments/m1/hiddenLayers/l1'), { id: 'l1', zIndex: 1, text: 'secreto' });
+    await setDoc(doc(db, 'users/alice/moments/m2'), { authorId: 'alice', audience: 'everyone', timestamp: Timestamp.now(), scheduledDate: oneHourAgo() });
+    await setDoc(doc(db, 'users/alice/moments/m2/hiddenLayers/l1'), { id: 'l1', zIndex: 1, text: 'ya público' });
+  });
+  const bob = as('bob');
+  await assertFails(getDoc(doc(bob, 'users/alice/moments/m1')));
+  await assertFails(getDocs(query(collection(bob, 'users/alice/moments/m1/hiddenLayers'), orderBy('zIndex'))));
+  await assertFails(getDocs(collection(bob, 'users/alice/moments/m1/comments')));
+  await assertFails(setDoc(doc(bob, 'users/alice/moments/m1/comments/c1'), { authorId: 'bob', text: 'hola' }));
+  await assertFails(setDoc(doc(bob, 'users/alice/moments/m1/reactions/bob'),
+    { userId: 'bob', reactionType: 'fire', timestamp: Timestamp.now() }));
+  await assertSucceeds(getDoc(doc(bob, 'users/alice/moments/m2')));
+  await assertSucceeds(getDocs(query(collection(bob, 'users/alice/moments/m2/hiddenLayers'), orderBy('zIndex'))));
+  await assertSucceeds(getDoc(doc(as('alice'), 'users/alice/moments/m1')));
+  await assertSucceeds(getDocs(query(collection(as('alice'), 'users/alice/moments/m1/hiddenLayers'), orderBy('zIndex'))));
+  // Limitación conocida: la lista del perfil sin filtro sigue devolviéndolo (lo filtran
+  // las apps y el backend). Si esto empieza a fallar, se han roto los fallbacks de perfil.
+  await assertSucceeds(getDocs(appQueries(bob, 'alice').perfilRecientes));
+});
+
+const chainPart = (uid, position, extra = {}) => ({
+  authorId: uid, mediaItem: { url: 'u' }, audience: 'everyone', chainId: 'ch1', chainPosition: position, chainTitle: 'cadena',
+  expirationDate: inOneHour(), ...extra
+});
+const seedChain = (fields = {}) => seed(db => setDoc(doc(db, 'storyChains/ch1'), {
+  id: 'ch1', title: 'cadena', createdBy: 'alice', authorId: 'alice', createdAt: Timestamp.now(), partCount: 1, ...fields
+}));
+
+test('cadenas: título de 50 como máximo', { skip }, async () => {
+  await assertFails(setDoc(doc(as('alice'), 'users/alice/stories/x'), chainPart('alice', 1, { chainId: 'nueva', chainTitle: 'a'.repeat(51) })));
+  await assertSucceeds(setDoc(doc(as('alice'), 'users/alice/stories/x'), chainPart('alice', 1, { chainId: 'nueva', chainTitle: 'a'.repeat(50) })));
+  await assertFails(setDoc(doc(as('alice'), 'storyChains/otra'),
+    { id: 'otra', title: 'a'.repeat(51), createdBy: 'alice', createdAt: Timestamp.now(), partCount: 1 }));
+});
+
+test('cadenas: respeta quién puede continuar', { skip }, async () => {
+  await seedChain({ allowOthersToContinue: false });
+  await assertFails(setDoc(doc(as('bob'), 'users/bob/stories/p2'), chainPart('bob', 2)));
+  await assertSucceeds(setDoc(doc(as('alice'), 'users/alice/stories/p2'), chainPart('alice', 2)));
+
+  await seedChain({ allowOthersToContinue: true, continuationAudience: 'mutuals' });
+  await assertFails(setDoc(doc(as('bob'), 'users/bob/stories/p2'), chainPart('bob', 2)));
+  await seed(db => setDoc(doc(db, 'users/bob/mutuals/alice'), { userId: 'alice', timestamp: Timestamp.now() }));
+  await assertSucceeds(setDoc(doc(as('bob'), 'users/bob/stories/p2'), chainPart('bob', 2)));
+
+  await seedChain({ continuationAudience: 'custom', continuationCustomViewers: ['carol'] });
+  await assertFails(setDoc(doc(as('bob'), 'users/bob/stories/p3'), chainPart('bob', 3)));
+  await assertSucceeds(setDoc(doc(as('carol'), 'users/carol/stories/p3'), chainPart('carol', 3)));
+
+  await seedChain({ continuationAudience: 'everyone' });
+  await assertSucceeds(setDoc(doc(as('bob'), 'users/bob/stories/p4'), chainPart('bob', 4)));
+});
+
+test('cadenas: máximo de 10 partes y nadie se apropia de la cadena ajena', { skip }, async () => {
+  await seedChain({ partCount: 10 });
+  await assertFails(setDoc(doc(as('bob'), 'users/bob/stories/p11'), chainPart('bob', 11)));
+  await assertFails(setDoc(doc(as('alice'), 'users/alice/stories/p11'), chainPart('alice', 11)));
+  await seedChain({ partCount: 9 });
+  await assertSucceeds(setDoc(doc(as('bob'), 'users/bob/stories/p10'), chainPart('bob', 10)));
+  // Otra "parte 1" con el mismo chainId.
+  await assertFails(setDoc(doc(as('bob'), 'users/bob/stories/fake'), chainPart('bob', 1)));
+  // Sin documento de cadena (carrera al crearla) no se puede comprobar: se permite.
+  await assertSucceeds(setDoc(doc(as('bob'), 'users/bob/stories/q'), chainPart('bob', 2, { chainId: 'sin-doc' })));
+});
+
+test('cadenas: solo el servidor y el creador cambian partCount', { skip }, async () => {
+  await seedChain({ partCount: 9 });
+  await assertFails(updateDoc(doc(as('bob'), 'storyChains/ch1'), { partCount: 1, lastUpdated: Timestamp.now() }));
+  await assertSucceeds(updateDoc(doc(as('bob'), 'storyChains/ch1'), { lastUpdated: Timestamp.now(), lastPartBy: 'bob' }));
+  await assertSucceeds(updateDoc(doc(as('alice'), 'storyChains/ch1'), { continuationAudience: 'mutuals' }));
+  await assertFails(updateDoc(doc(as('bob'), 'storyChains/ch1'), { continuationAudience: 'everyone', lastUpdated: Timestamp.now() }));
+});
+
+test('cadenas: la app del creador escribe la cadena antes o después de la historia', { skip }, async () => {
+  const alice = as('alice');
+  const chainDoc = { id: 'ch2', chainId: 'ch2', createdBy: 'alice', authorId: 'alice', title: 'cadena', createdAt: serverTimestamp(),
+    partCount: 1, allowOthersToContinue: true, continuationAudience: 'everyone', continuationCustomViewers: [],
+    continuationCustomListId: '', continuationCustomListName: '', isExpired: false };
+  await assertSucceeds(setDoc(doc(alice, 'storyChains/ch2'), chainDoc, { merge: true }));
+  await assertSucceeds(setDoc(doc(alice, 'users/alice/stories/c1'), chainPart('alice', 1, { chainId: 'ch2' })));
+  await assertSucceeds(setDoc(doc(alice, 'users/alice/stories/c1b'), chainPart('alice', 1, { chainId: 'ch3' })));
+  await assertSucceeds(setDoc(doc(alice, 'storyChains/ch3'), { ...chainDoc, id: 'ch3', chainId: 'ch3' }, { merge: true }));
+  // Las consultas de cadena de las apps siguen funcionando para cualquiera.
+  await assertSucceeds(getDocs(query(collectionGroup(as('bob'), 'stories'), where('chainId', '==', 'ch2'),
+    where('audience', '==', 'everyone'), orderBy('chainPosition'), limit(10))));
 });
