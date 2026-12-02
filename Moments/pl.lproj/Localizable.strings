@@ -2712,8 +2712,8 @@
 "banner.verb.message" = "wysłał(a) Ci wiadomość";
 /* Whats New v2.16 */
 "whatsNew.title" = "Nowości w Moments!";
-"whatsNew.subtitle" = "Wybierz ikonę, oznaczaj treści tworzone z AI i przesuwaj między kartami.";
-"whatsNew.button" = "Odkryj Moments 2.32";
+"whatsNew.subtitle" = "Twój 2026 w Moments, opinie prosto z aplikacji i wszystkie czaty.";
+"whatsNew.button" = "Odkryj Moments 2.33";
 /* Best Friends */
 "bestFriends.title" = "Najlepsi znajomi";
 "bestFriends.empty.title" = "Brak najlepszych znajomych";
@@ -4259,7 +4259,7 @@ Możesz zmienić te uprawnienia w ustawieniach iOS. Jeśli je wyłączysz, niekt
 "permission.tracking.denied.subtitle" = "Włącz śledzenie w Ustawieniach › Prywatność › Śledzenie, aby wyświetlać trafniejsze reklamy.";
 "permission.tracking.denied.openSettings" = "Otwórz Ustawienia";
 
-"whatsNew.note.closing" = "Thanks for coming along on this journey! ⚡🤖";
+"whatsNew.note.closing" = "Dzięki za ten wspólny rok! Do zobaczenia w 2027 ✨";
 "messageRequests.folder.picker" = "Folder";
 "messageRequests.folder.requests" = "Prośby";
 "messageRequests.folder.old" = "Stare";
@@ -4902,25 +4902,19 @@ Możesz zmienić te uprawnienia w ustawieniach iOS. Jeśli je wyłączysz, niekt
 "modernComments.replyTo.placeholder" = "Odpowiedz %@…";
 "modernComments.loadEarlier" = "Zobacz wcześniejsze komentarze";
 
-"whatsNew.sectionPersonalize232" = "Personalizuj";
-"whatsNew.sectionCreate232" = "Twórz";
-"whatsNew.sectionMore232" = "A także";
-"whatsNew.appIcons232.title" = "Wybierz ikonę";
-"whatsNew.appIcons232.description" = "21 nowych ikon na ekran główny. W Ustawienia → Ikona aplikacji.";
-"whatsNew.seasonalIcons232.title" = "Ikony sezonowe";
-"whatsNew.seasonalIcons232.description" = "Na razie 8 bożonarodzeniowych, zgodnie z kalendarzem Twojego kraju.";
-"whatsNew.aiLabel232.title" = "Treści utworzone przez AI";
-"whatsNew.aiLabel232.description" = "Oznaczaj to, co tworzysz lub zmieniasz za pomocą AI. Wiele obrazów wykrywamy za Ciebie.";
-"whatsNew.tabSwipe232.title" = "Przesuwaj między kartami";
-"whatsNew.tabSwipe232.description" = "Zmieniaj je palcem, a ze strony głównej przejdź do kreatora.";
-"whatsNew.voiceNotes232.title" = "Wiadomości głosowe bez limitu";
-"whatsNew.voiceNotes232.description" = "Nagrywaj, ile chcesz, i słuchaj ich podczas korzystania z aplikacji.";
-"whatsNew.comments232.title" = "Szybsze komentarze";
-"whatsNew.comments232.description" = "Posty z wieloma komentarzami ładują się szybciej.";
-"whatsNew.privacy232.title" = "Więcej prywatności";
-"whatsNew.privacy232.description" = "Wzmocniliśmy ochronę Twoich danych i konta.";
-"whatsNew.fluid232.title" = "Szybciej i płynniej";
-"whatsNew.fluid232.description" = "Lepsza wydajność kanału, relacji i czatów.";
+"whatsNew.sectionYear233" = "Twój rok";
+"whatsNew.sectionDiscover233" = "Odkrywaj";
+"whatsNew.sectionMore233" = "A także";
+"whatsNew.yearRecap233.title" = "Twój 2026 w Moments";
+"whatsNew.yearRecap233.description" = "Twój rok w formie relacji: liczby, miejsca, Twoi ludzie i Twoja osobowość. Od 12 grudnia, w pierwszym kółku relacji.";
+"whatsNew.sameAudio233.title" = "Relacje z tym samym dźwiękiem";
+"whatsNew.sameAudio233.description" = "Dotknij dźwięku w relacji, aby odkryć inne, które go używają.";
+"whatsNew.feedback233.title" = "Wyślij opinię";
+"whatsNew.feedback233.description" = "Nowość w Ustawieniach: zgłoś problem, pomysł lub kwestię bezpieczeństwa bez wychodzenia z aplikacji.";
+"whatsNew.allChats233.title" = "Wszystkie czaty";
+"whatsNew.allChats233.description" = "Gdy dojdziesz do końca skrzynki, wczytają się też starsze rozmowy.";
+"whatsNew.fluid233.title" = "Szybciej i płynniej";
+"whatsNew.fluid233.description" = "Lepsza wydajność i stabilność.";
 
 /* Enviar comentarios (Ajustes) */
 "feedback.settingsRow.title" = "Wyślij opinię";

@@ -2712,8 +2712,8 @@
 "banner.verb.message" = "आपको मैसेज भेजा";
 /* Whats New v2.16 */
 "whatsNew.title" = "Moments में नया!";
-"whatsNew.subtitle" = "अपना आइकन चुनें, AI से बनाए कंटेंट पर लेबल लगाएँ और टैब के बीच स्वाइप करें।";
-"whatsNew.button" = "Moments 2.32 देखें";
+"whatsNew.subtitle" = "Moments पर आपका 2026, ऐप से फ़ीडबैक और आपकी सारी चैट।";
+"whatsNew.button" = "Moments 2.33 देखें";
 /* Best Friends */
 "bestFriends.title" = "करीबी दोस्त";
 "bestFriends.empty.title" = "कोई करीबी दोस्त नहीं";
@@ -4259,7 +4259,7 @@
 "permission.tracking.denied.subtitle" = "ज़्यादा प्रासंगिक विज्ञापन पाने के लिए सेटिंग्स › प्राइवेसी › ट्रैकिंग में जाकर ट्रैकिंग चालू करें।";
 "permission.tracking.denied.openSettings" = "सेटिंग्स खोलें";
 
-"whatsNew.note.closing" = "Thanks for coming along on this journey! ⚡🤖";
+"whatsNew.note.closing" = "यह साल हमारे साथ बिताने के लिए शुक्रिया! 2027 में फिर मिलते हैं ✨";
 "messageRequests.folder.picker" = "फ़ोल्डर";
 "messageRequests.folder.requests" = "अनुरोध";
 "messageRequests.folder.old" = "पुराने";
@@ -4902,25 +4902,19 @@
 "modernComments.replyTo.placeholder" = "%@ को जवाब दें…";
 "modernComments.loadEarlier" = "पिछली टिप्पणियाँ देखें";
 
-"whatsNew.sectionPersonalize232" = "पर्सनलाइज़ करें";
-"whatsNew.sectionCreate232" = "बनाएँ";
-"whatsNew.sectionMore232" = "और भी";
-"whatsNew.appIcons232.title" = "अपना आइकन चुनें";
-"whatsNew.appIcons232.description" = "होम स्क्रीन के लिए 21 नए आइकन। सेटिंग्स → ऐप आइकन में।";
-"whatsNew.seasonalIcons232.title" = "सीज़नल आइकन";
-"whatsNew.seasonalIcons232.description" = "फ़िलहाल क्रिसमस के 8 आइकन, आपके देश के कैलेंडर के हिसाब से।";
-"whatsNew.aiLabel232.title" = "AI से बनाया गया कंटेंट";
-"whatsNew.aiLabel232.description" = "AI से बनाए या एडिट किए कंटेंट पर लेबल लगाएँ। कई इमेज हम खुद पहचान लेते हैं।";
-"whatsNew.tabSwipe232.title" = "टैब के बीच स्वाइप करें";
-"whatsNew.tabSwipe232.description" = "उंगली से एक टैब से दूसरे पर जाएँ, और होम से क्रिएटर तक।";
-"whatsNew.voiceNotes232.title" = "बिना सीमा के वॉइस मैसेज";
-"whatsNew.voiceNotes232.description" = "जितना चाहें रिकॉर्ड करें और ऐप इस्तेमाल करते हुए सुनें।";
-"whatsNew.comments232.title" = "तेज़ कमेंट";
-"whatsNew.comments232.description" = "ज़्यादा कमेंट वाली पोस्ट जल्दी लोड होती हैं।";
-"whatsNew.privacy232.title" = "ज़्यादा प्राइवेसी";
-"whatsNew.privacy232.description" = "हमने आपके डेटा और अकाउंट की सुरक्षा मज़बूत की है।";
-"whatsNew.fluid232.title" = "ज़्यादा तेज़ और सहज";
-"whatsNew.fluid232.description" = "फ़ीड, स्टोरी और चैट में बेहतर परफ़ॉर्मेंस।";
+"whatsNew.sectionYear233" = "आपका साल";
+"whatsNew.sectionDiscover233" = "खोजें";
+"whatsNew.sectionMore233" = "और भी";
+"whatsNew.yearRecap233.title" = "Moments पर आपका 2026";
+"whatsNew.yearRecap233.description" = "आपका साल स्टोरी फ़ॉर्मेट में: नंबर, जगहें, आपके लोग और आपकी पर्सनैलिटी। 12 दिसंबर से, स्टोरीज़ के पहले बबल में।";
+"whatsNew.sameAudio233.title" = "एक ही ऑडियो वाली स्टोरीज़";
+"whatsNew.sameAudio233.description" = "किसी स्टोरी के ऑडियो पर टैप करें और उसे इस्तेमाल करने वाली दूसरी स्टोरीज़ खोजें।";
+"whatsNew.feedback233.title" = "फ़ीडबैक भेजें";
+"whatsNew.feedback233.description" = "सेटिंग्स में नया: ऐप छोड़े बिना हमें कोई समस्या, आइडिया या सुरक्षा से जुड़ी चिंता बताएँ।";
+"whatsNew.allChats233.title" = "आपकी सारी चैट";
+"whatsNew.allChats233.description" = "इनबॉक्स के आख़िर तक पहुँचने पर पुरानी बातचीत भी लोड हो जाती है।";
+"whatsNew.fluid233.title" = "ज़्यादा तेज़ और स्मूद";
+"whatsNew.fluid233.description" = "बेहतर परफ़ॉर्मेंस और स्थिरता।";
 
 /* Enviar comentarios (Ajustes) */
 "feedback.settingsRow.title" = "फ़ीडबैक भेजें";

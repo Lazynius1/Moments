@@ -2859,8 +2859,8 @@
 
 /* Whats New v2.14 */
 "whatsNew.title" = "Novidades no Moments!";
-"whatsNew.subtitle" = "Escolha seu ícone, identifique o que você cria com IA e deslize entre as abas.";
-"whatsNew.button" = "Explorar o Moments 2.32";
+"whatsNew.subtitle" = "Seu 2026 no Moments, feedback direto do app e todas as suas conversas.";
+"whatsNew.button" = "Explorar o Moments 2.33";
 /* Best Friends */
 "bestFriends.title" = "Melhores amigos";
 "bestFriends.empty.title" = "Nenhum melhor amigo";
@@ -4522,7 +4522,7 @@ Para dúvidas ou solicitações sobre privacidade, entre em contato pelo e-mail 
 
 // MARK: - What's New 2.19
 
-"whatsNew.note.closing" = "Obrigado por vir nesta jornada! ⚡🤖";
+"whatsNew.note.closing" = "Obrigado por este ano com a gente! A gente se vê em 2027 ✨";
 "messageRequests.folder.picker" = "Pasta";
 "messageRequests.folder.requests" = "Solicitações";
 "messageRequests.folder.old" = "Antigas";
@@ -5165,25 +5165,19 @@ Para dúvidas ou solicitações sobre privacidade, entre em contato pelo e-mail 
 "modernComments.replyTo.placeholder" = "Responder a %@…";
 "modernComments.loadEarlier" = "Ver comentários anteriores";
 
-"whatsNew.sectionPersonalize232" = "Personalize";
-"whatsNew.sectionCreate232" = "Crie";
-"whatsNew.sectionMore232" = "E mais";
-"whatsNew.appIcons232.title" = "Escolha seu ícone";
-"whatsNew.appIcons232.description" = "21 ícones novos para sua tela de início. Em Configurações → Ícone do app.";
-"whatsNew.seasonalIcons232.title" = "Ícones sazonais";
-"whatsNew.seasonalIcons232.description" = "Por enquanto, 8 de Natal, conforme o calendário do seu país.";
-"whatsNew.aiLabel232.title" = "Conteúdo criado com IA";
-"whatsNew.aiLabel232.description" = "Identifique o que você cria ou edita com IA. Detectamos muitas imagens para você.";
-"whatsNew.tabSwipe232.title" = "Deslize entre as abas";
-"whatsNew.tabSwipe232.description" = "Passe de uma para outra com o dedo e, no Início, vá até o criador.";
-"whatsNew.voiceNotes232.title" = "Mensagens de voz sem limite";
-"whatsNew.voiceNotes232.description" = "Grave o quanto quiser e ouça enquanto usa o app.";
-"whatsNew.comments232.title" = "Comentários mais rápidos";
-"whatsNew.comments232.description" = "Posts com muitos comentários carregam antes.";
-"whatsNew.privacy232.title" = "Mais privacidade";
-"whatsNew.privacy232.description" = "Reforçamos a proteção dos seus dados e da sua conta.";
-"whatsNew.fluid232.title" = "Mais rápido e fluido";
-"whatsNew.fluid232.description" = "Melhorias de desempenho no feed, nos stories e nos chats.";
+"whatsNew.sectionYear233" = "Seu ano";
+"whatsNew.sectionDiscover233" = "Descubra";
+"whatsNew.sectionMore233" = "E mais";
+"whatsNew.yearRecap233.title" = "Seu 2026 no Moments";
+"whatsNew.yearRecap233.description" = "Seu ano em formato de story: números, lugares, sua galera e sua personalidade. A partir de 12 de dezembro, na primeira bolha de stories.";
+"whatsNew.sameAudio233.title" = "Stories com o mesmo áudio";
+"whatsNew.sameAudio233.description" = "Toque no áudio de um story para descobrir outros que usam esse áudio.";
+"whatsNew.feedback233.title" = "Enviar feedback";
+"whatsNew.feedback233.description" = "Novo nas Configurações: conte um problema, uma ideia ou uma preocupação de segurança sem sair do app.";
+"whatsNew.allChats233.title" = "Todas as suas conversas";
+"whatsNew.allChats233.description" = "Ao chegar ao fim da caixa de entrada, as conversas mais antigas também carregam.";
+"whatsNew.fluid233.title" = "Mais rápido e fluido";
+"whatsNew.fluid233.description" = "Mais desempenho e estabilidade.";
 
 /* Enviar comentarios (Ajustes) */
 "feedback.settingsRow.title" = "Enviar feedback";

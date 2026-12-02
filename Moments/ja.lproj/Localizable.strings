@@ -2712,8 +2712,8 @@
 "banner.verb.message" = "あなたにメッセージを送信しました";
 /* Whats New v2.16 */
 "whatsNew.title" = "Momentsの新着！";
-"whatsNew.subtitle" = "アイコンを選んだり、AIで作ったものにラベルを付けたり、スワイプでタブを切り替えたりできます。";
-"whatsNew.button" = "Moments 2.32を見てみる";
+"whatsNew.subtitle" = "2026年の振り返り、アプリからのフィードバック、すべてのチャットが登場。";
+"whatsNew.button" = "Moments 2.33を見てみる";
 /* Best Friends */
 "bestFriends.title" = "親しい友達";
 "bestFriends.empty.title" = "親しい友達はいません";
@@ -4259,7 +4259,7 @@ iOSの設定から、これらのアクセス許可を変更できます。オ�
 "permission.tracking.denied.subtitle" = "より関連性の高い広告を表示するには、「設定」›「プライバシー」›「トラッキング」でトラッキングをオンにしてください。";
 "permission.tracking.denied.openSettings" = "設定を開く";
 
-"whatsNew.note.closing" = "Thanks for coming along on this journey! ⚡🤖";
+"whatsNew.note.closing" = "今年も一緒に過ごしてくれてありがとう！2027年もよろしくね ✨";
 "messageRequests.folder.picker" = "フォルダ";
 "messageRequests.folder.requests" = "リクエスト";
 "messageRequests.folder.old" = "過去";
@@ -4902,25 +4902,19 @@ iOSの設定から、これらのアクセス許可を変更できます。オ�
 "modernComments.replyTo.placeholder" = "%@さんに返信…";
 "modernComments.loadEarlier" = "以前のコメントを見る";
 
-"whatsNew.sectionPersonalize232" = "カスタマイズ";
-"whatsNew.sectionCreate232" = "作成";
-"whatsNew.sectionMore232" = "その他";
-"whatsNew.appIcons232.title" = "アイコンを選べる";
-"whatsNew.appIcons232.description" = "ホーム画面用の新しいアイコン21種類。「設定」→「アプリアイコン」から。";
-"whatsNew.seasonalIcons232.title" = "シーズン限定アイコン";
-"whatsNew.seasonalIcons232.description" = "現在は、お住まいの国のカレンダーに合わせてクリスマスアイコン8種類が登場します。";
-"whatsNew.aiLabel232.title" = "AIで作成したコンテンツ";
-"whatsNew.aiLabel232.description" = "AIで作成・編集したものにラベルを付けられます。多くの画像は自動で検出します。";
-"whatsNew.tabSwipe232.title" = "スワイプでタブ切り替え";
-"whatsNew.tabSwipe232.description" = "指でタブを移動でき、ホームからは作成画面に進めます。";
-"whatsNew.voiceNotes232.title" = "音声メッセージが無制限に";
-"whatsNew.voiceNotes232.description" = "好きなだけ録音でき、アプリを使いながら聴けます。";
-"whatsNew.comments232.title" = "コメントの表示が高速に";
-"whatsNew.comments232.description" = "コメントの多い投稿もすばやく読み込まれます。";
-"whatsNew.privacy232.title" = "プライバシーを強化";
-"whatsNew.privacy232.description" = "データとアカウントの保護を強化しました。";
-"whatsNew.fluid232.title" = "より速く、なめらかに";
-"whatsNew.fluid232.description" = "フィード、ストーリー、チャットのパフォーマンスを改善しました。";
+"whatsNew.sectionYear233" = "あなたの1年";
+"whatsNew.sectionDiscover233" = "見つける";
+"whatsNew.sectionMore233" = "その他";
+"whatsNew.yearRecap233.title" = "Momentsで振り返る2026年";
+"whatsNew.yearRecap233.description" = "あなたの1年をストーリー形式で：数字、場所、大切な人、そしてあなたのキャラクター。12月12日から、ストーリーの最初のバブルに登場。";
+"whatsNew.sameAudio233.title" = "同じ音源のストーリー";
+"whatsNew.sameAudio233.description" = "ストーリーの音源をタップすると、同じ音源を使ったほかのストーリーが見つかります。";
+"whatsNew.feedback233.title" = "フィードバックを送信";
+"whatsNew.feedback233.description" = "設定に新登場：アプリを離れずに、問題やアイデア、安全上の懸念を送れます。";
+"whatsNew.allChats233.title" = "すべてのチャット";
+"whatsNew.allChats233.description" = "受信箱の一番下まで来ると、以前の会話も読み込まれます。";
+"whatsNew.fluid233.title" = "さらに速く、なめらかに";
+"whatsNew.fluid233.description" = "パフォーマンスと安定性を向上。";
 
 /* Enviar comentarios (Ajustes) */
 "feedback.settingsRow.title" = "フィードバックを送信";

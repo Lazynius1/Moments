@@ -2712,8 +2712,8 @@
 "banner.verb.message" = "sana mesaj gönderdi";
 /* Whats New v2.16 */
 "whatsNew.title" = "Moments'ta yenilikler!";
-"whatsNew.subtitle" = "Simgeni seç, yapay zekâyla oluşturduklarını etiketle ve sekmeler arasında kaydır.";
-"whatsNew.button" = "Moments 2.32'yi keşfet";
+"whatsNew.subtitle" = "Moments'ta 2026 yılın, uygulamadan geri bildirim ve tüm sohbetlerin.";
+"whatsNew.button" = "Moments 2.33'yi keşfet";
 /* Best Friends */
 "bestFriends.title" = "Yakın Arkadaşlar";
 "bestFriends.empty.title" = "Yakın arkadaş yok";
@@ -4259,7 +4259,7 @@ Bu izinleri iOS Ayarları’ndan değiştirebilirsiniz. İzinleri kapatırsanız
 "permission.tracking.denied.subtitle" = "Daha alakalı reklamlar görmek için Ayarlar › Gizlilik › İzleme bölümünden izlemeyi aç.";
 "permission.tracking.denied.openSettings" = "Ayarları aç";
 
-"whatsNew.note.closing" = "Thanks for coming along on this journey! ⚡🤖";
+"whatsNew.note.closing" = "Bu yıl bizimle olduğun için teşekkürler! 2027'de görüşmek üzere ✨";
 "messageRequests.folder.picker" = "Klasör";
 "messageRequests.folder.requests" = "İstekler";
 "messageRequests.folder.old" = "Eski";
@@ -4902,25 +4902,19 @@ Bu izinleri iOS Ayarları’ndan değiştirebilirsiniz. İzinleri kapatırsanız
 "modernComments.replyTo.placeholder" = "%@ kişisine yanıt ver…";
 "modernComments.loadEarlier" = "Önceki yorumları gör";
 
-"whatsNew.sectionPersonalize232" = "Kişiselleştir";
-"whatsNew.sectionCreate232" = "Oluştur";
-"whatsNew.sectionMore232" = "Ve dahası";
-"whatsNew.appIcons232.title" = "Simgeni seç";
-"whatsNew.appIcons232.description" = "Ana ekranın için 21 yeni simge. Ayarlar → Uygulama simgesi'nde.";
-"whatsNew.seasonalIcons232.title" = "Sezonluk simgeler";
-"whatsNew.seasonalIcons232.description" = "Şimdilik ülkenin takvimine göre 8 Noel simgesi.";
-"whatsNew.aiLabel232.title" = "Yapay zekâyla oluşturulan içerik";
-"whatsNew.aiLabel232.description" = "Yapay zekâyla oluşturduğun veya düzenlediğin içeriği etiketle. Birçok görseli senin için algılıyoruz.";
-"whatsNew.tabSwipe232.title" = "Sekmeler arasında kaydır";
-"whatsNew.tabSwipe232.description" = "Parmağınla geçiş yap, Ana sayfadan da oluşturma ekranına git.";
-"whatsNew.voiceNotes232.title" = "Sınırsız sesli mesajlar";
-"whatsNew.voiceNotes232.description" = "İstediğin kadar kaydet ve uygulamayı kullanırken dinle.";
-"whatsNew.comments232.title" = "Daha hızlı yorumlar";
-"whatsNew.comments232.description" = "Çok yorum alan gönderiler daha çabuk yüklenir.";
-"whatsNew.privacy232.title" = "Daha fazla gizlilik";
-"whatsNew.privacy232.description" = "Verilerinin ve hesabının korumasını güçlendirdik.";
-"whatsNew.fluid232.title" = "Daha hızlı ve akıcı";
-"whatsNew.fluid232.description" = "Akış, hikâyeler ve sohbetlerde performans iyileştirmeleri.";
+"whatsNew.sectionYear233" = "Senin yılın";
+"whatsNew.sectionDiscover233" = "Keşfet";
+"whatsNew.sectionMore233" = "Ve dahası";
+"whatsNew.yearRecap233.title" = "Moments'ta 2026 yılın";
+"whatsNew.yearRecap233.description" = "Yılın hikâye formatında: sayılar, yerler, insanların ve kişiliğin. 12 Aralık'tan itibaren, ilk hikâye balonunda.";
+"whatsNew.sameAudio233.title" = "Aynı sesi kullanan hikâyeler";
+"whatsNew.sameAudio233.description" = "Bir hikâyenin sesine dokun, aynı sesi kullanan diğer hikâyeleri keşfet.";
+"whatsNew.feedback233.title" = "Geri bildirim gönder";
+"whatsNew.feedback233.description" = "Ayarlar'da yeni: Uygulamadan çıkmadan bir sorunu, fikri veya güvenlik endişeni bize ilet.";
+"whatsNew.allChats233.title" = "Tüm sohbetlerin";
+"whatsNew.allChats233.description" = "Gelen kutusunun sonuna geldiğinde eski sohbetler de yükleniyor.";
+"whatsNew.fluid233.title" = "Daha hızlı ve akıcı";
+"whatsNew.fluid233.description" = "Daha iyi performans ve kararlılık.";
 
 /* Enviar comentarios (Ajustes) */
 "feedback.settingsRow.title" = "Geri bildirim gönder";

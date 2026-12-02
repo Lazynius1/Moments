@@ -1,0 +1,367 @@
+<es-ES>
+Novedades de Moments (v2.33)
+
+Tu 2026 en Moments, comentarios desde la app y todos tus chats.
+
+En esta versión:
+
+✨ TU 2026 EN MOMENTS
+- Repasa tu año en formato historia: tus números, tus sitios, tu gente y tu personalidad Moments. A partir del 12 de diciembre.
+
+💬 ENVIAR COMENTARIOS
+- Nuevo en Ajustes: cuéntanos un problema, una idea o un aviso de seguridad sin salir de la app.
+
+🎧 HISTORIAS CON EL MISMO AUDIO
+- Toca el audio de una historia para descubrir otras que lo usan.
+
+📨 TODOS TUS CHATS
+- Al llegar al final de la bandeja se cargan también las conversaciones más antiguas.
+
+Y ADEMÁS
+- Más rápido y fluido: más rendimiento y estabilidad.
+</es-ES>
+
+<ca>
+Novetats de Moments (v2.33)
+
+El teu 2026 a Moments, comentaris des de l’app i tots els teus xats.
+
+En aquesta versió:
+
+✨ EL TEU 2026 A MOMENTS
+- Repassa el teu any en format història: els teus números, els teus llocs, la teva gent i la teva personalitat Moments. A partir del 12 de desembre.
+
+💬 ENVIAR COMENTARIS
+- Nou a Configuració: explica’ns un problema, una idea o un avís de seguretat sense sortir de l’app.
+
+🎧 HISTÒRIES AMB EL MATEIX ÀUDIO
+- Toca l’àudio d’una història per descobrir-ne d’altres que el fan servir.
+
+📨 TOTS ELS TEUS XATS
+- En arribar al final de la safata també es carreguen les converses més antigues.
+
+I A MÉS
+- Més ràpid i fluid: més rendiment i estabilitat.
+</ca>
+
+<en-US>
+What’s new in Moments (v2.33)
+
+Your 2026 on Moments, feedback from the app and all your chats.
+
+In this update:
+
+✨ YOUR 2026 ON MOMENTS
+- Look back on your year as a story: your numbers, your places, your people and your Moments personality. Starting December 12.
+
+💬 SEND FEEDBACK
+- New in Settings: tell us about a problem, an idea or a safety concern without leaving the app.
+
+🎧 STORIES WITH THE SAME AUDIO
+- Tap a story’s audio to discover others that use it.
+
+📨 ALL YOUR CHATS
+- When you reach the end of your inbox, older conversations load too.
+
+AND MORE
+- Faster and smoother: better performance and stability.
+</en-US>
+
+<de-DE>
+Neu in Moments (v2.33)
+
+Dein 2026 auf Moments, Feedback direkt aus der App und all deine Chats.
+
+In diesem Update:
+
+✨ DEIN 2026 AUF MOMENTS
+- Erlebe dein Jahr noch einmal als Story: deine Zahlen, deine Orte, deine Leute und deine Moments-Persönlichkeit. Ab dem 12. Dezember.
+
+💬 FEEDBACK SENDEN
+- Neu in den Einstellungen: Melde Probleme, Ideen oder Sicherheitsbedenken, ohne die App zu verlassen.
+
+🎧 STORIES MIT DEMSELBEN AUDIO
+- Tippe auf das Audio einer Story, um weitere Stories damit zu entdecken.
+
+📨 ALL DEINE CHATS
+- Am Ende deines Posteingangs werden jetzt auch ältere Unterhaltungen geladen.
+
+UND AUSSERDEM
+- Schneller und flüssiger: mehr Leistung und Stabilität.
+</de-DE>
+
+<fr-FR>
+Moments : nouveautés (v2.33)
+
+Votre récap 2026, vos avis depuis l’app et tous vos chats.
+
+Dans cette version :
+
+✨ TON 2026 SUR MOMENTS
+- Revivez votre année en format story : vos chiffres, vos lieux, vos proches et votre personnalité Moments. À partir du 12 décembre.
+
+💬 ENVOYER UN AVIS
+- Nouveau dans les Réglages : signalez un problème, une idée ou un souci de sécurité sans quitter l’app.
+
+🎧 STORIES AVEC LE MÊME SON
+- Touchez le son d’une story pour découvrir celles qui l’utilisent.
+
+📨 TOUS VOS CHATS
+- En bas de votre boîte de réception, les conversations plus anciennes se chargent aussi.
+
+ET AUSSI
+- Plus rapide et plus fluide : plus de performance et de stabilité.
+</fr-FR>
+
+<it>
+Novità di Moments (v2.33)
+
+Il tuo 2026 su Moments, feedback dall’app e tutte le tue chat.
+
+In questa versione:
+
+✨ IL TUO 2026 SU MOMENTS
+- Rivivi il tuo anno in formato storia: i tuoi numeri, i tuoi posti, le tue persone e la tua personalità Moments. Dal 12 dicembre.
+
+💬 INVIA FEEDBACK
+- Novità nelle Impostazioni: raccontaci un problema, un’idea o una segnalazione di sicurezza senza uscire dall’app.
+
+🎧 STORIE CON LO STESSO AUDIO
+- Tocca l’audio di una storia per scoprirne altre che lo usano.
+
+📨 TUTTE LE TUE CHAT
+- Arrivando in fondo alla lista delle chat, si caricano anche le conversazioni più vecchie.
+
+E INOLTRE
+- Più veloce e fluida: più prestazioni e stabilità.
+</it>
+
+<pt-BR>
+Novidades do Moments (v2.33)
+
+Seu 2026 no Moments, feedback direto do app e todas as suas conversas.
+
+Nesta versão:
+
+✨ SEU 2026 NO MOMENTS
+- Reviva seu ano em formato de story: seus números, seus lugares, sua galera e sua personalidade Moments. A partir de 12 de dezembro.
+
+💬 ENVIAR FEEDBACK
+- Novo nas Configurações: conte um problema, uma ideia ou uma preocupação de segurança sem sair do app.
+
+🎧 STORIES COM O MESMO ÁUDIO
+- Toque no áudio de um story para descobrir outros que usam esse áudio.
+
+📨 TODAS AS SUAS CONVERSAS
+- Ao chegar ao fim da caixa de entrada, as conversas mais antigas também carregam.
+
+E MAIS
+- Mais rápido e fluido: mais desempenho e estabilidade.
+</pt-BR>
+
+<pt-PT>
+Novidades do Moments (v2.33)
+
+O teu 2026 no Moments, comentários a partir da app e todas as tuas conversas.
+
+Nesta versão:
+
+✨ O TEU 2026 NO MOMENTS
+- Revê o teu ano em formato story: os teus números, os teus sítios, a tua malta e a tua personalidade Moments. A partir de 12 de dezembro.
+
+💬 ENVIAR COMENTÁRIOS
+- Novo nas Definições: conta-nos um problema, uma ideia ou uma preocupação de segurança sem sair da app.
+
+🎧 STORIES COM O MESMO ÁUDIO
+- Toca no áudio de um story para descobrires outros que o usam.
+
+📨 TODAS AS TUAS CONVERSAS
+- Ao chegares ao fim da caixa de entrada, as conversas mais antigas também carregam.
+
+E AINDA
+- Mais rápido e fluido: mais desempenho e estabilidade.
+</pt-PT>
+
+<nl-NL>
+Nieuw in Moments (v2.33)
+
+Jouw 2026 op Moments, feedback vanuit de app en al je chats.
+
+In deze update:
+
+✨ JOUW 2026 OP MOMENTS
+- Beleef je jaar opnieuw als story: je cijfers, je plekken, je mensen en je Moments-persoonlijkheid. Vanaf 12 december.
+
+💬 FEEDBACK STUREN
+- Nieuw in Instellingen: meld een probleem, idee of veiligheidszorg zonder de app te verlaten.
+
+🎧 STORIES MET DEZELFDE AUDIO
+- Tik op de audio van een story om andere stories te ontdekken die hem gebruiken.
+
+📨 AL JE CHATS
+- Onderaan je inbox worden nu ook oudere gesprekken geladen.
+
+EN VERDER
+- Sneller en soepeler: betere prestaties en stabiliteit.
+</nl-NL>
+
+<pl>
+Nowości w Moments (v2.33)
+
+Twój 2026 w Moments, opinie prosto z aplikacji i wszystkie czaty.
+
+W tej wersji:
+
+✨ TWÓJ 2026 W MOMENTS
+- Wróć do swojego roku w formie relacji: Twoje liczby, miejsca, ludzie i osobowość w Moments. Od 12 grudnia.
+
+💬 WYŚLIJ OPINIĘ
+- Nowość w Ustawieniach: zgłoś problem, pomysł lub kwestię bezpieczeństwa bez wychodzenia z aplikacji.
+
+🎧 RELACJE Z TYM SAMYM DŹWIĘKIEM
+- Dotknij dźwięku w relacji, aby odkryć inne, które go używają.
+
+📨 WSZYSTKIE CZATY
+- Gdy dojdziesz do końca skrzynki, wczytają się też starsze rozmowy.
+
+A TAKŻE
+- Szybciej i płynniej: lepsza wydajność i stabilność.
+</pl>
+
+<tr>
+Moments’ta yenilikler (v2.33)
+
+Moments’ta 2026 yılın, uygulamadan geri bildirim ve tüm sohbetlerin.
+
+Bu sürümde:
+
+✨ MOMENTS’TA 2026 YILIN
+- Yılını hikâye formatında yeniden yaşa: sayıların, yerlerin, insanların ve Moments kişiliğin. 12 Aralık’tan itibaren.
+
+💬 GERİ BİLDİRİM GÖNDER
+- Ayarlar’da yeni: Uygulamadan çıkmadan bir sorunu, fikri veya güvenlik endişeni bize ilet.
+
+🎧 AYNI SESİ KULLANAN HİKÂYELER
+- Bir hikâyenin sesine dokun, aynı sesi kullanan diğer hikâyeleri keşfet.
+
+📨 TÜM SOHBETLERİN
+- Gelen kutusunun sonuna geldiğinde eski sohbetler de yükleniyor.
+
+VE DAHASI
+- Daha hızlı ve akıcı: daha iyi performans ve kararlılık.
+</tr>
+
+<hi>
+Moments में नया (v2.33)
+
+Moments पर आपका 2026, ऐप से फ़ीडबैक और आपकी सारी चैट।
+
+इस संस्करण में:
+
+✨ MOMENTS पर आपका 2026
+- अपने साल को स्टोरी फ़ॉर्मेट में फिर से देखें: आपके नंबर, आपकी जगहें, आपके लोग और आपकी Moments पर्सनैलिटी। 12 दिसंबर से।
+
+💬 फ़ीडबैक भेजें
+- सेटिंग्स में नया: ऐप छोड़े बिना हमें कोई समस्या, आइडिया या सुरक्षा से जुड़ी चिंता बताएँ।
+
+🎧 एक ही ऑडियो वाली स्टोरीज़
+- किसी स्टोरी के ऑडियो पर टैप करें और उसे इस्तेमाल करने वाली दूसरी स्टोरीज़ खोजें।
+
+📨 आपकी सारी चैट
+- इनबॉक्स के आख़िर तक पहुँचने पर पुरानी बातचीत भी लोड हो जाती है।
+
+और भी
+- ज़्यादा तेज़ और स्मूद: बेहतर परफ़ॉर्मेंस और स्थिरता।
+</hi>
+
+<id>
+Yang baru di Moments (v2.33)
+
+Rekap 2026 Anda, masukan dari aplikasi, dan semua chat Anda.
+
+Di versi ini:
+
+✨ 2026-MU DI MOMENTS
+- Kenang kembali tahun Anda dalam format story: angka, tempat, orang-orang terdekat, dan kepribadian Moments Anda. Mulai 12 Desember.
+
+💬 KIRIM MASUKAN
+- Baru di Pengaturan: sampaikan masalah, ide, atau laporan keamanan tanpa keluar dari aplikasi.
+
+🎧 STORY DENGAN AUDIO YANG SAMA
+- Ketuk audio sebuah story untuk menemukan story lain yang memakainya.
+
+📨 SEMUA CHAT ANDA
+- Saat sampai di akhir kotak masuk, percakapan lama juga ikut dimuat.
+
+DAN LAINNYA
+- Lebih cepat dan lancar: performa dan stabilitas lebih baik.
+</id>
+
+<ja>
+Momentsの新機能（v2.33）
+
+2026年の振り返り、アプリからのフィードバック、すべてのチャットが登場。
+
+今回のアップデート：
+
+✨ MOMENTSで振り返る2026年
+- あなたの1年をストーリー形式で振り返ろう：数字、場所、大切な人、そしてあなたのMomentsキャラクター。12月12日から。
+
+💬 フィードバックを送信
+- 設定に新登場：アプリを離れずに、問題やアイデア、安全上の懸念を送れます。
+
+🎧 同じ音源のストーリー
+- ストーリーの音源をタップすると、同じ音源を使ったほかのストーリーが見つかります。
+
+📨 すべてのチャット
+- 受信箱の一番下まで来ると、以前の会話も読み込まれます。
+
+その他
+- さらに速く、なめらかに：パフォーマンスと安定性を向上。
+</ja>
+
+<ko>
+Moments의 새로운 기능 (v2.33)
+
+Moments에서의 2026, 앱에서 바로 보내는 의견, 그리고 모든 채팅.
+
+이번 업데이트:
+
+✨ MOMENTS에서의 2026
+- 나의 한 해를 스토리로 돌아보세요: 나의 숫자, 장소, 사람들, 그리고 나의 Moments 성격까지. 12월 12일부터.
+
+💬 의견 보내기
+- 설정에 새로 추가: 앱을 나가지 않고 문제, 아이디어 또는 안전 문제를 알려 주세요.
+
+🎧 같은 오디오를 쓴 스토리
+- 스토리의 오디오를 탭하면 같은 오디오를 쓴 다른 스토리를 볼 수 있어요.
+
+📨 모든 채팅
+- 받은 메시지함 끝까지 내리면 예전 대화도 불러와요.
+
+그 밖에
+- 더 빠르고 부드럽게: 성능과 안정성 개선.
+</ko>
+
+<zh-Hant>
+Moments 最新功能（v2.33）
+
+你在 Moments 的 2026、App 內意見回饋，以及你所有的聊天。
+
+本次更新：
+
+✨ 你在 MOMENTS 的 2026
+- 用限時動態回顧你的一年：你的數字、你的地點、你的朋友，以及你的 Moments 個性。12 月 12 日起。
+
+💬 傳送意見回饋
+- 設定中的新功能：不必離開 App，就能告訴我們問題、想法或安全疑慮。
+
+🎧 使用相同音訊的限時動態
+- 點一下限時動態的音訊，就能探索其他使用它的限時動態。
+
+📨 你所有的聊天
+- 滑到收件匣底部時，也會載入較舊的對話。
+
+其他更新
+- 更快、更流暢：效能與穩定性提升。
+</zh-Hant>

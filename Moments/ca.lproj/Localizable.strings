@@ -2882,8 +2882,8 @@
 
 /* Whats New v2.14 */
 "whatsNew.title" = "Novetats de Moments!";
-"whatsNew.subtitle" = "Tria la teva icona, etiqueta el que crees amb IA i llisca entre pestanyes.";
-"whatsNew.button" = "Explora Moments 2.32";
+"whatsNew.subtitle" = "El teu 2026 a Moments, comentaris des de l'app i tots els teus xats.";
+"whatsNew.button" = "Explora Moments 2.33";
 /* Best Friends */
 "bestFriends.title" = "Millors Amics";
 "bestFriends.empty.title" = "Sense millors amics";
@@ -4545,7 +4545,7 @@ Per a preguntes o sol·licituds de privacitat, contacta amb nosaltres a soporte@
 
 // MARK: - What's New 2.19
 
-"whatsNew.note.closing" = "Gràcies per venir en aquest viatge! ⚡🤖";
+"whatsNew.note.closing" = "Gràcies per aquest any amb nosaltres! Ens veiem el 2027 ✨";
 "messageRequests.folder.picker" = "Carpeta";
 "messageRequests.folder.requests" = "Sol·licituds";
 "messageRequests.folder.old" = "Antigues";
@@ -5188,25 +5188,19 @@ Per a preguntes o sol·licituds de privacitat, contacta amb nosaltres a soporte@
 "modernComments.replyTo.placeholder" = "Respon a %@…";
 "modernComments.loadEarlier" = "Mostra comentaris anteriors";
 
-"whatsNew.sectionPersonalize232" = "Personalitza";
-"whatsNew.sectionCreate232" = "Crea";
-"whatsNew.sectionMore232" = "I a més";
-"whatsNew.appIcons232.title" = "Tria la teva icona";
-"whatsNew.appIcons232.description" = "21 icones noves per a la pantalla d'inici. A Configuració → Icona de l'app.";
-"whatsNew.seasonalIcons232.title" = "Icones de temporada";
-"whatsNew.seasonalIcons232.description" = "Ara, 8 de Nadal, segons el calendari del teu país.";
-"whatsNew.aiLabel232.title" = "Contingut creat amb IA";
-"whatsNew.aiLabel232.description" = "Etiqueta el que crees o retoques amb IA. Detectem moltes imatges per tu.";
-"whatsNew.tabSwipe232.title" = "Llisca entre pestanyes";
-"whatsNew.tabSwipe232.description" = "Passa d'una a l'altra amb el dit, i des d'Inici, al creador.";
-"whatsNew.voiceNotes232.title" = "Notes de veu sense límit";
-"whatsNew.voiceNotes232.description" = "Grava el que vulguis i escolta-les mentre fas servir l'app.";
-"whatsNew.comments232.title" = "Comentaris més ràpids";
-"whatsNew.comments232.description" = "Les publicacions amb molts comentaris carreguen abans.";
-"whatsNew.privacy232.title" = "Més privadesa";
-"whatsNew.privacy232.description" = "Hem reforçat la protecció de les teves dades i del teu compte.";
-"whatsNew.fluid232.title" = "Més ràpid i fluid";
-"whatsNew.fluid232.description" = "Millores de rendiment al feed, les històries i els xats.";
+"whatsNew.sectionYear233" = "El teu any";
+"whatsNew.sectionDiscover233" = "Descobreix";
+"whatsNew.sectionMore233" = "I a més";
+"whatsNew.yearRecap233.title" = "El teu 2026 a Moments";
+"whatsNew.yearRecap233.description" = "El teu any en format història: números, llocs, la teva gent i la teva personalitat. Des del 12 de desembre, a la primera bombolla d'històries.";
+"whatsNew.sameAudio233.title" = "Històries amb el mateix àudio";
+"whatsNew.sameAudio233.description" = "Toca l'àudio d'una història per descobrir-ne d'altres que el fan servir.";
+"whatsNew.feedback233.title" = "Enviar comentaris";
+"whatsNew.feedback233.description" = "Nou a Configuració: explica'ns un problema, una idea o un avís de seguretat sense sortir de l'app.";
+"whatsNew.allChats233.title" = "Tots els teus xats";
+"whatsNew.allChats233.description" = "En arribar al final de la safata també es carreguen les converses més antigues.";
+"whatsNew.fluid233.title" = "Més ràpid i fluid";
+"whatsNew.fluid233.description" = "Més rendiment i estabilitat.";
 
 /* Enviar comentarios (Ajustes) */
 "feedback.settingsRow.title" = "Enviar comentaris";

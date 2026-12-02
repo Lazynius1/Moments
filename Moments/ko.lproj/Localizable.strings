@@ -2712,8 +2712,8 @@
 "banner.verb.message" = "메시지를 보냈어요";
 /* Whats New v2.16 */
 "whatsNew.title" = "Moments 새로운 소식!";
-"whatsNew.subtitle" = "아이콘을 고르고, AI로 만든 콘텐츠에 라벨을 달고, 탭 사이를 스와이프해 보세요.";
-"whatsNew.button" = "Moments 2.32 둘러보기";
+"whatsNew.subtitle" = "Moments에서의 2026, 앱에서 바로 보내는 의견, 그리고 모든 채팅.";
+"whatsNew.button" = "Moments 2.33 둘러보기";
 /* Best Friends */
 "bestFriends.title" = "친한 친구";
 "bestFriends.empty.title" = "친한 친구가 없어요";
@@ -4259,7 +4259,7 @@
 "permission.tracking.denied.subtitle" = "더 관련성 높은 광고를 보려면 설정 › 개인정보 보호 및 보안 › 추적에서 추적을 켜세요.";
 "permission.tracking.denied.openSettings" = "설정 열기";
 
-"whatsNew.note.closing" = "Thanks for coming along on this journey! ⚡🤖";
+"whatsNew.note.closing" = "올해도 함께해 줘서 고마워요! 2027년에 또 만나요 ✨";
 "messageRequests.folder.picker" = "폴더";
 "messageRequests.folder.requests" = "요청";
 "messageRequests.folder.old" = "이전 요청";
@@ -4902,25 +4902,19 @@
 "modernComments.replyTo.placeholder" = "%@님에게 답글…";
 "modernComments.loadEarlier" = "이전 댓글 보기";
 
-"whatsNew.sectionPersonalize232" = "맞춤 설정";
-"whatsNew.sectionCreate232" = "만들기";
-"whatsNew.sectionMore232" = "그 밖에";
-"whatsNew.appIcons232.title" = "아이콘 선택";
-"whatsNew.appIcons232.description" = "홈 화면용 새 아이콘 21개. 설정 → 앱 아이콘에서 골라 보세요.";
-"whatsNew.seasonalIcons232.title" = "시즌 아이콘";
-"whatsNew.seasonalIcons232.description" = "지금은 국가별 달력에 맞춰 크리스마스 아이콘 8개가 제공돼요.";
-"whatsNew.aiLabel232.title" = "AI로 생성한 콘텐츠";
-"whatsNew.aiLabel232.description" = "AI로 만들거나 편집한 콘텐츠에 라벨을 달아 보세요. 많은 이미지는 자동으로 감지해요.";
-"whatsNew.tabSwipe232.title" = "탭 사이 스와이프";
-"whatsNew.tabSwipe232.description" = "손가락으로 탭을 넘기고, 홈에서는 만들기 화면으로 이동해요.";
-"whatsNew.voiceNotes232.title" = "무제한 음성 메시지";
-"whatsNew.voiceNotes232.description" = "원하는 만큼 녹음하고 앱을 쓰면서 들어 보세요.";
-"whatsNew.comments232.title" = "더 빨라진 댓글";
-"whatsNew.comments232.description" = "댓글이 많은 게시물도 더 빨리 로드돼요.";
-"whatsNew.privacy232.title" = "강화된 개인정보 보호";
-"whatsNew.privacy232.description" = "데이터와 계정 보호를 강화했어요.";
-"whatsNew.fluid232.title" = "더 빠르고 부드럽게";
-"whatsNew.fluid232.description" = "피드, 스토리, 채팅 성능을 개선했어요.";
+"whatsNew.sectionYear233" = "나의 한 해";
+"whatsNew.sectionDiscover233" = "둘러보기";
+"whatsNew.sectionMore233" = "그 밖에";
+"whatsNew.yearRecap233.title" = "Moments에서의 2026";
+"whatsNew.yearRecap233.description" = "나의 한 해를 스토리로: 숫자, 장소, 나의 사람들, 그리고 나의 성격까지. 12월 12일부터 첫 번째 스토리 버블에서 만나요.";
+"whatsNew.sameAudio233.title" = "같은 오디오를 쓴 스토리";
+"whatsNew.sameAudio233.description" = "스토리의 오디오를 탭하면 같은 오디오를 쓴 다른 스토리를 볼 수 있어요.";
+"whatsNew.feedback233.title" = "의견 보내기";
+"whatsNew.feedback233.description" = "설정에 새로 추가: 앱을 나가지 않고 문제, 아이디어 또는 안전 문제를 알려 주세요.";
+"whatsNew.allChats233.title" = "모든 채팅";
+"whatsNew.allChats233.description" = "받은 메시지함 끝까지 내리면 예전 대화도 불러와요.";
+"whatsNew.fluid233.title" = "더 빠르고 부드럽게";
+"whatsNew.fluid233.description" = "성능과 안정성 개선.";
 
 /* Enviar comentarios (Ajustes) */
 "feedback.settingsRow.title" = "의견 보내기";

@@ -5,57 +5,43 @@ struct WhatsNewView: View {
     @Environment(\.colorScheme) private var colorScheme
     @State private var appearAnimation = false
 
-    private var featuresPersonalize232: [WhatsNewFeature] {
+    // Novedades 2.33: resumen anual, audio de historias y mejoras de ajustes/chats.
+    private var featuresYear233: [WhatsNewFeature] {
         [
             WhatsNewFeature(
-                icon: .system("apps.iphone"),
-                title: NSLocalizedString("whatsNew.appIcons232.title", comment: ""),
-                description: NSLocalizedString("whatsNew.appIcons232.description", comment: "")
-            ),
-            WhatsNewFeature(
-                icon: .system("snowflake"),
-                title: NSLocalizedString("whatsNew.seasonalIcons232.title", comment: ""),
-                description: NSLocalizedString("whatsNew.seasonalIcons232.description", comment: "")
+                icon: .system("sparkles"),
+                title: NSLocalizedString("whatsNew.yearRecap233.title", comment: ""),
+                description: NSLocalizedString("whatsNew.yearRecap233.description", comment: "")
             ),
         ]
     }
 
-    private var featuresCreate232: [WhatsNewFeature] {
+    private var featuresDiscover233: [WhatsNewFeature] {
         [
             WhatsNewFeature(
-                icon: .attachment(.aiLabel),
-                title: NSLocalizedString("whatsNew.aiLabel232.title", comment: ""),
-                description: NSLocalizedString("whatsNew.aiLabel232.description", comment: "")
+                icon: .system("headphones"),
+                title: NSLocalizedString("whatsNew.sameAudio233.title", comment: ""),
+                description: NSLocalizedString("whatsNew.sameAudio233.description", comment: "")
             ),
         ]
     }
 
-    private var featuresMore232: [WhatsNewFeature] {
+    private var featuresMore233: [WhatsNewFeature] {
         [
             WhatsNewFeature(
-                icon: .system("arrow.left.arrow.right"),
-                title: NSLocalizedString("whatsNew.tabSwipe232.title", comment: ""),
-                description: NSLocalizedString("whatsNew.tabSwipe232.description", comment: "")
-            ),
-            WhatsNewFeature(
-                icon: .system("waveform"),
-                title: NSLocalizedString("whatsNew.voiceNotes232.title", comment: ""),
-                description: NSLocalizedString("whatsNew.voiceNotes232.description", comment: "")
+                icon: .system("exclamationmark.bubble"),
+                title: NSLocalizedString("whatsNew.feedback233.title", comment: ""),
+                description: NSLocalizedString("whatsNew.feedback233.description", comment: "")
             ),
             WhatsNewFeature(
                 icon: .system("bubble.left.and.bubble.right"),
-                title: NSLocalizedString("whatsNew.comments232.title", comment: ""),
-                description: NSLocalizedString("whatsNew.comments232.description", comment: "")
+                title: NSLocalizedString("whatsNew.allChats233.title", comment: ""),
+                description: NSLocalizedString("whatsNew.allChats233.description", comment: "")
             ),
             WhatsNewFeature(
-                icon: .system("lock.shield"),
-                title: NSLocalizedString("whatsNew.privacy232.title", comment: ""),
-                description: NSLocalizedString("whatsNew.privacy232.description", comment: "")
-            ),
-            WhatsNewFeature(
-                icon: .system("bolt"),
-                title: NSLocalizedString("whatsNew.fluid232.title", comment: ""),
-                description: NSLocalizedString("whatsNew.fluid232.description", comment: "")
+                icon: .system("bolt.fill"),
+                title: NSLocalizedString("whatsNew.fluid233.title", comment: ""),
+                description: NSLocalizedString("whatsNew.fluid233.description", comment: "")
             ),
         ]
     }
@@ -63,16 +49,16 @@ struct WhatsNewView: View {
     private var sections: [WhatsNewSection] {
         [
             WhatsNewSection(
-                title: NSLocalizedString("whatsNew.sectionPersonalize232", comment: ""),
-                features: featuresPersonalize232
+                title: NSLocalizedString("whatsNew.sectionYear233", comment: ""),
+                features: featuresYear233
             ),
             WhatsNewSection(
-                title: NSLocalizedString("whatsNew.sectionCreate232", comment: ""),
-                features: featuresCreate232
+                title: NSLocalizedString("whatsNew.sectionDiscover233", comment: ""),
+                features: featuresDiscover233
             ),
             WhatsNewSection(
-                title: NSLocalizedString("whatsNew.sectionMore232", comment: ""),
-                features: featuresMore232
+                title: NSLocalizedString("whatsNew.sectionMore233", comment: ""),
+                features: featuresMore233
             ),
         ]
     }

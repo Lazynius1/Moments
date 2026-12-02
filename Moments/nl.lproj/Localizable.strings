@@ -2712,8 +2712,8 @@
 "banner.verb.message" = "stuurde je een bericht";
 /* Whats New v2.16 */
 "whatsNew.title" = "Nieuw in Moments!";
-"whatsNew.subtitle" = "Kies je icoon, label wat je met AI maakt en swipe tussen tabbladen.";
-"whatsNew.button" = "Ontdek Moments 2.32";
+"whatsNew.subtitle" = "Jouw 2026 op Moments, feedback vanuit de app en al je chats.";
+"whatsNew.button" = "Ontdek Moments 2.33";
 /* Best Friends */
 "bestFriends.title" = "Beste vrienden";
 "bestFriends.empty.title" = "Geen beste vrienden";
@@ -4259,7 +4259,7 @@ Je kunt deze toestemmingen wijzigen in de iOS-instellingen. Als je ze uitschakel
 "permission.tracking.denied.subtitle" = "Schakel tracking in via Instellingen › Privacy › Tracking voor relevantere advertenties.";
 "permission.tracking.denied.openSettings" = "Instellingen openen";
 
-"whatsNew.note.closing" = "Thanks for coming along on this journey! ⚡🤖";
+"whatsNew.note.closing" = "Bedankt dat je dit jaar bij ons was! Tot in 2027 ✨";
 "messageRequests.folder.picker" = "Map";
 "messageRequests.folder.requests" = "Verzoeken";
 "messageRequests.folder.old" = "Oud";
@@ -4902,25 +4902,19 @@ Je kunt deze toestemmingen wijzigen in de iOS-instellingen. Als je ze uitschakel
 "modernComments.replyTo.placeholder" = "Reageer op %@…";
 "modernComments.loadEarlier" = "Eerdere reacties bekijken";
 
-"whatsNew.sectionPersonalize232" = "Personaliseren";
-"whatsNew.sectionCreate232" = "Maken";
-"whatsNew.sectionMore232" = "En verder";
-"whatsNew.appIcons232.title" = "Kies je icoon";
-"whatsNew.appIcons232.description" = "21 nieuwe iconen voor je beginscherm. Via Instellingen → App-icoon.";
-"whatsNew.seasonalIcons232.title" = "Seizoensiconen";
-"whatsNew.seasonalIcons232.description" = "Nu 8 kersticonen, afgestemd op de kalender van je land.";
-"whatsNew.aiLabel232.title" = "Content gemaakt met AI";
-"whatsNew.aiLabel232.description" = "Label wat je met AI maakt of bewerkt. Veel afbeeldingen herkennen we voor je.";
-"whatsNew.tabSwipe232.title" = "Swipe tussen tabbladen";
-"whatsNew.tabSwipe232.description" = "Wissel met één veeg, en ga vanaf Start meteen iets maken.";
-"whatsNew.voiceNotes232.title" = "Spraakberichten zonder limiet";
-"whatsNew.voiceNotes232.description" = "Neem zo lang op als je wilt en luister terwijl je de app gebruikt.";
-"whatsNew.comments232.title" = "Snellere reacties";
-"whatsNew.comments232.description" = "Posts met veel reacties laden sneller.";
-"whatsNew.privacy232.title" = "Meer privacy";
-"whatsNew.privacy232.description" = "We hebben de bescherming van je gegevens en account versterkt.";
-"whatsNew.fluid232.title" = "Sneller en soepeler";
-"whatsNew.fluid232.description" = "Betere prestaties in de feed, verhalen en chats.";
+"whatsNew.sectionYear233" = "Jouw jaar";
+"whatsNew.sectionDiscover233" = "Ontdekken";
+"whatsNew.sectionMore233" = "En verder";
+"whatsNew.yearRecap233.title" = "Jouw 2026 op Moments";
+"whatsNew.yearRecap233.description" = "Je jaar als story: cijfers, plekken, je mensen en je persoonlijkheid. Vanaf 12 december, in de eerste storybubbel.";
+"whatsNew.sameAudio233.title" = "Stories met dezelfde audio";
+"whatsNew.sameAudio233.description" = "Tik op de audio van een story om andere stories te ontdekken die hem gebruiken.";
+"whatsNew.feedback233.title" = "Feedback sturen";
+"whatsNew.feedback233.description" = "Nieuw in Instellingen: meld een probleem, idee of veiligheidszorg zonder de app te verlaten.";
+"whatsNew.allChats233.title" = "Al je chats";
+"whatsNew.allChats233.description" = "Onderaan je inbox worden nu ook oudere gesprekken geladen.";
+"whatsNew.fluid233.title" = "Sneller en soepeler";
+"whatsNew.fluid233.description" = "Betere prestaties en stabiliteit.";
 
 /* Enviar comentarios (Ajustes) */
 "feedback.settingsRow.title" = "Feedback sturen";

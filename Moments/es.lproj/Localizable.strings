@@ -2881,8 +2881,8 @@
 /* Whats New v2.14 */
 /* Whats New v2.16 */
 "whatsNew.title" = "¡Novedades en Moments!";
-"whatsNew.subtitle" = "Elige tu icono, etiqueta lo que creas con IA y desliza entre pestañas.";
-"whatsNew.button" = "Explorar Moments 2.32";
+"whatsNew.subtitle" = "Tu 2026 en Moments, comentarios desde la app y todos tus chats.";
+"whatsNew.button" = "Explorar Moments 2.33";
 /* Best Friends */
 "bestFriends.title" = "Mejores Amigos";
 "bestFriends.empty.title" = "Sin mejores amigos";
@@ -4631,7 +4631,7 @@ Para preguntas o solicitudes de privacidad, contacta con nosotros en soporte@mom
 
 // MARK: - What's New 2.19
 
-"whatsNew.note.closing" = "¡Gracias por venir en este viaje! ⚡🤖";
+"whatsNew.note.closing" = "¡Gracias por este año con nosotros! Nos vemos en 2027 ✨";
 // Caption translation
 "caption.translatePost" = "Traducir este post";
 "caption.translating" = "Traduciendo…";
@@ -5140,25 +5140,19 @@ Para preguntas o solicitudes de privacidad, contacta con nosotros en soporte@mom
 "modernComments.replyTo.placeholder" = "Responder a %@…";
 "modernComments.loadEarlier" = "Ver comentarios anteriores";
 
-"whatsNew.sectionPersonalize232" = "Personaliza";
-"whatsNew.sectionCreate232" = "Crea";
-"whatsNew.sectionMore232" = "Y más";
-"whatsNew.appIcons232.title" = "Elige tu icono";
-"whatsNew.appIcons232.description" = "21 iconos nuevos para tu pantalla de inicio. En Configuración → Icono de la app.";
-"whatsNew.seasonalIcons232.title" = "Iconos de temporada";
-"whatsNew.seasonalIcons232.description" = "Ahora, 8 de Navidad, según el calendario de tu país.";
-"whatsNew.aiLabel232.title" = "Contenido creado con IA";
-"whatsNew.aiLabel232.description" = "Etiqueta lo que creas o retocas con IA. Detectamos muchas imágenes por ti.";
-"whatsNew.tabSwipe232.title" = "Desliza entre pestañas";
-"whatsNew.tabSwipe232.description" = "Pasa de una a otra con el dedo, y desde Inicio, al creador.";
-"whatsNew.voiceNotes232.title" = "Notas de voz sin límite";
-"whatsNew.voiceNotes232.description" = "Graba lo que quieras y escúchalas mientras usas la app.";
-"whatsNew.comments232.title" = "Comentarios más rápidos";
-"whatsNew.comments232.description" = "Los posts con muchos comentarios cargan antes.";
-"whatsNew.privacy232.title" = "Más privacidad";
-"whatsNew.privacy232.description" = "Reforzamos la protección de tus datos y de tu cuenta.";
-"whatsNew.fluid232.title" = "Más rápido y fluido";
-"whatsNew.fluid232.description" = "Mejoras de rendimiento en el feed, las historias y los chats.";
+"whatsNew.sectionYear233" = "Tu año";
+"whatsNew.sectionDiscover233" = "Descubre";
+"whatsNew.sectionMore233" = "Y más";
+"whatsNew.yearRecap233.title" = "Tu 2026 en Moments";
+"whatsNew.yearRecap233.description" = "Tu año en formato historia: números, sitios, tu gente y tu personalidad. Desde el 12 de diciembre, en la primera burbuja de historias.";
+"whatsNew.sameAudio233.title" = "Historias con el mismo audio";
+"whatsNew.sameAudio233.description" = "Toca el audio de una historia para descubrir otras que lo usan.";
+"whatsNew.feedback233.title" = "Enviar comentarios";
+"whatsNew.feedback233.description" = "Nuevo en Configuración: cuéntanos un problema, una idea o un aviso de seguridad sin salir de la app.";
+"whatsNew.allChats233.title" = "Todos tus chats";
+"whatsNew.allChats233.description" = "Al llegar al final de la bandeja se cargan también las conversaciones más antiguas.";
+"whatsNew.fluid233.title" = "Más rápido y fluido";
+"whatsNew.fluid233.description" = "Más rendimiento y estabilidad.";
 
 /* Enviar comentarios (Ajustes) */
 "feedback.settingsRow.title" = "Enviar comentarios";
