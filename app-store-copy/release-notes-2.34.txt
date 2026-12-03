@@ -1,0 +1,223 @@
+<es-ES>
+Novedades de Moments (v2.34)
+
+Más privacidad para lo que compartes.
+
+En esta versión:
+
+PRIVACIDAD
+- Audiencias reforzadas: lo que compartes con Mejores amigos, una lista o Solo yo lo ve solo quien tú eliges, en perfiles, feed e historias.
+
+Y ADEMÁS
+- Más rendimiento y estabilidad.
+</es-ES>
+
+<ca>
+Novetats de Moments (v2.34)
+
+Més privacitat per al que comparteixes.
+
+En aquesta versió:
+
+PRIVACITAT
+- Audiències reforçades: el que comparteixes amb Millors amics, una llista o Només jo només ho veu qui tu tries, a perfils, feed i històries.
+
+I A MÉS
+- Més rendiment i estabilitat.
+</ca>
+
+<en-US>
+What's new in Moments (v2.34)
+
+More privacy for what you share.
+
+In this version:
+
+PRIVACY
+- Stronger audiences: what you share with Best Friends, a list or Only Me is seen only by the people you choose, across profiles, feed and stories.
+
+AND ALSO
+- Better performance and stability.
+</en-US>
+
+<de-DE>
+Neu in Moments (v2.34)
+
+Mehr Privatsphäre für das, was du teilst.
+
+In dieser Version:
+
+PRIVATSPHÄRE
+- Stärkere Zielgruppen: Was du mit besten Freunden, einer Liste oder Nur ich teilst, sehen nur die Personen, die du auswählst – in Profilen, Feed und Storys.
+
+AUSSERDEM
+- Mehr Leistung und Stabilität.
+</de-DE>
+
+<fr-FR>
+Nouveautés de Moments (v2.34)
+
+Plus de confidentialité pour ce que tu partages.
+
+Dans cette version :
+
+CONFIDENTIALITÉ
+- Audiences renforcées : ce que tu partages avec tes Meilleurs amis, une liste ou Moi uniquement n'est vu que par les personnes que tu choisis, sur les profils, le feed et les stories.
+
+ET AUSSI
+- Plus de performance et de stabilité.
+</fr-FR>
+
+<it>
+Novità di Moments (v2.34)
+
+Più privacy per ciò che condividi.
+
+In questa versione:
+
+PRIVACY
+- Pubblico rafforzato: ciò che condividi con Migliori amici, una lista o Solo io lo vede solo chi scegli tu, in profili, feed e storie.
+
+E INOLTRE
+- Più prestazioni e stabilità.
+</it>
+
+<pt-BR>
+Novidades do Moments (v2.34)
+
+Mais privacidade para o que você compartilha.
+
+Nesta versão:
+
+PRIVACIDADE
+- Públicos reforçados: o que você compartilha com Melhores amigos, uma lista ou Só eu é visto apenas por quem você escolhe, em perfis, feed e stories.
+
+E MAIS
+- Mais desempenho e estabilidade.
+</pt-BR>
+
+<pt-PT>
+Novidades do Moments (v2.34)
+
+Mais privacidade para o que partilhas.
+
+Nesta versão:
+
+PRIVACIDADE
+- Públicos reforçados: o que partilhas com Melhores amigos, uma lista ou Só eu é visto apenas por quem escolhes, em perfis, feed e histórias.
+
+E AINDA
+- Mais desempenho e estabilidade.
+</pt-PT>
+
+<nl-NL>
+Nieuw in Moments (v2.34)
+
+Meer privacy voor wat je deelt.
+
+In deze versie:
+
+PRIVACY
+- Sterkere doelgroepen: wat je deelt met Beste vrienden, een lijst of Alleen ik zien alleen de mensen die jij kiest, in profielen, feed en verhalen.
+
+EN VERDER
+- Betere prestaties en stabiliteit.
+</nl-NL>
+
+<pl>
+Nowości w Moments (v2.34)
+
+Więcej prywatności dla tego, co udostępniasz.
+
+W tej wersji:
+
+PRYWATNOŚĆ
+- Wzmocnione grupy odbiorców: to, co udostępniasz Najlepszym znajomym, liście lub Tylko mnie, widzą tylko wybrane przez Ciebie osoby – w profilach, feedzie i relacjach.
+
+A TAKŻE
+- Lepsza wydajność i stabilność.
+</pl>
+
+<tr>
+Moments'taki yenilikler (v2.34)
+
+Paylaştıkların için daha fazla gizlilik.
+
+Bu sürümde:
+
+GİZLİLİK
+- Güçlendirilmiş kitleler: Yakın Arkadaşlar, bir liste veya Sadece Ben ile paylaştıklarını profillerde, akışta ve hikâyelerde yalnızca senin seçtiğin kişiler görür.
+
+AYRICA
+- Daha iyi performans ve kararlılık.
+</tr>
+
+<hi>
+Moments में नया (v2.34)
+
+आप जो शेयर करते हैं, उसके लिए ज़्यादा प्राइवेसी।
+
+इस वर्ज़न में:
+
+प्राइवेसी
+- मज़बूत ऑडियंस: बेस्ट फ्रेंड्स, किसी लिस्ट या सिर्फ़ मैं के साथ शेयर की गई चीज़ें प्रोफ़ाइल, फ़ीड और स्टोरी में सिर्फ़ वही लोग देखते हैं जिन्हें आप चुनते हैं।
+
+और भी
+- बेहतर परफ़ॉर्मेंस और स्थिरता।
+</hi>
+
+<id>
+Yang baru di Moments (v2.34)
+
+Privasi lebih untuk yang kamu bagikan.
+
+Di versi ini:
+
+PRIVASI
+- Audiens lebih kuat: yang kamu bagikan ke Teman Dekat, sebuah daftar, atau Hanya Saya hanya dilihat oleh orang yang kamu pilih, di profil, feed, dan cerita.
+
+DAN JUGA
+- Performa dan stabilitas lebih baik.
+</id>
+
+<ja>
+Momentsの新機能 (v2.34)
+
+シェアしたものをもっとプライベートに。
+
+このバージョンでは:
+
+プライバシー
+- 公開範囲を強化:親しい友達、リスト、自分のみでシェアしたものは、プロフィール・フィード・ストーリーズで、あなたが選んだ人だけに表示されます。
+
+その他
+- パフォーマンスと安定性を向上。
+</ja>
+
+<ko>
+Moments의 새로운 기능 (v2.34)
+
+공유하는 콘텐츠를 더 안전하게.
+
+이번 버전:
+
+개인정보 보호
+- 공개 대상 강화: 친한 친구, 리스트 또는 나만 보기로 공유한 콘텐츠는 프로필, 피드, 스토리에서 내가 선택한 사람만 볼 수 있어요.
+
+그리고
+- 성능과 안정성 향상.
+</ko>
+
+<zh-Hant>
+Moments 新功能 (v2.34)
+
+你分享的內容更有隱私。
+
+此版本:
+
+隱私
+- 強化分享對象:與摯友、名單或只限自己分享的內容,在個人檔案、動態與限時動態中只有你選擇的人看得到。
+
+此外
+- 效能與穩定性提升。
+</zh-Hant>
