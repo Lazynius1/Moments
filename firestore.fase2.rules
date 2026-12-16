@@ -1217,8 +1217,11 @@ service cloud.firestore {
 
         // Reacciones en historias
         match /reactions/{reactionId} {
+          // La app consulta las reacciones propias (where userId == uid) antes de
+          // reaccionar para limpiar las antiguas: cada uno puede leer solo las suyas.
           allow read: if request.auth != null && (
-            request.auth.uid == userId || request.auth.uid == reactionId
+            request.auth.uid == userId || request.auth.uid == reactionId ||
+            resource.data.userId == request.auth.uid
           );
 
           // Es una interacción de actividad, no un mensaje: respeta la visibilidad

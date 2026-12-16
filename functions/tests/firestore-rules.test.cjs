@@ -355,6 +355,11 @@ test('historias: reacciones y respuestas a stickers solo del autor y de cada uno
   await assertSucceeds(getDocs(collection(as('alice'), 'users/alice/stories/s1/reactions')));
   await assertSucceeds(getDoc(doc(as('bob'), 'users/alice/stories/s1/reactions/bob')));
   await assertFails(getDocs(collection(as('carol'), 'users/alice/stories/s1/reactions')));
+  // La app busca las reacciones propias antes de reaccionar: solo las suyas.
+  const reactionsOf = (reader, uid) => query(collection(as(reader), 'users/alice/stories/s1/reactions'), where('userId', '==', uid));
+  await assertSucceeds(getDocs(reactionsOf('bob', 'bob')));
+  await assertSucceeds(getDocs(reactionsOf('carol', 'carol')));
+  await assertFails(getDocs(reactionsOf('carol', 'bob')));
   const si = (uid, id) => doc(as(uid), `users/alice/stories/s1/stickerInteractions/${id}`);
   await assertSucceeds(getDoc(si('bob', 'q1_bob')));
   await assertFails(getDoc(si('carol', 'q1_bob')));
