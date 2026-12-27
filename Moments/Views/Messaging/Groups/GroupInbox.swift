@@ -26,10 +26,16 @@ final class GroupInboxMerge {
         self.userId = userId
         self.completion = completion
     }
+    /// Último inbox publicado, para pantallas que no son dueñas del listener (p. ej. «Enviar a…»):
+    /// el `completion` es único y la bandeja de Mensajes lo reclama al arrancar.
+    static let published = CurrentValueSubject<(userId: String, conversations: [Conversation])?, Never>(nil)
+
     func publish() {
         guard Auth.auth().currentUser?.uid == userId else { return }
         guard receivedDirect, receivedGroups else { return }
-        completion(.success((direct + groups).sorted { $0.timestamp > $1.timestamp }))
+        let merged = (direct + groups).sorted { $0.timestamp > $1.timestamp }
+        completion(.success(merged))
+        Self.published.send((userId, merged))
     }
 }
 

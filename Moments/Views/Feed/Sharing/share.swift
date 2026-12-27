@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 import FirebaseAuth
 import FirebaseFirestore
@@ -455,6 +456,11 @@ struct ShareRecipientsPickerSheet: View {
         }
         .frame(maxWidth: .infinity, maxHeight: flexibleListHeight ? .infinity : nil, alignment: .top)
         .onAppear(perform: loadConversations)
+        .onReceive(GroupInboxMerge.published.receive(on: DispatchQueue.main)) { value in
+            guard let value, value.userId == Auth.auth().currentUser?.uid else { return }
+            conversations = value.conversations
+            isLoading = false
+        }
     }
 
     private var recipientsHeader: some View {
@@ -486,7 +492,7 @@ struct ShareRecipientsPickerSheet: View {
                     FilterChip(
                         icon: "star.fill",
                         title: NSLocalizedString("share.favorites", comment: ""),
-                        color: Color(hex: "00A896"),
+                        color: Color.shareAccent,
                         isSelected: activeFilter == .favorites
                     ) {
                         MotionPolicy.withOptionalAnimation(MotionPolicy.Spring.toggle) {
@@ -908,7 +914,7 @@ struct PersonCell: View {
                                     .stroke(
                                         isSelected ?
                                         LinearGradient(
-                                            colors: [Color(hex: "00A896"), Color(hex: "00A896").opacity(0.7)],
+                                            colors: [Color.shareAccent, Color.shareAccent.opacity(0.7)],
                                             startPoint: .topLeading,
                                             endPoint: .bottomTrailing
                                         ) :
@@ -921,7 +927,7 @@ struct PersonCell: View {
                                     )
                             )
                             .shadow(
-                                color: isSelected ? Color(hex: "00A896").opacity(0.3) : Color.black.opacity(0.2),
+                                color: isSelected ? Color.shareAccent.opacity(0.3) : Color.black.opacity(0.2),
                                 radius: isSelected ? 8 : 4,
                                 x: 0,
                                 y: isSelected ? 4 : 2
@@ -946,7 +952,7 @@ struct PersonCell: View {
                         Circle()
                             .fill(
                                 LinearGradient(
-                                    colors: [Color(hex: "00A896"), Color(hex: "00A896").opacity(0.8)],
+                                    colors: [Color.shareAccent, Color.shareAccent.opacity(0.8)],
                                     startPoint: .topLeading,
                                     endPoint: .bottomTrailing
                                 )
@@ -955,9 +961,9 @@ struct PersonCell: View {
                             .overlay(
                                 Image(systemName: "checkmark")
                                     .font(.system(size: 12, weight: .bold))
-                                    .foregroundStyle(.primary)
+                                    .foregroundStyle(Color.shareOnAccent)
                             )
-                            .shadow(color: Color(hex: "00A896").opacity(0.4), radius: 4, x: 0, y: 2)
+                            .shadow(color: Color.shareAccent.opacity(0.4), radius: 4, x: 0, y: 2)
                             .offset(x: 24, y: -24)
                             .scaleEffect(isSelected ? 1.0 : 0.1)
                             .animation(MotionPolicy.animation(MotionPolicy.Spring.delight, value: isSelected), value: isSelected)
@@ -1029,7 +1035,7 @@ struct EmptyStateView: View {
                 Circle()
                     .fill(
                         RadialGradient(
-                            colors: [Color(hex: "00A896").opacity(0.2), Color.clear],
+                            colors: [Color.shareAccent.opacity(0.2), Color.clear],
                             center: .center,
                             startRadius: 0,
                             endRadius: 60
@@ -1039,7 +1045,7 @@ struct EmptyStateView: View {
                 
                 Image(systemName: icon)
                     .font(.system(size: 48, weight: .light))
-                    .foregroundStyle(Color(hex: "00A896"))
+                    .foregroundStyle(Color.shareAccent)
             }
             
             VStack(spacing: 8) {
@@ -2054,7 +2060,7 @@ struct MomentVisualContent: View {
             } else {
                      // Beautiful Gradient Placeholder
                      LinearGradient(
-                        colors: [Color(hex: "00A896"), Color(hex: "02C39A")],
+                        colors: [Color(hex: "2A3035"), Color(hex: "0B1215")],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
                      )
@@ -2170,13 +2176,13 @@ struct SendActionBottomBar: View {
                          NSLocalizedString("share.selectContacts", comment: ""))
                 }
                 .font(.system(size: legacyPoppinsSize(16), weight: .semibold))
-                .foregroundStyle(selectedCount > 0 ? .white : .primary)
+                .foregroundStyle(selectedCount > 0 ? Color.shareOnAccent : Color.primary)
                 .frame(maxWidth: .infinity)
                 .frame(height: 54)
                 .background(
                     RoundedRectangle(cornerRadius: 27)
                         .fill(selectedCount > 0 ? 
-                              LinearGradient(colors: [Color(hex: "00A896"), Color(hex: "00A896").opacity(0.8)], startPoint: .leading, endPoint: .trailing) :
+                              LinearGradient(colors: [Color.shareAccent, Color.shareAccent.opacity(0.8)], startPoint: .leading, endPoint: .trailing) :
                               LinearGradient(colors: [Color.primary.opacity(0.05)], startPoint: .leading, endPoint: .trailing))
                 )
                 .padding(.horizontal, 20)
@@ -2212,13 +2218,13 @@ struct GlobalUserCell: View {
                     
                     if isSelected {
                         Circle()
-                            .fill(Color(hex: "00A896"))
+                            .fill(Color.shareAccent)
                             .frame(width: 20, height: 20)
-                            .overlay(Image(systemName: "checkmark").font(.system(size: 10, weight: .bold)).foregroundStyle(.white))
+                            .overlay(Image(systemName: "checkmark").font(.system(size: 10, weight: .bold)).foregroundStyle(Color.shareOnAccent))
                             .offset(x: 20, y: -20)
                     }
                 }
-                .overlay(Circle().stroke(isSelected ? Color(hex: "00A896") : Color.white.opacity(0.1), lineWidth: 2))
+                .overlay(Circle().stroke(isSelected ? Color.shareAccent : Color.white.opacity(0.1), lineWidth: 2))
             }
             .accessibilityLabel(Text(user.username))
             .accessibilityAddTraits(isSelected ? .isSelected : [])
@@ -2306,4 +2312,17 @@ struct PreparingStoryOverlay: View {
         }
         .clipShape(RoundedRectangle(cornerRadius: 32)) // ✅ Fix: Liquid Glass corners
     }
+}
+
+
+// MARK: - Acento de selección (tinta de marca, sin teal)
+extension Color {
+    /// Negro de marca en claro, blanco en oscuro.
+    static let shareAccent = Color(UIColor { traits in
+        traits.userInterfaceStyle == .dark ? .white : UIColor(red: 11 / 255, green: 18 / 255, blue: 21 / 255, alpha: 1)
+    })
+    /// Contenido encima de `shareAccent`.
+    static let shareOnAccent = Color(UIColor { traits in
+        traits.userInterfaceStyle == .dark ? UIColor(red: 11 / 255, green: 18 / 255, blue: 21 / 255, alpha: 1) : .white
+    })
 }
