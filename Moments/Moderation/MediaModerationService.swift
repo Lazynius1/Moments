@@ -1057,6 +1057,15 @@ class MediaModerationService {
         var maxAdultScore = 0.0
         var problematicFrames: [String] = []
         var finalAction: MediaModerationAction = .approved
+        // Solo sube de gravedad: un aviso en un fotograma o categoría posterior no puede
+        // rebajar una ocultación ya decidida.
+        func escalate(to action: MediaModerationAction) {
+            switch (finalAction, action) {
+            case (.deleted, _): return
+            case (.warning, .warning), (.warning, .approved): return
+            default: finalAction = action
+            }
+        }
 
         for (timestamp, json) in results {
             // Parsing Sightengine Nudity
@@ -1070,10 +1079,10 @@ class MediaModerationService {
                 let combinedAdult = max(sexualDisplay, sexualActivity, erotic * 0.8, sexting)
                 
                 if combinedAdult > 0.90 {
-                    finalAction = .deleted(reason: "Contenido sexual explícito detectado", category: "adult")
+                    escalate(to: .deleted(reason: "Contenido sexual explícito detectado", category: "adult"))
                     problematicFrames.append("\(Int(timestamp))s")
                 } else if combinedAdult > 0.70 {
-                    finalAction = .warning(reason: "Contenido sugerente", category: "adult")
+                    escalate(to: .warning(reason: "Contenido sugerente", category: "adult"))
                 }
                 
                 maxAdultScore = max(maxAdultScore, combinedAdult)
@@ -1082,9 +1091,10 @@ class MediaModerationService {
             // Parsing Scam/Fraud (El pájaro)
             if let scam = json["scam"] as? [String: Any] {
                 let prob = scam["prob"] as? Double ?? 0.0
-                // Solo bloqueamos si es extremadamente seguro que es un scam o falsificación
+                // El modelo marca fotos parecidas a las de perfiles falsos (capturas de otras
+                // redes, fotos muy cuidadas), no contenido dañino: se revisa a mano sin ocultar.
                 if prob > 0.98 {
-                    finalAction = .deleted(reason: "Posible fraude o falsificación", category: "scam")
+                    escalate(to: .warning(reason: "Posible fraude o falsificación", category: "scam"))
                 }
             }
 
@@ -1092,7 +1102,7 @@ class MediaModerationService {
             if let offensive = json["offensive"] as? [String: Any] {
                 let prob = offensive["prob"] as? Double ?? 0.0
                 if prob > 0.90 {
-                    finalAction = .deleted(reason: "Contenido ofensivo detectado", category: "offensive")
+                    escalate(to: .deleted(reason: "Contenido ofensivo detectado", category: "offensive"))
                 }
             }
         }
