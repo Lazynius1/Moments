@@ -5019,3 +5019,10 @@ Anda dapat mengubah izin ini di Pengaturan iOS. Jika izin dinonaktifkan, beberap
 "yearRecap.personality.heart.desc" = "Kamu bagi-bagi reaksi kayak nggak ada habisnya.";
 "yearRecap.personality.original.name" = "Orisinal";
 "yearRecap.personality.original.desc" = "Tanpa label, tanpa cetakan.";
+
+/* Compartir en Moments */
+"sharedInbox.error" = "Yang kamu bagikan tidak dapat dibuka";
+"sharedInbox.message.requestOnly" = "Kamu hanya bisa mengirim foto dan video ke orang yang sudah punya chat denganmu.";
+"sharedInbox.message.sending" = "Mengirim…";
+"sharedInbox.message.sentTo" = "Terkirim ke %@";
+"sharedInbox.message.sentToCount" = "Terkirim ke %d orang";

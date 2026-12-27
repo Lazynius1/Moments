@@ -5019,3 +5019,10 @@ Możesz zmienić te uprawnienia w ustawieniach iOS. Jeśli je wyłączysz, niekt
 "yearRecap.personality.heart.desc" = "Rozdajesz reakcje jak nikt inny.";
 "yearRecap.personality.original.name" = "Oryginalność";
 "yearRecap.personality.original.desc" = "Bez etykiet i schematów.";
+
+/* Compartir en Moments */
+"sharedInbox.error" = "Nie udało się otworzyć udostępnionych plików";
+"sharedInbox.message.requestOnly" = "Zdjęcia i filmy możesz wysyłać tylko osobom, z którymi masz już czat.";
+"sharedInbox.message.sending" = "Wysyłanie…";
+"sharedInbox.message.sentTo" = "Wysłano do %@";
+"sharedInbox.message.sentToCount" = "Wysłano do %d osób";

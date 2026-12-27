@@ -5019,3 +5019,10 @@
 "yearRecap.personality.heart.desc" = "回應送不停，沒人比得上你。";
 "yearRecap.personality.original.name" = "獨一無二";
 "yearRecap.personality.original.desc" = "不貼標籤，不設框架。";
+
+/* Compartir en Moments */
+"sharedInbox.error" = "無法開啟你分享的內容";
+"sharedInbox.message.requestOnly" = "你只能傳送相片和影片給已經有聊天的對象。";
+"sharedInbox.message.sending" = "傳送中…";
+"sharedInbox.message.sentTo" = "已傳送給 %@";
+"sharedInbox.message.sentToCount" = "已傳送給 %d 人";

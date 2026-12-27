@@ -5282,3 +5282,10 @@ Per domande o richieste sulla privacy, contattaci a soporte@momentsapp.app o vis
 "yearRecap.personality.heart.desc" = "Distribuisci reazioni come nessuno.";
 "yearRecap.personality.original.name" = "Originale";
 "yearRecap.personality.original.desc" = "Niente etichette, niente stampi.";
+
+/* Compartir en Moments */
+"sharedInbox.error" = "Impossibile aprire ciò che hai condiviso";
+"sharedInbox.message.requestOnly" = "Puoi inviare foto e video solo a persone con cui hai già una chat.";
+"sharedInbox.message.sending" = "Invio…";
+"sharedInbox.message.sentTo" = "Inviato a %@";
+"sharedInbox.message.sentToCount" = "Inviato a %d persone";

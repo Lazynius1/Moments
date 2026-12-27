@@ -5236,3 +5236,10 @@ For privacy questions or requests, contact us at soporte@momentsapp.app or visit
 "yearRecap.personality.heart.desc" = "You hand out reactions like nobody else.";
 "yearRecap.personality.original.name" = "Original";
 "yearRecap.personality.original.desc" = "No labels, no molds.";
+
+/* Compartir en Moments */
+"sharedInbox.error" = "We couldn't open what you shared";
+"sharedInbox.message.requestOnly" = "You can only send photos and videos to people you already have a chat with.";
+"sharedInbox.message.sending" = "Sending…";
+"sharedInbox.message.sentTo" = "Sent to %@";
+"sharedInbox.message.sentToCount" = "Sent to %d people";

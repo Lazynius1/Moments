@@ -5019,3 +5019,10 @@ Je kunt deze toestemmingen wijzigen in de iOS-instellingen. Als je ze uitschakel
 "yearRecap.personality.heart.desc" = "Je deelt reacties uit als geen ander.";
 "yearRecap.personality.original.name" = "Origineel";
 "yearRecap.personality.original.desc" = "Geen labels, geen hokjes.";
+
+/* Compartir en Moments */
+"sharedInbox.error" = "Wat je hebt gedeeld kon niet worden geopend";
+"sharedInbox.message.requestOnly" = "Je kunt alleen foto's en video's sturen naar mensen met wie je al een chat hebt.";
+"sharedInbox.message.sending" = "Versturen…";
+"sharedInbox.message.sentTo" = "Verstuurd naar %@";
+"sharedInbox.message.sentToCount" = "Verstuurd naar %d personen";

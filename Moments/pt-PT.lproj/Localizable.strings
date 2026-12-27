@@ -6057,3 +6057,10 @@ Para dúvidas ou solicitações sobre privacidade, contacta-nos pelo e-mail supo
 "yearRecap.personality.heart.desc" = "Distribuis reações como ninguém.";
 "yearRecap.personality.original.name" = "Original";
 "yearRecap.personality.original.desc" = "Sem rótulos nem moldes.";
+
+/* Compartir en Moments */
+"sharedInbox.error" = "Não foi possível abrir o que partilhaste";
+"sharedInbox.message.requestOnly" = "Só podes enviar fotos e vídeos a pessoas com quem já tens uma conversa.";
+"sharedInbox.message.sending" = "A enviar…";
+"sharedInbox.message.sentTo" = "Enviado a %@";
+"sharedInbox.message.sentToCount" = "Enviado a %d pessoas";

@@ -21,20 +21,27 @@ struct CreatorView: View {
     let initialMedia: [CreatorMedia]? // ✅ NUEVO: Media inicial (foto/video de fondo)
     let openInStoryMode: Bool // ✅ NUEVO: Abrir directamente en modo historia
     let startInCameraWhenOnlySticker: Bool
+    /// Medios que llegan para publicar como momento (p. ej. compartidos desde otra app).
+    let initialMediaIsMoment: Bool
 
     @State private var currentFlow: CreatorFlow = .typeSelection
     @State private var contentType: ContentType = .moment
 
-    init(isCreatingStory: Binding<Bool>, showCreatorView: Binding<Bool>, initialSticker: StickerItem? = nil, initialMedia: [CreatorMedia]? = nil, openInStoryMode: Bool = false, startInCameraWhenOnlySticker: Bool = false) {
+    init(isCreatingStory: Binding<Bool>, showCreatorView: Binding<Bool>, initialSticker: StickerItem? = nil, initialMedia: [CreatorMedia]? = nil, openInStoryMode: Bool = false, startInCameraWhenOnlySticker: Bool = false, initialMediaIsMoment: Bool = false) {
         self._isCreatingStory = isCreatingStory
         self._showCreatorView = showCreatorView
         self.initialSticker = initialSticker
         self.initialMedia = initialMedia
         self.openInStoryMode = openInStoryMode
         self.startInCameraWhenOnlySticker = startInCameraWhenOnlySticker
+        self.initialMediaIsMoment = initialMediaIsMoment
 
         // ✅ Inicialización de estado sincronizada
-        if initialMedia != nil {
+        if let initialMedia, !initialMedia.isEmpty, initialMediaIsMoment {
+            _contentType = State(initialValue: .moment)
+            _currentFlow = State(initialValue: .mediaEditing)
+            _selectedMediaItems = State(initialValue: initialMedia)
+        } else if initialMedia != nil {
             _contentType = State(initialValue: .story)
             _currentFlow = State(initialValue: .storyEditing)
             _responseSticker = State(initialValue: initialSticker)

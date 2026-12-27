@@ -5019,3 +5019,10 @@ iOSの設定から、これらのアクセス許可を変更できます。オ�
 "yearRecap.personality.heart.desc" = "リアクションを惜しみなく贈る。";
 "yearRecap.personality.original.name" = "オリジナル";
 "yearRecap.personality.original.desc" = "ラベルも型もいらない。";
+
+/* Compartir en Moments */
+"sharedInbox.error" = "共有したものを開けませんでした";
+"sharedInbox.message.requestOnly" = "写真や動画は、すでにチャットがある相手にのみ送信できます。";
+"sharedInbox.message.sending" = "送信中…";
+"sharedInbox.message.sentTo" = "%@に送信しました";
+"sharedInbox.message.sentToCount" = "%d人に送信しました";

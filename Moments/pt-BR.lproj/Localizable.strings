@@ -5282,3 +5282,10 @@ Para dúvidas ou solicitações sobre privacidade, entre em contato pelo e-mail 
 "yearRecap.personality.heart.desc" = "Você distribui reações como ninguém.";
 "yearRecap.personality.original.name" = "Original";
 "yearRecap.personality.original.desc" = "Sem rótulos, sem moldes.";
+
+/* Compartir en Moments */
+"sharedInbox.error" = "Não foi possível abrir o que você compartilhou";
+"sharedInbox.message.requestOnly" = "Você só pode enviar fotos e vídeos para pessoas com quem já tem uma conversa.";
+"sharedInbox.message.sending" = "Enviando…";
+"sharedInbox.message.sentTo" = "Enviado para %@";
+"sharedInbox.message.sentToCount" = "Enviado para %d pessoas";

@@ -5019,3 +5019,10 @@
 "yearRecap.personality.heart.desc" = "반응을 아낌없이 나눠요.";
 "yearRecap.personality.original.name" = "오리지널";
 "yearRecap.personality.original.desc" = "라벨도 틀도 필요 없어요.";
+
+/* Compartir en Moments */
+"sharedInbox.error" = "공유한 항목을 열 수 없어요";
+"sharedInbox.message.requestOnly" = "사진과 동영상은 이미 채팅이 있는 사람에게만 보낼 수 있어요.";
+"sharedInbox.message.sending" = "보내는 중…";
+"sharedInbox.message.sentTo" = "%@님에게 보냈어요";
+"sharedInbox.message.sentToCount" = "%d명에게 보냈어요";

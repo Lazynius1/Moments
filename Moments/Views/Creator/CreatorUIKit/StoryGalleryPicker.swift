@@ -311,7 +311,7 @@ struct StoryGalleryPicker: View {
     }
 }
 
-private struct StoryLongVideoDecisionOverlay: View {
+struct StoryLongVideoDecisionOverlay: View {
     let duration: Double
     let partCount: Int
     let canAutoSplit: Bool

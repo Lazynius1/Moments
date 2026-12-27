@@ -34,6 +34,8 @@ struct TabBarView: View {
     @StateObject private var firestoreService = FirestoreService.shared
     @StateObject private var tabBarMinimize = TabBarMinimizeController()
     @StateObject private var messagingViewModel = MessagingViewModel()
+    @StateObject private var sharedInbox = SharedInboxCoordinator.shared
+    @Environment(\.scenePhase) private var scenePhase
     @State private var groupInviteLink: GroupInviteLink?
     @State private var selectedTab: Int = 0
     @State private var previousSelectedTab: Int = 0
@@ -173,7 +175,41 @@ struct TabBarView: View {
                     AppRouter.shared.navigate(to: .showMessages)
                 })
         }
+        .fullScreenCover(item: Binding(
+            get: { shouldShowMainApp ? sharedInbox.request : nil },
+            set: { if $0 == nil { sharedInbox.finish() } }
+        )) { request in
+            SharedInboxDestinationView(request: request) { sharedInbox.finish() }
+                .environmentObject(authService)
+        }
+        .overlay {
+            if sharedInbox.isPreparing {
+                ProgressView()
+                    .controlSize(.large)
+                    .padding(28)
+                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            }
+        }
+        .alert(
+            NSLocalizedString("sharedInbox.error", comment: ""),
+            isPresented: Binding(
+                get: { sharedInbox.failureMessage != nil },
+                set: { if !$0 { sharedInbox.failureMessage = nil } }
+            )
+        ) {
+            Button(NSLocalizedString("common.ok", comment: ""), role: .cancel) {}
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .sharedInboxWillPresent)) { _ in
+            showCreatorView = false
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active, shouldShowMainApp { sharedInbox.checkPending() }
+        }
+        .onChange(of: shouldShowMainApp) { _, isReady in
+            if isReady { sharedInbox.checkPending() }
+        }
         .onOpenURL { url in
+            if sharedInbox.handle(url: url) { return }
             IncognitoModeService.shared.handlePendingAppGroupActionIfNeeded()
             // ✅ Manejar deep links desde el widget y QR (Lógica extraída)
             handleDeepLink(url)

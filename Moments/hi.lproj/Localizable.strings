@@ -5019,3 +5019,10 @@
 "yearRecap.personality.heart.desc" = "प्रतिक्रियाएँ देने में आपका कोई जवाब नहीं।";
 "yearRecap.personality.original.name" = "ओरिजिनल";
 "yearRecap.personality.original.desc" = "न लेबल, न साँचा।";
+
+/* Compartir en Moments */
+"sharedInbox.error" = "आपने जो शेयर किया वह खुल नहीं सका";
+"sharedInbox.message.requestOnly" = "आप फ़ोटो और वीडियो सिर्फ़ उन्हीं लोगों को भेज सकते हैं जिनसे आपकी पहले से चैट है।";
+"sharedInbox.message.sending" = "भेजा जा रहा है…";
+"sharedInbox.message.sentTo" = "%@ को भेजा गया";
+"sharedInbox.message.sentToCount" = "%d लोगों को भेजा गया";

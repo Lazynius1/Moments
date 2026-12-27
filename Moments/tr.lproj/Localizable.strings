@@ -5019,3 +5019,10 @@ Bu izinleri iOS Ayarları’ndan değiştirebilirsiniz. İzinleri kapatırsanız
 "yearRecap.personality.heart.desc" = "Tepkileri kimse senin gibi dağıtmıyor.";
 "yearRecap.personality.original.name" = "Orijinal";
 "yearRecap.personality.original.desc" = "Ne etiket ne kalıp.";
+
+/* Compartir en Moments */
+"sharedInbox.error" = "Paylaştığın içerik açılamadı";
+"sharedInbox.message.requestOnly" = "Fotoğraf ve videoları yalnızca zaten sohbetin olan kişilere gönderebilirsin.";
+"sharedInbox.message.sending" = "Gönderiliyor…";
+"sharedInbox.message.sentTo" = "%@ kişisine gönderildi";
+"sharedInbox.message.sentToCount" = "%d kişiye gönderildi";

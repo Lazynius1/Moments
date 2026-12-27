@@ -5305,3 +5305,10 @@ Per a preguntes o sol·licituds de privacitat, contacta amb nosaltres a soporte@
 "yearRecap.personality.heart.desc" = "Reparteixes reaccions com ningú.";
 "yearRecap.personality.original.name" = "Original";
 "yearRecap.personality.original.desc" = "Ni etiquetes ni motlles.";
+
+/* Compartir en Moments */
+"sharedInbox.error" = "No s'ha pogut obrir el que has compartit";
+"sharedInbox.message.requestOnly" = "Només pots enviar fotos i vídeos a persones amb qui ja tens un xat.";
+"sharedInbox.message.sending" = "Enviant…";
+"sharedInbox.message.sentTo" = "Enviat a %@";
+"sharedInbox.message.sentToCount" = "Enviat a %d persones";

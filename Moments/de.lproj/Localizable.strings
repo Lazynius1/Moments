@@ -5282,3 +5282,10 @@ Bei Fragen oder Anfragen zum Datenschutz kontaktiere uns unter soporte@momentsap
 "yearRecap.personality.heart.desc" = "Du verteilst Reaktionen wie niemand sonst.";
 "yearRecap.personality.original.name" = "Original";
 "yearRecap.personality.original.desc" = "Keine Labels, keine Schubladen.";
+
+/* Compartir en Moments */
+"sharedInbox.error" = "Das Geteilte konnte nicht geöffnet werden";
+"sharedInbox.message.requestOnly" = "Fotos und Videos kannst du nur an Personen senden, mit denen du schon einen Chat hast.";
+"sharedInbox.message.sending" = "Wird gesendet…";
+"sharedInbox.message.sentTo" = "An %@ gesendet";
+"sharedInbox.message.sentToCount" = "An %d Personen gesendet";
