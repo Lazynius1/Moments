@@ -137,6 +137,34 @@ service cloud.firestore {
                  );
         }
 
+        // FASE 2 (listas): la audiencia se lee SIN valor por defecto. Así una consulta de lista
+        // sobre contenido ajeno solo pasa si filtra por audiencias que el lector puede ver
+        // (audience == / in [...]) y, para listas personalizadas, por customListId de listas
+        // en las que está. 'custom' (personas sueltas) y 'onlyMe' nunca se listan: lo
+        // personalizado se sirve por backend o con lectura suelta.
+        function canListContentWithAudience(viewerId, ownerId) {
+          let audience = resource.data.audience;
+          return viewerId == ownerId ||
+                 (get(/databases/$(database)/documents/users/$(ownerId)).data.get('isActive', true) &&
+                  !isHiddenFromOwnerContent(viewerId, ownerId) &&
+                  canViewContent(viewerId, ownerId) &&
+                  (audience == 'everyone' ||
+                   (audience == 'mutuals' &&
+                    exists(/databases/$(database)/documents/users/$(viewerId)/mutuals/$(ownerId))) ||
+                   (audience == 'bestFriends' &&
+                    viewerId in get(/databases/$(database)/documents/users/$(ownerId)).data.get('bestFriends', [])) ||
+                   (audience == 'customList' &&
+                    isUserInCustomList(viewerId, ownerId, resource.data.customListId))
+                  )
+                 );
+        }
+
+        // FASE 2 (listas de historias): la consulta tiene que pedir expirationDate > ahora.
+        // Una hora de margen para móviles con el reloj atrasado.
+        function isStoryListable() {
+          return resource.data.expirationDate > request.time - duration.value(1, 'h');
+        }
+
     function storyReactionsEnabled(ownerId, storyId) {
       let ownerData = get(/databases/$(database)/documents/users/$(ownerId)).data;
       let storyData = get(/databases/$(database)/documents/users/$(ownerId)/stories/$(storyId)).data;
@@ -808,9 +836,7 @@ service cloud.firestore {
 
       // ✅ ACTUALIZADO: Reglas mejoradas para momentos con configuración avanzada
       match /moments/{momentId} {
-        // Ojo: en listas sin filtro, scheduledDate y audience se evalúan con su valor por
-        // defecto, así que estas dos comprobaciones solo protegen las lecturas sueltas.
-        allow read: if request.auth != null &&
+        allow get: if request.auth != null &&
                       (request.auth.uid == userId || !isScheduledForLater(resource.data)) &&
                       canViewContentWithAudience(
                         request.auth.uid,
@@ -820,6 +846,14 @@ service cloud.firestore {
                         momentId,
                         resource.data.get('customListId', '')
                       );
+
+        // FASE 2: el dueño lista todo; los demás solo con filtro de audiencia verificable.
+        // scheduledDate sigue evaluándose con su valor por defecto en listas: los
+        // programados los filtran las apps y el backend (ver informe).
+        allow list: if request.auth != null &&
+                       (request.auth.uid == userId ||
+                        (!isScheduledForLater(resource.data) &&
+                         canListContentWithAudience(request.auth.uid, userId)));
 
         allow create: if request.auth != null
                       && request.auth.uid == userId
@@ -1075,7 +1109,7 @@ service cloud.firestore {
 
       // ✅ ACTUALIZADO: Reglas mejoradas para historias con audiencia personalizada
       match /stories/{storyId} {
-        allow read: if request.auth != null &&
+        allow get: if request.auth != null &&
                       (isPublicStoryChain() ||
                        canViewContentWithAudience(
                         request.auth.uid,
@@ -1085,6 +1119,14 @@ service cloud.firestore {
                         storyId,
                         resource.data.get('customListId', '')
                       ));
+
+        // FASE 2: el dueño lista todo (archivo incluido); los demás solo historias activas
+        // y con filtro de audiencia verificable.
+        allow list: if request.auth != null &&
+                       (request.auth.uid == userId ||
+                        isPublicStoryChain() ||
+                        (isStoryListable() &&
+                         canListContentWithAudience(request.auth.uid, userId)));
 
         allow create: if request.auth != null
                       && request.auth.uid == userId
@@ -2745,10 +2787,12 @@ service cloud.firestore {
       
       // Keep collectionGroup list queries bounded and enforce the same
       // per-document audience checks required for direct reads.
+      // FASE 2: authorId y audience sin valor por defecto; la consulta debe fijar ambos.
       allow list: if request.auth != null &&
                      request.query.limit <= 500 &&
-                     (resource.data.get('authorId', '') == request.auth.uid || !isScheduledForLater(resource.data)) &&
-                     canViewCollectionGroupContent(request.auth.uid, 'moment', momentId);
+                     (resource.data.authorId == request.auth.uid ||
+                      (!isScheduledForLater(resource.data) &&
+                       canListContentWithAudience(request.auth.uid, resource.data.authorId)));
     }
     
     // ✅ NUEVA: Regla para collectionGroup queries de historias (Story Chains)
