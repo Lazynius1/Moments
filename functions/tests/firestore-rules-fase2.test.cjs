@@ -244,13 +244,11 @@ for (const fase of Object.keys(RULES)) {
   });
 }
 
-test('fase1: (fuga actual, documentada) las consultas antiguas devuelven todo', { skip }, async () => {
-  const db = as('fase1', 'dave');
-  const old = oldAppQueries(db, 'alice');
-  assert.ok(idsOf(await getDocs(old.perfilRecientes)).includes('o'), 'momento Solo yo en la lista');
-  assert.ok(idsOf(await getDocs(old.historiasTodas)).includes('caducada'), 'historia caducada en la lista');
-  // Las apps antiguas siguen funcionando hasta activar la fase 2.
-  for (const [name, q] of Object.entries(old)) await assertSucceeds(getDocs(q), name);
+test('reglas en producción: la fuga de audiencias en listas sigue cerrada', { skip }, async () => {
+  // 'fase1' es firestore.rules, que desde el 2026-12-27 ya incluye la fase 2.
+  for (const [name, q] of Object.entries(oldAppQueries(as('fase1', 'dave'), 'alice'))) {
+    await assertFails(getDocs(q), name);
+  }
 });
 
 test('fase2: las consultas antiguas sin filtro de audiencia se rechazan', { skip }, async () => {

@@ -19,7 +19,7 @@ async function visibleEntries(db, uid, viewerCtx, docs, surface = 'feed') {
     if (!doc.exists) return false;
     const data = doc.data();
     return (surface !== 'explore' || (data.isModerationHidden !== true && (Array.isArray(data.mediaItems) && data.mediaItems.length
-      ? data.mediaItems.some(item => item.url && !item.isHiddenByModeration) : data.imagePath || data.videoUrl)))
+      ? data.mediaItems.some(item => item && item.url && !item.isHiddenByModeration) : data.imagePath || data.videoUrl)))
       && h.isMomentPathAuthorConsistent(doc, data) && !data.isArchived
       && !h.isExcludedForYouAuthor(data.authorId, uid, viewerCtx)
       && !viewerCtx.mutedUsers.has(data.authorId)

@@ -182,12 +182,19 @@ async function computeYearRecap(db, uid, {year, timeZone, excludedUserIds = []})
   }
 
   // Interacciones que diste: reacciones y comentarios en momentos de otros.
+  const givenInRange = (group, field, fields) => db.collectionGroup(group)
+    .where(field, '==', uid).where('timestamp', '>=', start).where('timestamp', '<', end)
+    .orderBy('timestamp', 'desc').select(...fields).get()
+    .catch((error) => {
+      console.warn(`yearRecap: ${group} query failed`, error);
+      return null;
+    });
   const signature = new Map();
   let reactionsGiven = 0;
   const [given, commented] = await Promise.all([
-    // Solo igualdad (índice simple existente); el año se filtra en memoria.
-    db.collectionGroup('reactions').where('userId', '==', uid).select('timestamp', 'reactionType', 'reaction').get().catch(() => null),
-    db.collectionGroup('comments').where('authorId', '==', uid).select('timestamp').get().catch(() => null),
+    // Orden descendente a propósito: es el del índice (userId/authorId + timestamp desc).
+    givenInRange('reactions', 'userId', ['timestamp', 'reactionType', 'reaction']),
+    givenInRange('comments', 'authorId', ['timestamp']),
   ]);
   for (const doc of given?.docs || []) {
     const segments = doc.ref.path.split('/');

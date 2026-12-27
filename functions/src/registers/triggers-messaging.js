@@ -758,6 +758,8 @@ const onMessageReactionAdded = onDocumentCreated(
         ? 'notification.chatReaction.multiple'
         : 'notification.chatReaction.single';
       const bodyLocArgs = isPlural ? [emojiList] : [emoji];
+      const isTextReaction = !isPlural && message.type === 'text';
+      const isVanishMessage = message.isVanishModeMessage === true;
 
       const baseData = {
         type: 'message_reaction',
@@ -781,9 +783,6 @@ const onMessageReactionAdded = onDocumentCreated(
         unreadEchoes: String(counts.unreadEchoes),
         unreadTags: String(counts.unreadTags)
       };
-
-      const isTextReaction = !isPlural && message.type === 'text';
-      const isVanishMessage = message.isVanishModeMessage === true;
 
       const apnsPayload = {
         aps: {

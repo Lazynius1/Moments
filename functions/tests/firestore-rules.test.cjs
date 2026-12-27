@@ -548,3 +548,38 @@ test('cadenas: la app del creador escribe la cadena antes o después de la histo
   await assertSucceeds(getDocs(query(collectionGroup(as('bob'), 'stories'), where('chainId', '==', 'ch2'),
     where('audience', '==', 'everyone'), orderBy('chainPosition'), limit(10))));
 });
+
+test('solicitudes de seguimiento: no se puede fingir que otro te sigue (S-03)', { skip }, async () => {
+  const request = (senderId, recipientId) => ({ id: 'r1', senderId, recipientId, status: 'pending', timestamp: Timestamp.now() });
+  const follower = { userId: 'bob', timestamp: Timestamp.now(), acceptedFollowRequestId: 'r1' };
+  const alice = as('alice'), bob = as('bob');
+  const ref = db => doc(db, 'users/alice/receivedFollowRequests/r1');
+
+  await assertFails(setDoc(ref(alice), request('alice', 'alice')));
+  await seed(db => setDoc(ref(db), request('carol', 'alice')));
+  await assertFails(updateDoc(ref(alice), { senderId: 'bob' }));
+  await assertFails(updateDoc(ref(as('carol')), { recipientId: 'bob' }));
+  await assertFails(setDoc(doc(alice, 'users/alice/followers/bob'), follower));
+});
+
+test('solicitudes de seguimiento: enviar, reenviar, aceptar y borrar como hacen las apps', { skip }, async () => {
+  await seed(db => updateDoc(doc(db, 'users/alice'), { isPrivate: true }));
+  const request = { id: 'r1', senderId: 'bob', recipientId: 'alice', status: 'pending', timestamp: Timestamp.now(), expirationDate: null };
+  const send = () => {
+    const db = as('bob'), batch = writeBatch(db);
+    batch.set(doc(db, 'users/bob/sentFollowRequests/r1'), request);
+    batch.set(doc(db, 'users/alice/receivedFollowRequests/r1'), request);
+    return batch.commit();
+  };
+  await assertSucceeds(send());
+  await assertSucceeds(send());
+
+  const alice = as('alice'), accept = writeBatch(alice);
+  accept.set(doc(alice, 'users/bob/following/alice'), { userId: 'alice', timestamp: Timestamp.now(), acceptedFollowRequestId: 'r1' });
+  accept.set(doc(alice, 'users/alice/followers/bob'), { userId: 'bob', timestamp: Timestamp.now(), acceptedFollowRequestId: 'r1' });
+  await assertSucceeds(accept.commit());
+  const clean = writeBatch(alice);
+  clean.delete(doc(alice, 'users/bob/sentFollowRequests/r1'));
+  clean.delete(doc(alice, 'users/alice/receivedFollowRequests/r1'));
+  await assertSucceeds(clean.commit());
+});

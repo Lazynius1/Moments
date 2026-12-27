@@ -45,13 +45,27 @@ function isRegistrationCompliant(data, referenceDate = new Date()) {
   return ageYearsFromBirthDate(data.birthDate) >= minimumAgeForCountry(countryCode);
 }
 
+/**
+ * El nombre lo escribe el cliente en su ficha: solo se libera la reserva si es de esta
+ * cuenta. Si no, un registro inválido a propósito borraría el nombre de otra persona.
+ */
+async function releaseOwnUsername(db, userId, username) {
+  const name = typeof username === 'string' ? username.trim().toLowerCase() : '';
+  if (!name || name.includes('/')) return;
+  const ref = db.collection('usernames').doc(name);
+  await db.runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    if (snap.exists && snap.get('userId') === userId) tx.delete(ref);
+  });
+}
+
 async function rollbackInvalidRegistration(db, userId, username) {
-  const batch = db.batch();
-  batch.delete(db.collection('users').doc(userId));
-  if (username) {
-    batch.delete(db.collection('usernames').doc(String(username).toLowerCase()));
-  }
-  await batch.commit().catch(() => {});
+  await db.collection('users').doc(userId).delete().catch((error) => {
+    console.warn(`onUserRegistrationCompliance: user delete failed for ${userId}`, error);
+  });
+  await releaseOwnUsername(db, userId, username).catch((error) => {
+    console.warn(`onUserRegistrationCompliance: username cleanup failed for ${userId}`, error);
+  });
 
   try {
     await admin.auth().deleteUser(userId);
@@ -83,3 +97,5 @@ const onUserRegistrationCompliance = onDocumentCreated('users/{userId}', async (
 module.exports = {
   onUserRegistrationCompliance,
 };
+// No enumerable: index.js exporta como función todo lo que sea enumerable.
+Object.defineProperty(module.exports, '_rollbackInvalidRegistration', { value: rollbackInvalidRegistration });

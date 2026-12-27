@@ -733,15 +733,20 @@ service cloud.firestore {
         // ✅ CORREGIDA: Permitir que cualquier usuario autenticado cree solicitudes
         // (necesario para el sistema de solicitudes de seguimiento)
         allow create: if request.auth != null &&
+                      request.auth.uid != userId &&
                       request.resource.data.recipientId == userId &&
                       request.resource.data.senderId == request.auth.uid &&
                       canFollowUser(request.auth.uid, userId);
         // ✅ CORREGIDA: Permitir que tanto el remitente como el destinatario actualicen
         // (necesario para el sistema de aceptación/rechazo de solicitudes)
+        // Quién la envía y quién la recibe no cambia nunca: esta solicitud es la prueba
+        // con la que el dueño añade a alguien como seguidor (hasAcceptedFollowRequest).
         allow update: if request.auth != null && (
           request.auth.uid == userId || // El destinatario puede actualizar
           request.auth.uid == resource.data.senderId // El remitente puede actualizar
-        );
+        ) &&
+        request.resource.data.senderId == resource.data.senderId &&
+        request.resource.data.recipientId == resource.data.recipientId;
         // Remitente o destinatario pueden eliminar (cancelación / rechazo / aceptación)
         allow delete: if request.auth != null && (
           request.auth.uid == userId ||

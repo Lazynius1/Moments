@@ -6,6 +6,15 @@ const {computeYearRecap} = require('../helpers/year-recap');
 
 const db = () => admin.firestore();
 const CACHE_MS = 6 * 3600 * 1000;
+// Cada cálculo lee miles de documentos: ni `refresh` ni cambiar de zona horaria lo repiten antes.
+const MIN_RECOMPUTE_MS = 10 * 60 * 1000;
+
+/** ¿Se puede responder con lo guardado? */
+function canServeCached({exists, ageMs, sameTimeZone, refresh}) {
+  if (!exists) return false;
+  if (ageMs < MIN_RECOMPUTE_MS) return true;
+  return ageMs < CACHE_MS && sameTimeZone && !refresh;
+}
 
 function validTimeZone(value) {
   if (typeof value !== 'string' || value.length > 64) return null;
@@ -49,9 +58,13 @@ const getYearRecap = onRequest(
 
       const cacheRef = db().doc(`users/${uid}/yearRecap/${year}`);
       const cached = await cacheRef.get();
-      const fresh = cached.exists && cached.get('timeZone') === timeZone &&
-        Date.now() - (cached.get('computedAt')?.toMillis?.() || 0) < CACHE_MS;
-      if (fresh && body.refresh !== true) return res.json({available: true, recap: cached.get('recap')});
+      const serveCached = canServeCached({
+        exists: cached.exists,
+        ageMs: Date.now() - (cached.get('computedAt')?.toMillis?.() || 0),
+        sameTimeZone: cached.get('timeZone') === timeZone,
+        refresh: body.refresh === true,
+      });
+      if (serveCached) return res.json({available: true, recap: cached.get('recap')});
 
       const recap = await computeYearRecap(db(), uid, {
         year,
@@ -71,3 +84,5 @@ const getYearRecap = onRequest(
 );
 
 module.exports = {getYearRecap};
+// No enumerable: index.js exporta como función todo lo que sea enumerable.
+Object.defineProperty(module.exports, '_canServeCached', {value: canServeCached});
