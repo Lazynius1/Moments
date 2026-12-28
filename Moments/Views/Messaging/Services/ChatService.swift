@@ -43,6 +43,11 @@ class ChatService: ObservableObject {
     
     private var typingTimer: Timer?
     private let typingTimeout: TimeInterval = 3.0
+    /// Conversación donde ya consta que se está escribiendo; se renueva de vez en cuando, no por tecla.
+    private var activeTyping: (key: String, writtenAt: Date)?
+    private let typingRefreshInterval: TimeInterval = 5.0
+    /// Conversaciones cuyo aviso ya se ha borrado y no se ha vuelto a escribir.
+    private var clearedTypingKeys = Set<String>()
 
     /// Plazo máximo esperando el ack de Firestore antes de degradar el envío a la cola offline.
     static let sendAckTimeoutNanos: UInt64 = 15_000_000_000
@@ -2525,14 +2530,17 @@ class ChatService: ObservableObject {
     func markAllPendingMessagesAsDelivered() {
         guard let currentUserId = Auth.auth().currentUser?.uid else { return }
         
-        // 1. Obtener todas las conversaciones del usuario
+        // 1. Obtener las conversaciones del usuario (la bandeja ya las tiene en vivo)
         db.collection("conversations")
             .whereField("participants", arrayContains: currentUserId)
             .getDocuments { [weak self] snapshot, error in
                 guard let self = self, let documents = snapshot?.documents else { return }
                 
-                // 2. Para cada conversación, buscar mensajes con status "sent" del otro usuario
-                for conversationDoc in documents {
+                // 2. Solo en las que tienen algo sin leer puede quedar un mensaje sin entregar
+                let unread = documents.filter {
+                    ($0.get("readStatus") as? [String: Bool])?[currentUserId] == false
+                }
+                for conversationDoc in unread {
                     let conversationId = conversationDoc.documentID
                     
                     Firestore.firestore().messagingThread(conversationId)
@@ -2650,10 +2658,18 @@ class ChatService: ObservableObject {
             .collection("typing")
             .document(userId)
         
-        typingRef.setData([
-            "userId": userId,
-            "timestamp": FieldValue.serverTimestamp()
-        ])
+        let key = "\(conversationId)/\(userId)"
+        let isFresh = activeTyping.map {
+            $0.key == key && Date().timeIntervalSince($0.writtenAt) < typingRefreshInterval
+        } ?? false
+        if !isFresh {
+            activeTyping = (key, Date())
+            clearedTypingKeys.remove(key)
+            typingRef.setData([
+                "userId": userId,
+                "timestamp": FieldValue.serverTimestamp()
+            ])
+        }
         
         typingTimer?.invalidate()
         typingTimer = Timer.scheduledTimer(withTimeInterval: typingTimeout, repeats: false) { [weak self] _ in
@@ -2665,6 +2681,10 @@ class ChatService: ObservableObject {
     
     func stopTyping(conversationId: String, userId: String) {
         typingTimer?.invalidate()
+
+        let key = "\(conversationId)/\(userId)"
+        if activeTyping?.key == key { activeTyping = nil }
+        guard clearedTypingKeys.insert(key).inserted else { return }
         
         let typingRef = db.messagingThread(conversationId)
             .collection("typing")

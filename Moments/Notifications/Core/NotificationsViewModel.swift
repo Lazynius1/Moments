@@ -168,7 +168,7 @@ class NotificationsViewModel: ObservableObject {
     
     // ✅ #5: Pre-cargar perfiles de senders en batch (evita N+1 queries por fila)
     private func preloadSenderProfiles(for notifications: [Notification]) {
-        let senderIds = Set(notifications.map { $0.senderId }.filter { !$0.isEmpty })
+        let senderIds = Set(notifications.map { $0.senderId }.filter(FirestoreID.isValid))
         let uncachedIds = senderIds.subtracting(resolvedProfileUserIds)
         
         guard !uncachedIds.isEmpty else { return }

@@ -53,6 +53,7 @@ extension FirestoreService {
     }
 
     func fetchUsers(userIds: [String], completion: @escaping (Result<[AppUser], Error>) -> Void) {
+        let userIds = FirestoreID.sanitized(userIds)
         if userIds.isEmpty {
             completion(.success([]))
             return
@@ -251,7 +252,7 @@ extension FirestoreService {
             }
         }
 
-        let recentById = Dictionary(uniqueKeysWithValues: recentUsers.map { ($0.id, $0) })
+        let recentById = Dictionary(recentUsers.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         appendUnique(orderedRecentIds.compactMap { recentById[$0] })
         appendUnique(mutualUsers)
         appendUnique(followingUsers)

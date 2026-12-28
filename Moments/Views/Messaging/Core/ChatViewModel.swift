@@ -980,7 +980,7 @@ class EnhancedChatViewModel: ObservableObject {
 
     private func applyWarmedMessagesFromDisk(_ warmed: [EnhancedMessage]) {
         guard !warmed.isEmpty else { return }
-        let byId = Dictionary(uniqueKeysWithValues: warmed.map { ($0.id, $0) })
+        let byId = Dictionary(warmed.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         var didChange = false
 
         func patch(_ message: inout EnhancedMessage) {

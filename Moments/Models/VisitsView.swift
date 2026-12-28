@@ -165,7 +165,7 @@ struct VisitorAnalysis {
 
 enum VisitGrouping {
     static func build(visits: [Visit], users: [AppUser]) -> [GroupedVisit] {
-        let userDict = Dictionary(uniqueKeysWithValues: users.map { ($0.id, $0) })
+        let userDict = Dictionary(users.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         var groupedByUser: [String: [Visit]] = [:]
 
         for visit in visits {
@@ -549,7 +549,7 @@ class VisitsViewModel: ObservableObject {
             let grouped = await ProfileVisitsService.shared.fetchGroupedVisits(userId: userId)
             self.groupedVisits = grouped
 
-            let userDict = Dictionary(uniqueKeysWithValues: grouped.map { ($0.user.id, $0.user) })
+            let userDict = Dictionary(grouped.map { ($0.user.id, $0.user) }, uniquingKeysWith: { first, _ in first })
             let allVisits = grouped.flatMap(\.visits)
             self.analyzeStalkers(allVisits: allVisits, userDict: userDict)
         }

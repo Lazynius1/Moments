@@ -96,21 +96,16 @@ class NotificationBadgeService: ObservableObject {
         
         // Refrescar Notificaciones via NotificationService
         group.enter()
-        Task { @MainActor in
-            NotificationService.shared.fetchNotificationsOnce(userId: userId) { [weak self] result in
-                defer { group.leave() }
-                if case .success(let notifications) = result {
-                    let pending = notifications.filter { $0.isPending }
-                    DispatchQueue.main.async {
-                        self?.unreadNotificationsCount = pending.count
-                        self?.unreadEchoesCount = pending.filter { $0.type == .echoSuggestion }.count
-                        self?.unreadTagsCount = pending.filter { $0.type == .photoTag }.count
-                        self?.widgetUserDefaults?.set(pending.count, forKey: "widget_unread_notifications")
-                        self?.widgetUserDefaults?.set(pending.filter { $0.type == .echoSuggestion }.count, forKey: "widget_unread_echoes")
-                        self?.widgetUserDefaults?.set(pending.filter { $0.type == .photoTag }.count, forKey: "widget_unread_tags")
-                    }
-                }
-            }
+        Task { @MainActor [weak self] in
+            defer { group.leave() }
+            guard let counts = await NotificationService.shared.fetchPendingCounts(userId: userId),
+                  let self, Auth.auth().currentUser?.uid == userId else { return }
+            self.unreadNotificationsCount = counts.total
+            self.unreadEchoesCount = counts.echoes
+            self.unreadTagsCount = counts.tags
+            self.widgetUserDefaults?.set(counts.total, forKey: "widget_unread_notifications")
+            self.widgetUserDefaults?.set(counts.echoes, forKey: "widget_unread_echoes")
+            self.widgetUserDefaults?.set(counts.tags, forKey: "widget_unread_tags")
         }
         
         // Refrescar Mensajes

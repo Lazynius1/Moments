@@ -287,13 +287,13 @@ struct HiddenLayersOverlayView: View {
             let availableCount = max(0, layers.count - lockedLayers.count)
             if availableCount == 0 {
                 return String(
-                    format: NSLocalizedString("hiddenLayers.viewer.locked.all", value: "%1$d secretos se abren %@", comment: "Hidden layers all locked summary"),
+                    format: NSLocalizedString("hiddenLayers.viewer.locked.all", value: "%1$d secretos se abren %2$@", comment: "Hidden layers all locked summary"),
                     lockedLayers.count,
                     unlockSummaryString(for: nextUnlock)
                 )
             }
             return String(
-                format: NSLocalizedString("hiddenLayers.viewer.locked.mixed", value: "%1$d secretos ahora · %2$d más %@", comment: "Hidden layers mixed availability summary"),
+                format: NSLocalizedString("hiddenLayers.viewer.locked.mixed", value: "%1$d secretos ahora · %2$d más %3$@", comment: "Hidden layers mixed availability summary"),
                 availableCount,
                 lockedLayers.count,
                 unlockSummaryString(for: nextUnlock)

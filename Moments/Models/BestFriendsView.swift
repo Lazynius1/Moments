@@ -615,6 +615,7 @@ class BestFriendsViewModel: ObservableObject {
     
     // ✅ NUEVO: Función helper para cargar usuarios en lotes
     private func fetchUsersInBatches(userIds: [String], completion: @escaping ([AppUser]) -> Void) {
+        let userIds = FirestoreID.sanitized(userIds)
         let batchSize = 10
         var allUsers: [AppUser] = []
         let dispatchGroup = DispatchGroup()

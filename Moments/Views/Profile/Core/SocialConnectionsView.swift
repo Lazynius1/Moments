@@ -649,7 +649,7 @@ struct SocialConnectionsScreen<VM: UserListViewModel & ObservableObject>: View {
             do {
                 let items = try await FirestoreService.shared.fetchFollowersWithTimestamps(userId: userId)
                 await MainActor.run {
-                    followerTimestamps = Dictionary(uniqueKeysWithValues: items.map { ($0.user.id, $0.timestamp) })
+                    followerTimestamps = Dictionary(items.map { ($0.user.id, $0.timestamp) }, uniquingKeysWith: { first, _ in first })
                 }
             } catch {
                 // Keep default ordering if timestamps fail to load.
@@ -668,7 +668,7 @@ struct SocialConnectionsScreen<VM: UserListViewModel & ObservableObject>: View {
             do {
                 let items = try await FirestoreService.shared.fetchFollowingWithTimestamps(userId: userId)
                 await MainActor.run {
-                    followingTimestamps = Dictionary(uniqueKeysWithValues: items.map { ($0.user.id, $0.timestamp) })
+                    followingTimestamps = Dictionary(items.map { ($0.user.id, $0.timestamp) }, uniquingKeysWith: { first, _ in first })
                 }
             } catch {
                 // Keep default ordering if timestamps fail to load.

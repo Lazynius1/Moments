@@ -584,6 +584,10 @@ class AuthService: ObservableObject {
 
     private func invalidateChatScopedStateIfNeeded(userId: String?) {
         guard lastChatScopedUserId != userId else { return }
+        // Al arrancar con la sesión ya iniciada la caché es de esta misma cuenta.
+        if lastChatScopedUserId != nil || userId == nil {
+            NotificationService.shared.resetForAccountChange()
+        }
         lastChatScopedUserId = userId
         ChatAccessCoordinator.shared.invalidateAll()
         ChatSessionEngine.shared.invalidateAll()
@@ -2187,14 +2191,16 @@ class AuthService: ObservableObject {
             // credenciales son válidas; luego completar el cierre de sesión.
             Task { @MainActor in
                 await LiveLocationSharingService.shared.endActiveSessionForSignOut()
+                // La baja del topic necesita el token: va antes de soltar el dispositivo.
+                YearRecapService.shared.resetOnSignOut()
+                await FCMTokenService.shared.releaseDevice()
                 self.finalizeLogout()
+                FCMTokenService.shared.finishDeviceRelease()
             }
         }
 
         private func finalizeLogout() {
             InAppNotificationService.shared.stopListening()
-            // clearFCMToken no borra el token del dispositivo: el topic seguiría vivo.
-            YearRecapService.shared.resetOnSignOut()
             if let userId = Auth.auth().currentUser?.uid {
                 ChatService.shared.removeConversationsListener(for: userId)
             }

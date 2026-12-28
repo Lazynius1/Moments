@@ -115,7 +115,7 @@ extension ChatService {
         conversation.lastMessageType = (data["lastMessageType"] as? String).flatMap(MessageType.init(rawValue:))
         conversation.forwardingPreferences = data["forwardingPreferences"] as? [String: Bool]
         conversation.readReceiptPreferences = data["readReceiptPreferences"] as? [String: Bool]
-        conversation.vanishModeActive = false; conversation.buzzPreferences = Dictionary(uniqueKeysWithValues: participants.map { ($0, false) })
+        conversation.vanishModeActive = false; conversation.buzzPreferences = Dictionary(participants.map { ($0, false) }, uniquingKeysWith: { first, _ in first })
         return conversation
     }
 }

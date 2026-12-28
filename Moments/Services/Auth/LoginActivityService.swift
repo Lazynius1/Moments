@@ -200,10 +200,18 @@ final class RealLoginActivityService: NSObject, ObservableObject {
                 "updatedAt": now
             ], merge: true) { error in
                 if error == nil, signOutIfCurrentDevice {
-                    DispatchQueue.main.async { try? Auth.auth().signOut() }
+                    Self.releaseDeviceAndSignOut()
                 }
                 completion(error)
             }
+    }
+
+    private static func releaseDeviceAndSignOut() {
+        Task { @MainActor in
+            await FCMTokenService.shared.releaseDevice()
+            try? Auth.auth().signOut()
+            FCMTokenService.shared.finishDeviceRelease()
+        }
     }
 
     func markCurrentSessionSignedOut(userId: String) {
@@ -234,7 +242,7 @@ final class RealLoginActivityService: NSObject, ObservableObject {
                 }
 
                 guard let docs = snapshot?.documents, !docs.isEmpty else {
-                    DispatchQueue.main.async { try? Auth.auth().signOut() }
+                    Self.releaseDeviceAndSignOut()
                     completion(nil)
                     return
                 }
@@ -252,7 +260,7 @@ final class RealLoginActivityService: NSObject, ObservableObject {
 
                 batch.commit { commitError in
                     if commitError == nil {
-                        DispatchQueue.main.async { try? Auth.auth().signOut() }
+                        Self.releaseDeviceAndSignOut()
                     }
                     completion(commitError)
                 }

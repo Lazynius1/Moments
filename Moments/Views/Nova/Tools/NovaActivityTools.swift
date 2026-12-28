@@ -112,7 +112,7 @@ actor NovaActivityTools {
         let visitorIds = Array(Set(visits.map(\.visitorId)))
         if !visitorIds.isEmpty {
             let users = try await fetchUsers(ids: visitorIds)
-            let dict = Dictionary(uniqueKeysWithValues: users.map { ($0.id, $0) })
+            let dict = Dictionary(users.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
             visits = visits.map { visit in
                 var copy = visit
                 copy.username = dict[visit.visitorId]?.username

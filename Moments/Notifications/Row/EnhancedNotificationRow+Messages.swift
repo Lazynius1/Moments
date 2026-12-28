@@ -163,7 +163,7 @@ extension EnhancedNotificationRow {
                     ? "notifications.message.storyChain.creator.multiple"
                     : "notifications.message.storyChain.participant.multiple"
                 return styledNotificationMessage(
-                    String(format: NSLocalizedString(key, comment: "Multiple story chain continuations"), effectiveSenderUsername, chainTitle, group.notifications.count - 1),
+                    String(format: NSLocalizedString(key, comment: "Multiple story chain continuations"), effectiveSenderUsername, group.notifications.count - 1, chainTitle),
                     boldNames: [effectiveSenderUsername],
                     nameToUserId: nameToUserId,
                     baseColor: messageColor

@@ -9,10 +9,13 @@ class FCMTokenService {
     
     // ✅ NUEVO: Contador de reintentos por userId para evitar loops infinitos
     private var retryCount: [String: Int] = [:]
+    /// Al borrar el token, Firebase genera otro enseguida: no debe guardarse en la cuenta que sale.
+    private var isReleasingDevice = false
+    private static let releaseTimeoutNanos: UInt64 = 3_000_000_000
     
     // ✅ MEJORADO: Método centralizado con límite de reintentos
     func updateFCMToken() {
-        guard let userId = Auth.auth().currentUser?.uid else {
+        guard !isReleasingDevice, let userId = Auth.auth().currentUser?.uid else {
             return
         }
         
@@ -56,6 +59,7 @@ class FCMTokenService {
     
     // ✅ MÉTODO PRIVADO para guardar en Firestore
     private func saveFCMToken(token: String, userId: String) {
+        guard !isReleasingDevice, Auth.auth().currentUser?.uid == userId else { return }
         let userData: [String: Any] = [
             "fcmToken": token,
             "fcmTokenUpdatedAt": FieldValue.serverTimestamp(),
@@ -85,12 +89,49 @@ class FCMTokenService {
         }
     }
     
-    // ✅ MEJORADO: Método para limpiar token al hacer logout con notificación al backend
-    func clearFCMToken() {
+    /// Suelta este dispositivo antes de cerrar sesión, para que los avisos de la cuenta
+    /// dejen de llegar aquí. Hay que esperarla con la sesión todavía abierta; sin red
+    /// no bloquea la salida más de unos segundos.
+    @MainActor
+    func releaseDevice() async {
         guard let userId = Auth.auth().currentUser?.uid else { return }
-        
+        isReleasingDevice = true
+        let deviceToken = Messaging.messaging().fcmToken
+
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            var finished = false
+            let finish = { @MainActor in
+                guard !finished else { return }
+                finished = true
+                continuation.resume()
+            }
+            Task { @MainActor in
+                async let cleared: Void = Self.clearStoredToken(deviceToken, userId: userId)
+                async let deleted: Void? = try? await Messaging.messaging().deleteToken()
+                _ = await (cleared, deleted)
+                finish()
+            }
+            Task { @MainActor in
+                try? await Task.sleep(nanoseconds: Self.releaseTimeoutNanos)
+                finish()
+            }
+        }
+    }
+
+    /// Tras cerrar sesión: la próxima cuenta vuelve a registrar su token.
+    @MainActor
+    func finishDeviceRelease() {
+        isReleasingDevice = false
+    }
+
+    /// La cuenta guarda un solo token: si ya es el de otro dispositivo, no se toca.
+    private static func clearStoredToken(_ deviceToken: String?, userId: String) async {
+        guard let deviceToken else { return }
         let db = Firestore.firestore()
         let userRef = db.collection("users").document(userId)
+        guard let stored = try? await userRef.getDocument().get("fcmToken") as? String,
+              stored == deviceToken else { return }
+
         let batch = db.batch()
         batch.updateData([
             "fcmToken": FieldValue.delete(),
@@ -100,20 +141,6 @@ class FCMTokenService {
             "fcmToken": FieldValue.delete(),
             "updatedAt": FieldValue.serverTimestamp()
         ], forDocument: userRef.collection("private").document("account"), merge: true)
-        batch.commit { error in
-            if error == nil {
-                // ✅ NUEVO: Notificar al backend para evitar enviar notificaciones
-                self.notifyBackendTokenCleared(userId: userId)
-            }
-        }
-    }
-    
-    // ✅ NUEVO: Notificar al backend cuando el token es eliminado
-    private func notifyBackendTokenCleared(userId: String) {
-        // Simular llamada al backend (por ejemplo, vía HTTPS function)
-        // Aquí podrías invocar una Cloud Function para limpiar el token en otros sistemas
-        
-        // Ejemplo de implementación futura:
-        // Functions.functions().httpsCallable("clearUserToken").call(["userId": userId])
+        try? await batch.commit()
     }
 }

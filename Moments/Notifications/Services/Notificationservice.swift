@@ -118,6 +118,26 @@ class NotificationService: ObservableObject {
 
     }
     
+    /// Cierre de sesión o cambio de cuenta: nada de la anterior debe quedar a la vista.
+    func resetForAccountChange() {
+        listener?.remove()
+        listener = nil
+        observedUserId = nil
+        lastDocument = nil
+        liveHeadNotificationIds.removeAll()
+        hasLoadedAdditionalPages = false
+        pendingDeletionTask?.cancel()
+        pendingDeletionTask = nil
+        pendingDeletion = nil
+        hiddenPendingDeletionIds.removeAll()
+        profileCache.removeAll()
+        notifications = []
+        unreadCount = 0
+        LocalPersistenceService.shared.clearNotifications()
+        // Si ya ha entrado otra cuenta, se vuelve a observar la suya.
+        startObserving()
+    }
+
     func loadMore() {
         guard let userId = Auth.auth().currentUser?.uid, 
               let lastDoc = lastDocument, 
@@ -656,18 +676,39 @@ class NotificationService: ObservableObject {
         }
     }
     
-    // MARK: - Utility (One-time fetch)
-    func fetchNotificationsOnce(userId: String, completion: @escaping (Result<[Notification], Error>) -> Void) {
-        db.collection("users").document(userId).collection("notifications")
-            .order(by: "timestamp", descending: true)
-            .getDocuments { snapshot, error in
-                if let error = error {
-                    completion(.failure(error))
-                    return
-                }
-                let notifications = snapshot?.documents.compactMap { try? $0.data(as: Notification.self) } ?? []
-                completion(.success(notifications))
-            }
+    // MARK: - Consultas puntuales
+
+    struct PendingCounts {
+        let total: Int
+        let echoes: Int
+        let tags: Int
+    }
+
+    private func pendingQuery(userId: String, type: NotificationType? = nil) -> Query {
+        let query = db.collection("users").document(userId).collection("notifications")
+            .whereField("isPending", isEqualTo: true)
+        guard let type else { return query }
+        return query.whereField("type", isEqualTo: type.rawValue)
+    }
+
+    /// Los cuenta el servidor: no hace falta descargar el historial. `nil` si no hay red.
+    func fetchPendingCounts(userId: String) async -> PendingCounts? {
+        async let total = pendingQuery(userId: userId).count.getAggregation(source: .server)
+        async let echoes = pendingQuery(userId: userId, type: .echoSuggestion).count.getAggregation(source: .server)
+        async let tags = pendingQuery(userId: userId, type: .photoTag).count.getAggregation(source: .server)
+        guard let result = try? await (total, echoes, tags) else { return nil }
+        return PendingCounts(
+            total: result.0.count.intValue,
+            echoes: result.1.count.intValue,
+            tags: result.2.count.intValue
+        )
+    }
+
+    /// Quién tiene pendiente una solicitud de seguimiento al usuario.
+    func fetchPendingFollowRequestSenders(userId: String, completion: @escaping (Set<String>) -> Void) {
+        pendingQuery(userId: userId, type: .followRequest).getDocuments { snapshot, _ in
+            completion(Set(snapshot?.documents.compactMap { $0.get("senderId") as? String } ?? []))
+        }
     }
 }
 

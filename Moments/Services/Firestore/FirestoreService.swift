@@ -1140,6 +1140,7 @@ class FirestoreService: ObservableObject {
 
     // ✅ FUNCIÓN LIMPIA: fetchUsersByIds sin debug logs
     func fetchUsersByIdsClean(userIds: [String], completion: @escaping (Result<[AppUser], Error>) -> Void) {
+        let userIds = FirestoreID.sanitized(userIds)
         guard !userIds.isEmpty else {
             completion(.success([]))
             return
@@ -1196,6 +1197,7 @@ class FirestoreService: ObservableObject {
     // This is a helper method for async operations, assuming it exists elsewhere or is intended to be added.
     // If not, the `fetchFollowersWithTimestamps` method will not compile.
     func fetchUsersAsync(userIds: [String]) async throws -> [AppUser] {
+        let userIds = FirestoreID.sanitized(userIds)
         guard !userIds.isEmpty else { return [] }
 
         let batchSize = 10
@@ -1237,7 +1239,7 @@ class FirestoreService: ObservableObject {
 
         let followerIds = followerData.map { $0.id }
         let users = try await fetchUsersAsync(userIds: followerIds)
-        let userDict = Dictionary(uniqueKeysWithValues: users.map { ($0.id, $0) })
+        let userDict = Dictionary(users.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
 
         return followerData.compactMap { item in
             guard let user = userDict[item.id] else { return nil }
@@ -1262,7 +1264,7 @@ class FirestoreService: ObservableObject {
 
         let followingIds = followingData.map(\.id)
         let users = try await fetchUsersAsync(userIds: followingIds)
-        let userDict = Dictionary(uniqueKeysWithValues: users.map { ($0.id, $0) })
+        let userDict = Dictionary(users.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
 
         return followingData.compactMap { item in
             guard let user = userDict[item.id] else { return nil }
@@ -1694,7 +1696,11 @@ class FirestoreService: ObservableObject {
         if let currentUserId = Auth.auth().currentUser?.uid, !currentUserId.isEmpty {
             candidateUserIds.append(currentUserId)
         }
-        let uniqueUserIds = Array(Set(candidateUserIds))
+        guard FirestoreID.isValid(momentId) else {
+            completion(nil)
+            return
+        }
+        let uniqueUserIds = FirestoreID.sanitized(candidateUserIds)
         resolveMomentAuthorId(momentId: momentId, candidateUserIds: uniqueUserIds, index: 0, completion: completion)
     }
 
@@ -1730,7 +1736,7 @@ class FirestoreService: ObservableObject {
     }
 
     func fetchMoment(momentId: String, userId: String, completion: @escaping (Result<Moment, Error>) -> Void) {
-        guard !userId.isEmpty, !momentId.isEmpty else {
+        guard FirestoreID.isValid(userId), FirestoreID.isValid(momentId) else {
             completion(.failure(NSError(domain: "", code: -1, userInfo: [NSLocalizedDescriptionKey: NSLocalizedString("errors.momentNotFound", comment: "Moment not found")])))
             return
         }

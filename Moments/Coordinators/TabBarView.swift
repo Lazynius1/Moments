@@ -455,6 +455,7 @@ struct ModernTabView: View {
         if host == "moment", url.pathComponents.count > 1 {
             // glowsy://moment/ID  ·  glowsy://moment/ID?a=authorId (mismo query que el share web)
             let momentId = url.pathComponents[1]
+            guard FirestoreID.isValid(momentId) else { return }
             AppRouter.shared.navigate(to: .moment(id: momentId, authorId: shareAuthorId(from: url)))
         } else if host == "story", path == "/create" {
             // Abrir creator en modo historia
@@ -503,6 +504,7 @@ struct ModernTabView: View {
         // Formato esperado: https://moments.app/moment/ID o https://momentsapp.app/moment/ID
         if pathComponents.count >= 3 && pathComponents[1] == "moment" {
             let momentId = pathComponents[2]
+            guard FirestoreID.isValid(momentId) else { return }
             let authorId = shareAuthorId(from: url)
             AppRouter.shared.navigate(to: .moment(id: momentId, authorId: authorId))
         }
@@ -510,11 +512,12 @@ struct ModernTabView: View {
 
     /// Query `a` del share (`https://momentsapp.app/moment/{id}?a={authorId}`).
     private func shareAuthorId(from url: URL) -> String {
-        URLComponents(url: url, resolvingAgainstBaseURL: false)?
+        let authorId = URLComponents(url: url, resolvingAgainstBaseURL: false)?
             .queryItems?
             .first(where: { $0.name == "a" })?
             .value?
             .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return FirestoreID.isValid(authorId) ? authorId : ""
     }
 }
 

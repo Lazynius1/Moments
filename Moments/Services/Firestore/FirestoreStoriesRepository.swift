@@ -761,7 +761,7 @@ extension FirestoreService {
         userIds: [String],
         completion: @escaping (Result<[String: [Story]], Error>) -> Void
     ) {
-        let normalizedUserIds = Array(Set(userIds.filter { !$0.isEmpty }))
+        let normalizedUserIds = FirestoreID.sanitized(userIds)
         guard !normalizedUserIds.isEmpty else {
             completion(.success([:]))
             return
@@ -863,7 +863,7 @@ extension FirestoreService {
         userIds: [String],
         completion: @escaping (Result<[String: StoryAuthorSummary], Error>) -> Void
     ) {
-        let normalizedUserIds = Array(Set(userIds.filter { !$0.isEmpty }))
+        let normalizedUserIds = FirestoreID.sanitized(userIds)
         guard !normalizedUserIds.isEmpty else {
             completion(.success([:]))
             return

@@ -85,6 +85,15 @@ final class StoryRepository {
     }
 
     func fetchStory(userId: String, storyId: String, completion: @escaping (Result<Story, Error>) -> Void) {
+        guard FirestoreID.isValid(userId), FirestoreID.isValid(storyId) else {
+            completion(.failure(NSError(
+                domain: "",
+                code: -404,
+                userInfo: [NSLocalizedDescriptionKey: NSLocalizedString("errors.storyNotFound", comment: "Story not found")]
+            )))
+            return
+        }
+
         firestoreService.db.collection("users").document(userId).collection("stories").document(storyId)
             .getDocument { snapshot, error in
                 if let error {

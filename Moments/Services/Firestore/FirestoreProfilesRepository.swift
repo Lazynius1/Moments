@@ -228,8 +228,8 @@ extension FirestoreService {
     }
 
     func fetchUser(userId: String, completion: @escaping (Result<AppUser, Error>) -> Void) {
-        guard !userId.isEmpty else {
-            completion(.failure(NSError(domain: "", code: -1, userInfo: [NSLocalizedDescriptionKey: "El userId está vacío"])))
+        guard FirestoreID.isValid(userId) else {
+            completion(.failure(NSError(domain: "", code: -1, userInfo: [NSLocalizedDescriptionKey: NSLocalizedString("errors.documentNotFound", comment: "Document not found")])))
             return
         }
 
@@ -547,7 +547,7 @@ extension FirestoreService {
         if mutualData.isEmpty { return [] }
 
         let users = try await fetchUsersAsync(userIds: mutualData.map(\.id))
-        let userDict = Dictionary(uniqueKeysWithValues: users.map { ($0.id, $0) })
+        let userDict = Dictionary(users.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
 
         return mutualData.compactMap { item in
             guard let user = userDict[item.id] else { return nil }

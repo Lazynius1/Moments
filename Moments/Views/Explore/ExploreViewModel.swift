@@ -246,7 +246,7 @@ class ExploreViewModel: ObservableObject {
 
         let group = DispatchGroup()
         var loadedFollowing: [AppUser] = [] // ✅ Usamos AppUser (colección 'following') en lugar de Connection
-        var loadedNotifications: [Notification] = []
+        var loadedPendingRequests = Set<String>()
         var loadedFollowers: [AppUser] = []
 
         // Cargar usuarios seguidos (Colección 'following' correcta)
@@ -269,14 +269,9 @@ class ExploreViewModel: ObservableObject {
 
         // Cargar solicitudes pendientes
         group.enter()
-        NotificationService.shared.fetchNotificationsOnce(userId: userId) { result in
-            defer { group.leave() }
-            switch result {
-            case .success(let notifications):
-                loadedNotifications = notifications
-            case .failure(_):
-                break
-            }
+        NotificationService.shared.fetchPendingFollowRequestSenders(userId: userId) { senders in
+            loadedPendingRequests = senders
+            group.leave()
         }
 
         group.notify(queue: .main) { [weak self] in
@@ -291,9 +286,7 @@ class ExploreViewModel: ObservableObject {
             self.followedUserIds = loadedFollowedIds
             self.followerUserIds = Set(loadedFollowers.map { $0.id })
 
-            self.pendingRequests = Set(loadedNotifications.filter {
-                $0.type == .followRequest && $0.isPending
-            }.map { $0.senderId })
+            self.pendingRequests = loadedPendingRequests
 
             // ✅ Filtrar usuarios seguidos de la lista actual si ya hay usuarios cargados
             self.suggestedUsers = self.suggestedUsers.filter { user in

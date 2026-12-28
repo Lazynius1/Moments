@@ -255,7 +255,7 @@ struct SharedProfileMessageBubble: View {
                 SharedProfilePreviewCard(sharedProfileData: data) {
                     // Solo abre si el viewer puede; la card no invoca esto si está blocked/unavailable.
                     guard let userId = data["profileUserId"]?.trimmingCharacters(in: .whitespacesAndNewlines),
-                          !userId.isEmpty else { return }
+                          FirestoreID.isValid(userId) else { return }
                     if userId == Auth.auth().currentUser?.uid {
                         LegacyNavigationBridge.ownProfileTab()
                     } else {
@@ -340,7 +340,7 @@ struct SharedProfilePreviewCard: View {
     init(sharedProfileData: [String: String], onOpenProfile: @escaping () -> Void) {
         self.sharedProfileData = sharedProfileData
         self.onOpenProfile = onOpenProfile
-        let profileUserId = sharedProfileData["profileUserId"] ?? ""
+        let profileUserId = Self.validProfileUserId(in: sharedProfileData)
         _viewModel = StateObject(wrappedValue: UserProfileViewModel(userId: profileUserId))
     }
 
@@ -380,7 +380,12 @@ struct SharedProfilePreviewCard: View {
         RoundedRectangle(cornerRadius: cardCornerRadius, style: .continuous)
     }
 
-    private var profileUserId: String { sharedProfileData["profileUserId"] ?? "" }
+    private var profileUserId: String { Self.validProfileUserId(in: sharedProfileData) }
+
+    private static func validProfileUserId(in data: [String: String]) -> String {
+        let id = data["profileUserId"] ?? ""
+        return FirestoreID.isValid(id) ? id : ""
+    }
 
     private var isOwnProfile: Bool {
         profileUserId == Auth.auth().currentUser?.uid

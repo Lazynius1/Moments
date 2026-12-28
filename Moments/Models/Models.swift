@@ -531,7 +531,10 @@ struct MediaItem: Identifiable, Codable {
         self.moderationCategory = try container.decodeIfPresent(String.self, forKey: .moderationCategory)
         self.moderationConfidence = try container.decodeIfPresent(String.self, forKey: .moderationConfidence)
         if let moderatedAtDate = try container.decodeIfPresent(Date.self, forKey: .moderatedAt) {
-            self.moderatedAt = moderatedAtDate
+            // El servidor lo manda en milisegundos y JSONDecoder lo lee como segundos desde 2001:
+            // sale una fecha a miles de años que `Timestamp(date:)` no admite.
+            let rawValue = moderatedAtDate.timeIntervalSinceReferenceDate
+            self.moderatedAt = rawValue > 1e11 ? Date(timeIntervalSince1970: rawValue / 1000) : moderatedAtDate
         } else if let moderatedAtMillis = try container.decodeIfPresent(Double.self, forKey: .moderatedAt) {
             self.moderatedAt = Date(timeIntervalSince1970: moderatedAtMillis / 1000)
         } else if let moderatedAtMillisInt = try container.decodeIfPresent(Int.self, forKey: .moderatedAt) {

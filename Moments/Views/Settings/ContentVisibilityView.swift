@@ -627,6 +627,7 @@ class ContentVisibilityViewModel: ObservableObject {
     // Hidden from settings
     @Published var hiddenFromUsers: [AppUser] = []
     
+    private var hiddenChanges: [String: Bool] = [:]
     private let firestoreService = FirestoreService()
     
     func loadSettings(completion: @escaping () -> Void) {
@@ -722,8 +723,7 @@ class ContentVisibilityViewModel: ObservableObject {
 
         var updates: [String: Any] = [
             "contentVisibilitySettings.\(audienceKey)": audience.rawValue,
-            "contentVisibilitySettings.\(customUsersKey)": customUsers,
-            "contentVisibilitySettings.hiddenFromUsers": hiddenFromUsers.map { $0.id }
+            "contentVisibilitySettings.\(customUsersKey)": customUsers
         ]
 
         if let listId = listId, !listId.isEmpty {
@@ -741,6 +741,21 @@ class ContentVisibilityViewModel: ObservableObject {
         firestoreService.db.collection("users").document(userId).updateData(updates) { _ in }
     }
     
+    /// Oculta o deja de ocultar a una sola persona, sin reescribir la lista: en memoria
+    /// solo están las cuentas que han cargado y las demás se perderían.
+    func setHidden(_ hidden: Bool, for user: AppUser) {
+        hiddenFromUsers.removeAll { $0.id == user.id }
+        if hidden { hiddenFromUsers.append(user) }
+        hiddenChanges[user.id] = hidden
+
+        guard let userId = Auth.auth().currentUser?.uid else { return }
+        firestoreService.db.collection("users").document(userId).updateData([
+            "contentVisibilitySettings.hiddenFromUsers": hidden
+                ? FieldValue.arrayUnion([user.id])
+                : FieldValue.arrayRemove([user.id])
+        ]) { _ in }
+    }
+
     private func loadHiddenUsers(userIds: [String]) {
         guard !userIds.isEmpty else { return }
         
@@ -748,7 +763,10 @@ class ContentVisibilityViewModel: ObservableObject {
             DispatchQueue.main.async {
                 switch result {
                 case .success(let users):
-                    self?.hiddenFromUsers = users
+                    guard let self else { return }
+                    // Los cambios hechos mientras cargaba la lista mandan sobre lo descargado.
+                    let changed = self.hiddenFromUsers.filter { self.hiddenChanges[$0.id] == true }
+                    self.hiddenFromUsers = users.filter { self.hiddenChanges[$0.id] == nil } + changed
                 case .failure:
                     break
                 }
@@ -825,9 +843,7 @@ struct HiddenFromView: View {
                                 LazyVStack(spacing: 10) {
                                     ForEach(viewModel.hiddenFromUsers) { user in
                                         UserRowView(user: user, isSelected: true) {
-                                            viewModel.hiddenFromUsers.removeAll { $0.id == user.id }
-                                            viewModel.saveStorySettings()
-                                            viewModel.savePostSettings()
+                                            viewModel.setHidden(false, for: user)
                                         }
                                     }
                                 }
@@ -839,13 +855,7 @@ struct HiddenFromView: View {
                                     ForEach(searchResults) { user in
                                         let isHidden = viewModel.hiddenFromUsers.contains { $0.id == user.id }
                                         UserRowView(user: user, isSelected: isHidden) {
-                                            if isHidden {
-                                                viewModel.hiddenFromUsers.removeAll { $0.id == user.id }
-                                            } else {
-                                                viewModel.hiddenFromUsers.append(user)
-                                            }
-                                            viewModel.saveStorySettings()
-                                            viewModel.savePostSettings()
+                                            viewModel.setHidden(!isHidden, for: user)
                                         }
                                     }
                                 }

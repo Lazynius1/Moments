@@ -1582,10 +1582,10 @@ class EncryptionService: ObservableObject {
               let components = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
             return nil
         }
-        let items = Dictionary(uniqueKeysWithValues: (components.queryItems ?? []).compactMap { item -> (String, String)? in
+        let items = Dictionary((components.queryItems ?? []).compactMap { item -> (String, String)? in
             guard let value = item.value, !value.isEmpty else { return nil }
             return (item.name, value)
-        })
+        }, uniquingKeysWith: { first, _ in first })
         guard let uid = items["uid"], let id = items["id"], let key = items["k"] else {
             return nil
         }

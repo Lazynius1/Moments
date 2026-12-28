@@ -1409,6 +1409,13 @@ final class LocalPersistenceService: ObservableObject {
         trimNotifications()
     }
     
+    /// Vacía las notificaciones guardadas: la caché no distingue entre cuentas.
+    func clearNotifications() {
+        guard let context = modelContext else { return }
+        try? context.delete(model: CachedNotification.self)
+        saveContext()
+    }
+
     /// Elimina notificaciones del caché local por ID.
     func deleteNotifications(ids: [String]) {
         guard let context = modelContext, !ids.isEmpty else { return }

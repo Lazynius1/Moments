@@ -61,7 +61,7 @@ extension FirestoreService {
 
         let visitorIds = Array(Set(visits.map { $0.visitorId }))
         let users = try await fetchUsersAsync(userIds: visitorIds)
-        let userDict = Dictionary(uniqueKeysWithValues: users.map { ($0.id, $0) })
+        let userDict = Dictionary(users.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
 
         return visits.compactMap { visit in
             guard let user = userDict[visit.visitorId] else { return nil }
