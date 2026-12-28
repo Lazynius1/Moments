@@ -343,9 +343,33 @@ async function batchLoadAuthorDocs(authorIds) {
 }
 
 /**
+ * Lo que decide el autor antes de mirar la audiencia: cuenta activa, bloqueos,
+ * «Ocultar mi contenido de» y, si la cuenta es privada, que el lector le siga.
+ * Equivale a canViewContent + isHiddenFromOwnerContent de firestore.rules.
+ */
+function canViewerAccessAuthor(authorId, viewerId, viewerCtx, authorData) {
+  if (authorId === viewerId) return true;
+  if (!authorData || authorData.isActive === false) return false;
+
+  const authorBlocked = Array.isArray(authorData.blockedUsers) ? authorData.blockedUsers : [];
+  if (viewerCtx.blockedUsers.has(authorId) || authorBlocked.includes(viewerId)) return false;
+
+  const visSettings = authorData.contentVisibilitySettings || {};
+  const hiddenFrom = Array.isArray(visSettings.hiddenFromUsers) ? visSettings.hiddenFromUsers : [];
+  if (hiddenFrom.includes(viewerId)) return false;
+
+  return authorData.isPrivate !== true || viewerCtx.following.has(authorId);
+}
+
+/** Momento programado que aún no se ha publicado. */
+function isScheduledForLater(data) {
+  return (tsToMillis(data?.scheduledDate) || 0) > Date.now();
+}
+
+/**
  * Server-side privacy check — mirrors canUserViewMomentEnhanced from PrivacyService.swift
  *
- * @param {object} moment - { id, authorId, audience, taggedUsers, mentionedUsers, customListId }
+ * @param {object} moment - { id, authorId, audience, taggedUsers, mentionedUsers, customListId, isArchived, scheduledDate }
  * @param {string} viewerId
  * @param {object} viewerCtx - from buildViewerContext
  * @param {object} authorData - author user document data
@@ -360,31 +384,18 @@ async function canViewerSeeMoment(moment, viewerId, viewerCtx, authorData) {
   // 1. Author always sees own content
   if (moment.authorId === viewerId) return true;
 
-  // Match Firestore read rules: inactive/deactivated authors are hidden from
-  // non-owners, even if the content is public or the viewer follows the author.
-  if (authorData.isActive === false) return false;
+  // 2. Nothing before its publication date
+  if (isScheduledForLater(moment)) return false;
 
-  // 2. Mutual block check
-  const authorBlocked = Array.isArray(authorData.blockedUsers) ? authorData.blockedUsers : [];
-  if (viewerCtx.blockedUsers.has(moment.authorId) || authorBlocked.includes(viewerId)) {
-    return false;
-  }
-
-  // 3. Hidden from author content
-  const visSettings = authorData.contentVisibilitySettings || {};
-  const hiddenFrom = Array.isArray(visSettings.hiddenFromUsers) ? visSettings.hiddenFromUsers : [];
-  if (hiddenFrom.includes(viewerId)) return false;
+  // 3. Author-level access (active, blocks, hidden content, private account)
+  if (!canViewerAccessAuthor(moment.authorId, viewerId, viewerCtx, authorData)) return false;
 
   // 4. Audience check
   const audience = moment.audience || 'everyone';
 
   switch (audience) {
-    case 'everyone': {
-      // Public profile → visible. Private → viewer must follow author.
-      const isPrivate = authorData.isPrivate === true;
-      if (!isPrivate) return true;
-      return viewerCtx.following.has(moment.authorId);
-    }
+    case 'everyone':
+      return true;
 
     case 'mutuals': {
       // Mutual followers required
@@ -450,24 +461,12 @@ async function canViewerSeeStory(story, viewerId, viewerCtx, authorData) {
   if (story.authorId === viewerId) return true;
 
   if (viewerCtx.mutedUsers && viewerCtx.mutedUsers.has(story.authorId)) return false;
-  if (authorData.isActive === false) return false;
-
-  const authorBlocked = Array.isArray(authorData.blockedUsers) ? authorData.blockedUsers : [];
-  if (viewerCtx.blockedUsers.has(story.authorId) || authorBlocked.includes(viewerId)) {
-    return false;
-  }
-
-  const visSettings = authorData.contentVisibilitySettings || {};
-  const hiddenFrom = Array.isArray(visSettings.hiddenFromUsers) ? visSettings.hiddenFromUsers : [];
-  if (hiddenFrom.includes(viewerId)) return false;
+  if (!canViewerAccessAuthor(story.authorId, viewerId, viewerCtx, authorData)) return false;
 
   const audience = story.audience || 'everyone';
   switch (audience) {
-    case 'everyone': {
-      const isPrivate = authorData.isPrivate === true;
-      if (!isPrivate) return true;
-      return viewerCtx.following.has(story.authorId);
-    }
+    case 'everyone':
+      return true;
 
     case 'mutuals':
       return viewerCtx.following.has(story.authorId) && viewerCtx.followers.has(story.authorId);
@@ -959,6 +958,7 @@ async function processForYouFeedPage({ db, uid, viewerCtx, cursor, globalStreamC
         audience: data.audience,
         taggedUsers: data.taggedUsers,
         customListId: data.customListId,
+        scheduledDate: data.scheduledDate,
         isArchived: data.isArchived === true
       };
       const canView = await canViewerSeeMoment(momentForCheck, uid, viewerCtx, authorData);
@@ -1064,6 +1064,8 @@ module.exports = {
   scoreForYouMoment,
   buildForYouDiscoveryContext,
   batchLoadAuthorDocs,
+  canViewerAccessAuthor,
+  isScheduledForLater,
   canViewerSeeMoment,
   canViewerSeeStory,
   tsToMillis,

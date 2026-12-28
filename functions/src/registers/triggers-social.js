@@ -342,9 +342,46 @@ const onFollowerAdded = onDocumentCreated('users/{userId}/followers/{followerId}
   }
 });
 
+// Quien deja de seguir borra las dos puntas a la vez; quien elimina a un seguidor solo
+// borra la suya. Si la otra sigue ahí, la decisión ha sido del dueño de la cuenta.
+async function wasFollowerRemovedByOwner(db, userId, followerId) {
+  const [following, follower] = await db.getAll(
+    db.doc(`users/${followerId}/following/${userId}`),
+    db.doc(`users/${userId}/followers/${followerId}`)
+  );
+  return following.exists && !follower.exists;
+}
+
+// Eliminar a un seguidor también lo saca de mejores amigos y de las listas del dueño.
+async function removeFromAudiences(db, ownerId, removedId) {
+  const { arrayRemove, serverTimestamp } = admin.firestore.FieldValue;
+  const ownerRef = db.doc(`users/${ownerId}`);
+  const [owner, lists] = await Promise.all([
+    ownerRef.get(),
+    ownerRef.collection('customAudienceLists').where('members', 'array-contains', removedId).get()
+  ]);
+  const batch = db.batch();
+  const bestFriends = owner.exists ? owner.data().bestFriends : null;
+  if (Array.isArray(bestFriends) && bestFriends.includes(removedId)) {
+    batch.update(ownerRef, { bestFriends: arrayRemove(removedId), bestFriendsUpdatedAt: serverTimestamp() });
+  }
+  lists.docs.forEach((doc) => batch.update(doc.ref, { members: arrayRemove(removedId), updatedAt: serverTimestamp() }));
+  await batch.commit();
+}
+
 // 👥 UNFOLLOW: limpiar notificaciones de follow/mutual al borrar edge followers/{id}
 const onFollowerRemoved = onDocumentDeleted('users/{userId}/followers/{followerId}', async (event) => {
   const { userId, followerId } = event.params;
+  const db = admin.firestore();
+
+  try {
+    // Antes que nada: la limpieza de abajo borra la pista de quién lo decidió.
+    if (await wasFollowerRemovedByOwner(db, userId, followerId)) {
+      await removeFromAudiences(db, userId, followerId);
+    }
+  } catch (error) {
+    console.error('❌ Error removing ex-follower from audiences:', error);
+  }
 
   try {
     await Promise.all([

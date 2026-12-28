@@ -4,6 +4,8 @@ const { mapSocialAuthorIds } = require('../src/helpers/map-scope');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+process.env.MAP_CURSOR_KEY ||= 'a'.repeat(64);
+const mapPagination = require('../src/helpers/map-pagination');
 
 function loadFunctions(file, dependencies) {
   const sandbox = { module: { exports: {} }, console, Buffer,
@@ -84,12 +86,14 @@ test('following scope still applies audience authorization before the result lim
     buildViewerContext: async () => ({ following: new Set(['friend']), blockedUsers: new Set() }),
     fetchMapCandidatesByAuthorBatches: feedHelpers.fetchMapCandidatesByAuthorBatches,
     batchLoadAuthorDocs: async () => new Map([['friend', {}]]),
+    isScheduledForLater: () => false,
     canViewerSeeMoment: async item => { checked.push(item.id); return item.id === 'allowed'; },
     tsToMillis: value => value, serializeMoment: (id, data) => ({ id, ...data }),
   };
   const endpoints = loadFunctions('../src/registers/http-feed.js', {
     '../bootstrap': { onRequest: (_, handler) => handler, admin: { firestore: () => db } },
     '../helpers': helpers, '../helpers/map-scope': { mapSocialAuthorIds },
+    '../helpers/visible-page': require('../src/helpers/visible-page'),
     '../helpers/map-pagination': require('../src/helpers/map-pagination'),
   });
   let status, payload;
@@ -101,27 +105,37 @@ test('following scope still applies audience authorization before the result lim
   assert.deepEqual(Array.from(payload.moments, item => item.id), ['allowed']);
 });
 
-test('a paginated page with denied posts is empty but preserves the next cursor', async () => {
+// Un cursor tras una página vacía diría que ahí hay algo oculto: el servidor sigue
+// buscando por su cuenta y solo devuelve cursor si queda algo visible.
+test('denied posts are skipped on the server and never surface as a next cursor', async () => {
   const helpers = {
     setProxyCors() {}, verifyFirebaseAuth: async () => 'viewer', parseJsonBody: req => req.body,
     buildViewerContext: async () => ({ following: new Set(['friend']), blockedUsers: new Set() }),
     batchLoadAuthorDocs: async () => new Map([['friend', {}]]),
-    canViewerSeeMoment: async () => false, tsToMillis: value => value,
+    isScheduledForLater: () => false, canViewerSeeMoment: async () => false, tsToMillis: value => value,
   };
-  const pagination = require('../src/helpers/map-pagination');
+  let calls = 0;
   const endpoints = loadFunctions('../src/registers/http-feed.js', {
     '../bootstrap': { onRequest: (_, handler) => handler, admin: { firestore: () => database([]) } },
     '../helpers': helpers, '../helpers/map-scope': { mapSocialAuthorIds },
-    '../helpers/map-pagination': { ...pagination,
-      fetchMapMomentCandidatePage: async () => ({ docs: [moment('denied', 'friend')], nextCursor: 'opaque-next' }) },
+    '../helpers/visible-page': require('../src/helpers/visible-page'),
+    '../helpers/map-pagination': { ...mapPagination,
+      fetchMapMomentCandidatePage: async (db, admin, authors, mode, filters, limit, cursor, key) => {
+        calls += 1;
+        assert.equal(cursor?.path, calls === 1 ? undefined : 'users/friend/moments/denied');
+        return { docs: [moment('denied', 'friend')],
+          nextCursor: calls < 3 ? mapPagination.encodeMapCursor(key, 40, 'users/friend/moments/denied') : null };
+      } },
   });
   let status, payload;
   const res = { status(code) { status = code; return res; }, json(body) { payload = body; } };
   await endpoints.getMapMomentsPage({ method: 'POST', body: { mode: 'region', scope: 'following', paginate: true,
     centerLatitude: 40, centerLongitude: -3, latitudeDelta: 2, longitudeDelta: 2, limit: 1 } }, res);
   assert.equal(status, 200);
+  assert.equal(calls, 3);
   assert.equal(payload.moments.length, 0);
-  assert.equal(payload.nextCursor, 'opaque-next');
+  assert.equal(payload.totalCandidates, 0);
+  assert.equal(payload.nextCursor, null);
 });
 
 test('paginated stories still enforce their existing bestFriends audience', async () => {
@@ -133,12 +147,14 @@ test('paginated stories still enforce their existing bestFriends audience', asyn
     buildViewerContext: async () => ({ following: new Set(['friend']), followers: new Set(), blockedUsers: new Set() }),
     batchLoadAuthorDocs: async () => new Map([['friend', { bestFriends: ['someone-else'] }]]),
     isStoryPathAuthorConsistent: () => true, tsToMillis: value => value,
+    canViewerSeeStory: feedHelpers.canViewerSeeStory,
   };
   const endpoints = loadFunctions('../src/registers/http-feed.js', {
     '../bootstrap': { onRequest: (_, handler) => handler, admin: { firestore: () => database([]) } },
     '../helpers': helpers, '../helpers/map-scope': { mapSocialAuthorIds },
-    '../helpers/map-pagination': { ...require('../src/helpers/map-pagination'),
-      fetchMapStoryCandidatePage: async () => ({ docs: [{ ...denied.doc, data: () => denied.data }], nextCursor: 'opaque-next' }) },
+    '../helpers/visible-page': require('../src/helpers/visible-page'),
+    '../helpers/map-pagination': { ...mapPagination,
+      fetchMapStoryCandidatePage: async () => ({ docs: [{ ...denied.doc, data: () => denied.data }], nextCursor: null }) },
   });
   let status, payload;
   const res = { status(code) { status = code; return res; }, json(body) { payload = body; } };
@@ -146,7 +162,8 @@ test('paginated stories still enforce their existing bestFriends audience', asyn
     centerLatitude: 40, centerLongitude: -3, latitudeDelta: 2, longitudeDelta: 2, limit: 1 } }, res);
   assert.equal(status, 200);
   assert.equal(payload.stories.length, 0);
-  assert.equal(payload.nextCursor, 'opaque-next');
+  assert.equal(payload.totalCandidates, 0);
+  assert.equal(payload.nextCursor, null);
 });
 
 // Regression: unfollowing a public author must not hide their public content

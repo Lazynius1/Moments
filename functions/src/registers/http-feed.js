@@ -1,7 +1,8 @@
 const b = require('../bootstrap');
 const h = require('../helpers');
 const { mapSocialAuthorIds } = require('../helpers/map-scope');
-const { mapQueryKey, decodeMapCursor, fetchMapMomentCandidatePage, fetchMapStoryCandidatePage, MAP_CURSOR_KEY } = require('../helpers/map-pagination');
+const { mapQueryKey, decodeMapCursor, fetchMapMomentCandidatePage, fetchMapStoryCandidatePage, collectVisibleMapPage, mapMomentCursor, mapStoryCursor, MAP_CURSOR_KEY } = require('../helpers/map-pagination');
+const { collectVisible } = require('../helpers/visible-page');
 const {
   onDocumentCreated,
   onDocumentDeleted,
@@ -45,6 +46,8 @@ const {
   callOpenAIModeration,
   callRekognitionModeration,
   callSightengineModeration,
+  canViewerAccessAuthor,
+  isScheduledForLater,
   canViewerSeeMoment,
   canViewerSeeStory,
   chooseGentleReminderVariant,
@@ -367,6 +370,7 @@ const getFeedPage = onRequest(
             audience: data.audience,
             taggedUsers: data.taggedUsers,
             customListId: data.customListId,
+            scheduledDate: data.scheduledDate,
             isArchived: data.isArchived === true
           };
           const canView = await canViewerSeeMoment(momentForCheck, uid, viewerCtx, authorData);
@@ -428,7 +432,7 @@ const getFeedPage = onRequest(
         moments,
         nextCursor,
         source: 'backend',
-        totalCandidates
+        totalCandidates: visibleDocs.length
       });
 
     } catch (error) {
@@ -592,61 +596,16 @@ async function preloadCustomStoryAllowanceMap(customStories, viewerId, db) {
   return allowance;
 }
 
+// Igual que canViewerSeeStory, pero sin volver a leer las audiencias ya precargadas.
 async function canViewerSeeStoryOptimized(story, viewerId, viewerCtx, authorData, customAllowanceMap) {
-  if (!story || typeof story.authorId !== 'string' || !story.authorId) return false;
-  if (story.authorId === viewerId) return true;
-
-  if (viewerCtx.mutedUsers && viewerCtx.mutedUsers.has(story.authorId)) return false;
-  if (authorData.isActive === false) return false;
-
-  const authorBlocked = Array.isArray(authorData.blockedUsers) ? authorData.blockedUsers : [];
-  if (viewerCtx.blockedUsers.has(story.authorId) || authorBlocked.includes(viewerId)) {
+  const key = `${story?.authorId}|${story?.id}`;
+  if (story?.audience === 'custom' && story.authorId !== viewerId && customAllowanceMap?.get(key) === false) {
     return false;
   }
-
-  const visSettings = authorData.contentVisibilitySettings || {};
-  const hiddenFrom = Array.isArray(visSettings.hiddenFromUsers) ? visSettings.hiddenFromUsers : [];
-  if (hiddenFrom.includes(viewerId)) return false;
-
-  const audience = story.audience || 'everyone';
-  switch (audience) {
-    case 'everyone': {
-      const isPrivate = authorData.isPrivate === true;
-      if (!isPrivate) return true;
-      return viewerCtx.following.has(story.authorId);
-    }
-    case 'mutuals':
-      return viewerCtx.following.has(story.authorId) && viewerCtx.followers.has(story.authorId);
-    case 'bestFriends': {
-      const authorBestFriends = Array.isArray(authorData.bestFriends) ? authorData.bestFriends : [];
-      return authorBestFriends.includes(viewerId);
-    }
-    case 'custom': {
-      if (!story.id) return false;
-      const key = `${story.authorId}|${story.id}`;
-      if (customAllowanceMap && customAllowanceMap.has(key)) {
-        return customAllowanceMap.get(key) === true;
-      }
-      return canViewerSeeStory(story, viewerId, viewerCtx, authorData);
-    }
-    case 'customList': {
-      const listId = story.customListId;
-      if (!listId) return false;
-      try {
-        const db = admin.firestore();
-        const listDoc = await db.doc(`users/${story.authorId}/customAudienceLists/${listId}`).get();
-        if (!listDoc.exists) return false;
-        const members = listDoc.data().members || [];
-        return members.includes(viewerId);
-      } catch {
-        return false;
-      }
-    }
-    case 'onlyMe':
-      return false;
-    default:
-      return false;
+  if (story?.audience === 'custom' && customAllowanceMap?.get(key) === true) {
+    return canViewerSeeStory({ ...story, audience: 'everyone' }, viewerId, viewerCtx, authorData);
   }
+  return canViewerSeeStory(story, viewerId, viewerCtx, authorData);
 }
 
 async function fetchActiveStoryDocsForAuthors(db, authorIds, now) {
@@ -1272,16 +1231,11 @@ const getMapMomentsPage = onRequest(
       let cursor;
       try { cursor = paginate ? decodeMapCursor(body.cursor, pageKey) : null; }
       catch { res.status(400).json({ error: 'Invalid map cursor' }); return; }
-      let nextCursor = null;
       let snapshot;
       let usedFallbackPath = false;
       try {
         if (paginate) {
-          const page = await fetchMapMomentCandidatePage(db, admin,
-            followingOnly ? mapSocialAuthorIds(uid, viewerCtx) : null,
-            mode, filters, limit, cursor, pageKey);
-          snapshot = { docs: page.docs };
-          nextCursor = page.nextCursor;
+          snapshot = null; // se recorre más abajo, ya filtrando
         } else if (followingOnly) {
           // Apply the relationship scope before the candidate/result limits.
           // Privacy checks below still decide whether each item may be returned.
@@ -1318,56 +1272,70 @@ const getMapMomentsPage = onRequest(
         snapshot = { docs: fallbackDocs };
       }
 
-      const nowMs = Date.now();
+      const authorMap = new Map();
+      const toVisible = async (docs) => {
+        // Primary candidate window (non-archived + no future scheduled for non-authors + in longitude bounds for region mode)
+        const candidateDocs = docs.filter((doc) => {
+          const data = doc.data() || {};
 
-      // Primary candidate window (non-archived + no future scheduled for non-authors + in longitude bounds for region mode)
-      const candidateDocs = snapshot.docs.filter((doc) => {
-        const data = doc.data() || {};
+          if (!isMapContentVisible(data)) return false;
 
-        if (!isMapContentVisible(data)) return false;
+          if (data.isArchived === true) return false;
 
-        if (data.isArchived === true) return false;
+          if (data.authorId !== uid && isScheduledForLater(data)) return false;
 
-        if (data.authorId !== uid) {
-          const scheduledMs = tsToMillis(data.scheduledDate);
-          if (scheduledMs && scheduledMs > nowMs) return false;
-        }
+          if (mode !== 'location') {
+            const coord = data.locationCoordinate || {};
+            const lon = Number(coord.longitude);
+            if (!Number.isFinite(lon)) return false;
+            if (lon < longitudeMin || lon > longitudeMax) return false;
+          }
 
-        if (mode !== 'location') {
-          const coord = data.locationCoordinate || {};
-          const lon = Number(coord.longitude);
-          if (!Number.isFinite(lon)) return false;
-          if (lon < longitudeMin || lon > longitudeMax) return false;
-        }
+          return true;
+        });
 
-        return true;
-      });
+        const missingAuthors = [...new Set(candidateDocs.map((d) => (d.data() || {}).authorId))]
+          .filter((id) => id && !authorMap.has(id));
+        (await batchLoadAuthorDocs(missingAuthors)).forEach((value, id) => authorMap.set(id, value));
 
-      const authorIds = [...new Set(candidateDocs.map((d) => (d.data() || {}).authorId).filter(Boolean))];
-      const authorMap = await batchLoadAuthorDocs(authorIds);
-
-      const privacyResults = await Promise.all(
-        candidateDocs.map(async (doc) => {
+        const results = await Promise.all(candidateDocs.map(async (doc) => {
           const data = doc.data() || {};
           const authorData = authorMap.get(data.authorId);
-          if (!authorData) return { doc, data, canView: false };
+          if (!authorData) return null;
+          const canView = await canViewerSeeMoment(
+            {
+              id: doc.id,
+              authorId: data.authorId,
+              audience: data.audience,
+              taggedUsers: data.taggedUsers,
+              customListId: data.customListId,
+              scheduledDate: data.scheduledDate,
+              isArchived: data.isArchived === true
+            },
+            uid,
+            viewerCtx,
+            authorData
+          );
+          return canView ? { doc, data } : null;
+        }));
+        return results.filter(Boolean);
+      };
 
-          const momentForCheck = {
-            id: doc.id,
-            authorId: data.authorId,
-            audience: data.audience,
-            taggedUsers: data.taggedUsers,
-            customListId: data.customListId,
-            isArchived: data.isArchived === true
-          };
-
-          const canView = await canViewerSeeMoment(momentForCheck, uid, viewerCtx, authorData);
-          return { doc, data, canView };
+      const page = paginate
+        ? await collectVisibleMapPage({
+          fetchPage: (position, size) => fetchMapMomentCandidatePage(db, admin,
+            followingOnly ? mapSocialAuthorIds(uid, viewerCtx) : null,
+            mode, filters, size, position, pageKey),
+          toVisible,
+          cursorOf: (doc) => mapMomentCursor(pageKey, mode, doc),
+          cursor,
+          key: pageKey,
+          limit
         })
-      );
+        : { entries: await toVisible(snapshot.docs), nextCursor: null };
+      const { nextCursor } = page;
 
-      const visible = privacyResults
-        .filter((entry) => entry.canView)
+      const visible = page.entries
         .sort((a, b) => {
           const tsA = tsToMillis(a.data.timestamp) || 0;
           const tsB = tsToMillis(b.data.timestamp) || 0;
@@ -1382,12 +1350,12 @@ const getMapMomentsPage = onRequest(
       });
 
       const pathTag = followingOnly ? 'following_author_batches' : (usedFallbackPath ? 'fallback_author_batches' : 'geo_query');
-      console.log(`✅ getMapMomentsPage: uid=${uid}, scope=${debugScope}, path=${pathTag}, candidates=${candidateDocs.length}, visible=${visible.length}, returned=${moments.length}`);
+      console.log(`✅ getMapMomentsPage: uid=${uid}, scope=${debugScope}, path=${pathTag}, visible=${page.entries.length}, returned=${moments.length}`);
 
       res.status(200).json({
         moments,
         source: 'backend',
-        totalCandidates: candidateDocs.length,
+        totalCandidates: moments.length,
         ...(paginate ? { nextCursor } : {})
       });
     } catch (error) {
@@ -1480,57 +1448,62 @@ const getMapStoriesPage = onRequest(
       let cursor;
       try { cursor = paginate ? decodeMapCursor(body.cursor, pageKey) : null; }
       catch { res.status(400).json({ error: 'Invalid map cursor' }); return; }
-      let nextCursor = null;
-      let candidateStories;
-      if (paginate) {
-        const authors = followingOnly ? mapSocialAuthorIds(uid, viewerCtx) : null;
-        const page = await fetchMapStoryCandidatePage(db, admin, authors, limit, cursor, pageKey);
-        nextCursor = page.nextCursor;
-        candidateStories = filterMapStoryCandidates(page.docs.map(doc => ({ doc, data: doc.data() || {} })), mode, filters);
-      } else {
-        candidateStories = await fetchMapStoryCandidates(db, uid, viewerCtx, mode, filters, limit, followingOnly);
-      }
+      const authorMap = new Map();
+      const toVisible = async (candidateStories) => {
+        const missingAuthors = [...new Set(candidateStories.map(({ data }) => data.authorId))]
+          .filter((id) => id && !authorMap.has(id));
+        (await batchLoadAuthorDocs(missingAuthors)).forEach((value, id) => authorMap.set(id, value));
 
-      const authorIds = [...new Set(candidateStories.map(({ data }) => data.authorId).filter(Boolean))];
-      const authorMap = await batchLoadAuthorDocs(authorIds);
+        const customCandidates = candidateStories.map(({ doc, data }) => ({
+          id: doc.id,
+          authorId: data.authorId,
+          audience: data.audience
+        })).filter((story) => story.audience === 'custom');
+        const customAllowanceMap = await preloadCustomStoryAllowanceMap(customCandidates, uid, db);
 
-      const customCandidates = candidateStories.map(({ doc, data }) => ({
-        id: doc.id,
-        authorId: data.authorId,
-        audience: data.audience
-      })).filter((story) => story.audience === 'custom');
-      const customAllowanceMap = await preloadCustomStoryAllowanceMap(customCandidates, uid, db);
-
-      const privacyResults = await Promise.all(
-        candidateStories.map(async ({ doc, data }) => {
+        const results = await Promise.all(candidateStories.map(async ({ doc, data }) => {
           const authorData = authorMap.get(data.authorId);
           if (!authorData) return null;
 
           const mapLocation = extractStoryMapLocation(data);
           if (!mapLocation) return null;
 
-          const storyForCheck = {
-            id: doc.id,
-            authorId: data.authorId,
-            audience: data.audience,
-            customListId: data.customListId
-          };
-
           const canView = await canViewerSeeStoryOptimized(
-            storyForCheck,
+            {
+              id: doc.id,
+              authorId: data.authorId,
+              audience: data.audience,
+              customListId: data.customListId
+            },
             uid,
             viewerCtx,
             authorData,
             customAllowanceMap
           );
-          if (!canView) return null;
+          return canView ? { doc, data, mapLocation } : null;
+        }));
+        return results.filter(Boolean);
+      };
 
-          return { doc, data, mapLocation };
+      const page = paginate
+        ? await collectVisibleMapPage({
+          fetchPage: (position, size) => fetchMapStoryCandidatePage(db, admin,
+            followingOnly ? mapSocialAuthorIds(uid, viewerCtx) : null, size, position, pageKey),
+          toVisible: (docs) => toVisible(
+            filterMapStoryCandidates(docs.map(doc => ({ doc, data: doc.data() || {} })), mode, filters)
+          ),
+          cursorOf: (doc) => mapStoryCursor(pageKey, doc),
+          cursor,
+          key: pageKey,
+          limit
         })
-      );
+        : {
+          entries: await toVisible(await fetchMapStoryCandidates(db, uid, viewerCtx, mode, filters, limit, followingOnly)),
+          nextCursor: null
+        };
+      const { nextCursor } = page;
 
-      const visible = privacyResults
-        .filter(Boolean)
+      const visible = page.entries
         .sort((a, b) => {
           const tsA = tsToMillis(a.data.timestamp) || 0;
           const tsB = tsToMillis(b.data.timestamp) || 0;
@@ -1544,12 +1517,12 @@ const getMapStoriesPage = onRequest(
         return serializeMapStory(doc.id, data, mapLocation, authorData);
       });
 
-      console.log(`✅ getMapStoriesPage: uid=${uid}, scope=${debugScope}, candidates=${candidateStories.length}, visible=${visible.length}, returned=${stories.length}`);
+      console.log(`✅ getMapStoriesPage: uid=${uid}, scope=${debugScope}, visible=${page.entries.length}, returned=${stories.length}`);
 
       res.status(200).json({
         stories,
         source: 'backend',
-        totalCandidates: candidateStories.length,
+        totalCandidates: stories.length,
         ...(paginate ? { nextCursor } : {})
       });
     } catch (error) {
@@ -1692,6 +1665,7 @@ const getReactedMomentsPage = onRequest(
             audience: momentData.audience,
             taggedUsers: momentData.taggedUsers,
             customListId: momentData.customListId,
+            scheduledDate: momentData.scheduledDate,
             isArchived: momentData.isArchived === true
           },
           uid,
@@ -2097,67 +2071,44 @@ const getTaggedMomentsPage = onRequest(
         query = query.startAfter(admin.firestore.Timestamp.fromMillis(cursorTimestamp));
       }
 
-      const snap = await query.limit(limit).get();
-
-      if (snap.empty) {
-        res.status(200).json({
-          items: [],
-          nextCursor: null,
-          source: 'backend',
-          totalCandidates: 0
-        });
-        return;
-      }
-
       const viewerCtx = await buildViewerContext(uid);
-      const authorIds = Array.from(new Set(
-        snap.docs
-          .map((doc) => doc.ref.path.split('/'))
-          .filter((parts) => parts.length >= 4 && parts[0] === 'users' && parts[2] === 'moments')
-          .map((parts) => parts[1])
-      ));
-      const authorMap = await batchLoadAuthorDocs(authorIds);
+      const authorMap = new Map();
+      const { entries, scanned } = await collectVisible(query, {
+        need: limit + 1,
+        keep: async (docs) => {
+          const candidates = docs
+            .map((doc) => ({ doc, data: doc.data() || {}, parts: doc.ref.path.split('/') }))
+            .filter(({ data, parts }) => parts.length === 4 && parts[0] === 'users'
+              && parts[2] === 'moments' && data.isArchived !== true);
+          const missingAuthors = [...new Set(candidates.map(({ parts }) => parts[1]))].filter((id) => !authorMap.has(id));
+          (await batchLoadAuthorDocs(missingAuthors)).forEach((value, id) => authorMap.set(id, value));
 
-      const items = [];
-      for (const doc of snap.docs) {
-        const pathParts = doc.ref.path.split('/');
-        if (pathParts.length < 4 || pathParts[0] !== 'users' || pathParts[2] !== 'moments') {
-          continue;
+          const results = await Promise.all(candidates.map(async ({ doc, data, parts }) => {
+            const authorData = authorMap.get(parts[1]);
+            if (!authorData) return null;
+            const canView = await canViewerSeeMoment(
+              { ...data, id: doc.id, authorId: parts[1] },
+              uid,
+              viewerCtx,
+              authorData
+            );
+            return canView ? { doc, data, authorId: parts[1] } : null;
+          }));
+          return results.filter(Boolean);
         }
+      });
 
-        const authorId = pathParts[1];
-        const momentId = pathParts[3];
-        const momentData = doc.data() || {};
-        if (momentData.isArchived === true) continue;
-        const authorData = authorMap.get(authorId);
-        if (!authorData) continue;
-        const canView = await canViewerSeeMoment(
-          { id: momentId, authorId, ...momentData },
-          uid,
-          viewerCtx,
-          authorData
-        );
-        if (!canView) continue;
+      const items = entries.slice(0, limit).map(({ doc, data, authorId }) => ({
+        moment: serializeMoment(doc.id, data),
+        taggedAt: tsToMillis(data.timestamp),
+        authorId,
+        momentId: doc.id,
+        canView: true
+      }));
+      const lastTs = items.length > 0 ? items[items.length - 1].taggedAt : null;
+      const nextCursor = entries.length > limit && lastTs ? { timestamp: lastTs } : null;
 
-        items.push({
-          moment: serializeMoment(doc.id, momentData),
-          taggedAt: tsToMillis(momentData.timestamp),
-          authorId,
-          momentId,
-          canView: true
-        });
-      }
-
-      let nextCursor = null;
-      if (snap.size >= limit) {
-        const lastDoc = snap.docs[snap.docs.length - 1];
-        const lastTs = tsToMillis(lastDoc.data().timestamp);
-        if (lastTs) {
-          nextCursor = { timestamp: lastTs };
-        }
-      }
-
-      console.log(`✅ getTaggedMomentsPage: uid=${uid}, scanned=${snap.size}, returned=${items.length}`);
+      console.log(`✅ getTaggedMomentsPage: uid=${uid}, scanned=${scanned}, returned=${items.length}`);
 
       res.status(200).json({
         items,
@@ -2210,7 +2161,6 @@ const getProfileMomentsPage = onRequest(
     const requestedTargetUserId = typeof body?.targetUserId === 'string' ? body.targetUserId.trim() : '';
     const targetUserId = requestedTargetUserId || uid;
     const includeTotalCount = body?.includeTotalCount === true && !(cursorTimestamp > 0);
-    const scanLimit = includeTotalCount ? PROFILE_TOTAL_COUNT_SCAN_CAP : limit;
     const db = admin.firestore();
 
     try {
@@ -2220,7 +2170,8 @@ const getProfileMomentsPage = onRequest(
       ]);
       const authorData = authorMap.get(targetUserId);
 
-      if (!authorData) {
+      // Bloqueado, oculto o sin seguir a una cuenta privada: página vacía, sin más pistas.
+      if (!authorData || !canViewerAccessAuthor(targetUserId, uid, viewerCtx, authorData)) {
         res.status(200).json({ moments: [], nextCursor: null, source: 'backend', totalCandidates: 0, totalVisibleCount: includeTotalCount ? 0 : undefined });
         return;
       }
@@ -2233,42 +2184,11 @@ const getProfileMomentsPage = onRequest(
         recentQuery = recentQuery.startAfter(admin.firestore.Timestamp.fromMillis(cursorTimestamp));
       }
 
-      // Primera página: fusionar pineados (como el cliente propio) para que no se pierdan
-      // posts antiguos fijados fuera de la ventana por timestamp.
-      const [recentSnap, pinnedSnap] = await Promise.all([
-        recentQuery.limit(scanLimit).get(),
-        hasCursor
-          ? Promise.resolve({ docs: [], empty: true, size: 0 })
-          : momentsRef.where('isPinned', '==', true).limit(50).get()
-      ]);
-
-      if (recentSnap.empty && pinnedSnap.empty) {
-        res.status(200).json({ moments: [], nextCursor: null, source: 'backend', totalCandidates: 0, totalVisibleCount: includeTotalCount ? 0 : undefined });
-        return;
-      }
-
-      const seenIds = new Set();
-      const mergedDocs = [];
-      for (const doc of [...pinnedSnap.docs, ...recentSnap.docs]) {
-        if (seenIds.has(doc.id)) continue;
-        seenIds.add(doc.id);
-        mergedDocs.push(doc);
-      }
-
-      const now = Date.now();
-      const filteredByCursor = mergedDocs.filter((doc) => !cursorMomentId || doc.id !== cursorMomentId);
-      const candidates = filteredByCursor.filter((doc) => {
-        const data = doc.data() || {};
-        if (data.isArchived === true) return false;
-        if (!isMomentPathAuthorConsistent(doc, data)) return false;
-        if (data.authorId === uid) return true;
-        const schedMs = tsToMillis(data.scheduledDate);
-        return !(schedMs && schedMs > now);
-      });
-
-      const privacyResults = await Promise.all(
-        candidates.map(async (doc) => {
+      const toVisible = async (docs) => {
+        const results = await Promise.all(docs.map(async (doc) => {
           const data = doc.data() || {};
+          if (cursorMomentId && doc.id === cursorMomentId) return null;
+          if (!isMomentPathAuthorConsistent(doc, data)) return null;
           const canView = await canViewerSeeMoment(
             {
               id: doc.id,
@@ -2276,65 +2196,58 @@ const getProfileMomentsPage = onRequest(
               audience: data.audience,
               taggedUsers: data.taggedUsers,
               customListId: data.customListId,
+              scheduledDate: data.scheduledDate,
               isArchived: data.isArchived === true
             },
             uid,
             viewerCtx,
             authorData
           );
-          return { doc, data, canView };
-        })
-      );
+          return canView ? { doc, data } : null;
+        }));
+        return results.filter(Boolean);
+      };
 
-      const visibleDocs = privacyResults.filter((entry) => entry.canView);
-      visibleDocs.sort((a, b) => {
-        const aPinned = a.data.isPinned === true;
-        const bPinned = b.data.isPinned === true;
-        if (aPinned !== bPinned) return aPinned ? -1 : 1;
-        if (aPinned && bPinned) {
-          const aPin = tsToMillis(a.data.pinnedAt) || tsToMillis(a.data.timestamp) || 0;
-          const bPin = tsToMillis(b.data.pinnedAt) || tsToMillis(b.data.timestamp) || 0;
-          if (aPin !== bPin) return bPin - aPin;
-        }
-        return (tsToMillis(b.data.timestamp) || 0) - (tsToMillis(a.data.timestamp) || 0);
+      // Primera página: fusionar pineados (como el cliente propio) para que no se pierdan
+      // posts antiguos fijados fuera de la ventana por timestamp.
+      const pinnedSnap = hasCursor
+        ? { docs: [] }
+        : await momentsRef.where('isPinned', '==', true).limit(50).get();
+      const pinnedTime = ({ data }) => tsToMillis(data.pinnedAt) || tsToMillis(data.timestamp) || 0;
+      const pins = (await toVisible(pinnedSnap.docs)).sort((a, b) => pinnedTime(b) - pinnedTime(a));
+      const pinnedIds = new Set(pins.map(({ doc }) => doc.id));
+
+      // Todos los pineados visibles van en la primera página; el resto llena hasta limit.
+      // Se pide uno de más para saber si queda algo visible, sin delatar lo oculto.
+      const slots = Math.max(1, limit - pins.length);
+      const { entries: recent, scanned } = await collectVisible(recentQuery, {
+        need: includeTotalCount ? Infinity : slots + 1,
+        chunk: includeTotalCount ? PROFILE_TOTAL_COUNT_SCAN_CAP : Math.max(30, slots + 1),
+        ...(includeTotalCount ? { maxScan: PROFILE_TOTAL_COUNT_SCAN_CAP } : {}),
+        keep: async (docs) => toVisible(docs.filter((doc) => !pinnedIds.has(doc.id)))
       });
 
-      // Garantizar todos los pineados visibles en la primera página; el resto llena hasta limit.
-      let pageEntries;
-      if (!hasCursor) {
-        const pins = visibleDocs.filter((entry) => entry.data.isPinned === true);
-        const nonPins = visibleDocs.filter((entry) => entry.data.isPinned !== true);
-        const nonPinSlots = Math.max(0, limit - pins.length);
-        pageEntries = [...pins, ...nonPins.slice(0, nonPinSlots)];
-      } else {
-        pageEntries = visibleDocs.slice(0, limit);
-      }
-      const moments = pageEntries.map(({ doc, data }) => serializeMoment(doc.id, data));
+      const pageRecent = recent.slice(0, slots);
+      const moments = [...pins, ...pageRecent].map(({ doc, data }) => serializeMoment(doc.id, data));
 
       let nextCursor = null;
-      if (!includeTotalCount) {
-        const returnedNonPins = pageEntries.filter((entry) => entry.data.isPinned !== true);
-        const lastReturnedNonPin = returnedNonPins[returnedNonPins.length - 1];
-        const hasMoreRecent =
-          recentSnap.size >= scanLimit ||
-          visibleDocs.filter((entry) => entry.data.isPinned !== true).length > returnedNonPins.length;
-        if (hasMoreRecent && (lastReturnedNonPin || recentSnap.docs.length > 0)) {
-          const cursorDoc = lastReturnedNonPin?.doc || recentSnap.docs[recentSnap.docs.length - 1];
-          nextCursor = {
-            timestamp: tsToMillis(cursorDoc.data().timestamp),
-            momentId: cursorDoc.id,
-            authorId: targetUserId
-          };
-        }
+      if (!includeTotalCount && recent.length > slots) {
+        const last = pageRecent[pageRecent.length - 1];
+        nextCursor = {
+          timestamp: tsToMillis(last.data.timestamp),
+          momentId: last.doc.id,
+          authorId: targetUserId
+        };
       }
+      const totalVisibleCount = includeTotalCount ? pins.length + recent.length : undefined;
 
-      console.log(`✅ getProfileMomentsPage: viewer=${uid}, target=${targetUserId}, scanned=${recentSnap.size}+pinned=${pinnedSnap.size || 0}, returned=${moments.length}${includeTotalCount ? `, totalVisible=${visibleDocs.length}` : ''}`);
+      console.log(`✅ getProfileMomentsPage: viewer=${uid}, target=${targetUserId}, scanned=${scanned}+pinned=${pins.length}, returned=${moments.length}${includeTotalCount ? `, totalVisible=${totalVisibleCount}` : ''}`);
       res.status(200).json({
         moments,
         nextCursor,
         source: 'backend',
-        totalCandidates: candidates.length,
-        totalVisibleCount: includeTotalCount ? visibleDocs.length : undefined
+        totalCandidates: moments.length,
+        totalVisibleCount
       });
     } catch (error) {
       console.error('❌ getProfileMomentsPage error:', error);
@@ -2465,7 +2378,7 @@ const getVisibleHighlightsPage = onRequest(
       res.status(200).json({
         highlights: resolvedHighlights,
         source: 'backend',
-        totalCandidates: highlights.length
+        totalCandidates: resolvedHighlights.length
       });
     } catch (error) {
       console.error('❌ getVisibleHighlightsPage error:', error);
@@ -2627,6 +2540,7 @@ const getCommentedMomentsPage = onRequest(
             audience: momentData.audience,
             taggedUsers: momentData.taggedUsers,
             customListId: momentData.customListId,
+            scheduledDate: momentData.scheduledDate,
             isArchived: momentData.isArchived === true
           },
           uid,
@@ -2818,6 +2732,7 @@ const getSharedReactedMomentsPage = onRequest(
             audience: momentData.audience,
             taggedUsers: momentData.taggedUsers,
             customListId: momentData.customListId,
+            scheduledDate: momentData.scheduledDate,
             isArchived: momentData.isArchived === true
           },
           uid,
@@ -2932,6 +2847,7 @@ const getSharedCommentedMomentsPage = onRequest(
             audience: momentData.audience,
             taggedUsers: momentData.taggedUsers,
             customListId: momentData.customListId,
+            scheduledDate: momentData.scheduledDate,
             isArchived: momentData.isArchived === true
           },
           uid,
@@ -3027,17 +2943,10 @@ const getSharedTaggedMomentsPage = onRequest(
     try {
       let query = db.collectionGroup('moments')
         .where('taggedUsers', 'array-contains', taggedUserId)
-        .orderBy('timestamp', 'desc')
-        .limit(limit);
+        .orderBy('timestamp', 'desc');
 
       if (Number.isFinite(cursorTimestamp) && cursorTimestamp > 0) {
         query = query.startAfter(admin.firestore.Timestamp.fromMillis(cursorTimestamp));
-      }
-
-      const snapshot = await query.get();
-      if (snapshot.empty) {
-        res.status(200).json({ items: [], nextCursor: null, source: 'backend', totalCandidates: 0 });
-        return;
       }
 
       const viewerCtx = await buildViewerContext(uid);
@@ -3048,43 +2957,46 @@ const getSharedTaggedMomentsPage = onRequest(
         return;
       }
 
-      const items = [];
-      for (const doc of snapshot.docs) {
-        const momentData = doc.data() || {};
-        if (momentData.isArchived === true) continue;
-        if (momentData.authorId !== expectedAuthorId) continue;
+      // Solo cuentan los del autor esperado; lo programado ni siquiera sale como restringido.
+      const { entries } = await collectVisible(query, {
+        need: limit + 1,
+        keep: async (docs) => docs
+          .map((doc) => ({ doc, data: doc.data() || {} }))
+          .filter(({ doc, data }) => data.authorId === expectedAuthorId
+            && isMomentPathAuthorConsistent(doc, data)
+            && data.isArchived !== true
+            && (expectedAuthorId === uid || !isScheduledForLater(data)))
+      });
 
+      const items = await Promise.all(entries.slice(0, limit).map(async ({ doc, data }) => {
         const canView = await canViewerSeeMoment(
           {
             id: doc.id,
             authorId: expectedAuthorId,
-            audience: momentData.audience,
-            taggedUsers: momentData.taggedUsers,
-            customListId: momentData.customListId,
-            isArchived: momentData.isArchived === true
+            audience: data.audience,
+            taggedUsers: data.taggedUsers,
+            customListId: data.customListId,
+            scheduledDate: data.scheduledDate,
+            isArchived: data.isArchived === true
           },
           uid,
           viewerCtx,
           authorData
         );
-
-        items.push({
-          moment: canView
-            ? serializeMoment(doc.id, momentData)
-            : serializeRestrictedMoment(doc.id, momentData),
-          taggedAt: tsToMillis(momentData.timestamp),
+        return {
+          moment: canView ? serializeMoment(doc.id, data) : serializeRestrictedMoment(doc.id, data),
+          taggedAt: tsToMillis(data.timestamp),
           authorId: expectedAuthorId,
           momentId: doc.id,
           canView
-        });
-      }
+        };
+      }));
 
-      const lastDoc = snapshot.docs[snapshot.docs.length - 1];
-      const lastTs = lastDoc ? tsToMillis(lastDoc.data().timestamp) : null;
+      const lastTs = items.length > 0 ? items[items.length - 1].taggedAt : null;
 
       res.status(200).json({
         items,
-        nextCursor: snapshot.docs.length >= limit && lastTs ? { timestamp: lastTs } : null,
+        nextCursor: entries.length > limit && lastTs ? { timestamp: lastTs } : null,
         source: 'backend',
         totalCandidates: items.length
       });

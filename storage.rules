@@ -80,11 +80,26 @@ service firebase.storage {
              viewerId in firestore.get(/databases/(default)/documents/users/$(ownerId)/customAudienceLists/$(customListId)).data.get('members', []);
     }
 
+    // "Ocultar mi contenido de" (igual que en firestore.rules).
+    function isHiddenFromOwnerContent(viewerId, ownerId) {
+      let settings = firestore.get(/databases/(default)/documents/users/$(ownerId)).data.get('contentVisibilitySettings', {});
+      return settings is map &&
+             settings.get('hiddenFromUsers', []) is list &&
+             viewerId in settings.get('hiddenFromUsers', []);
+    }
+
+    // Momento programado que aún no se ha publicado.
+    function isMomentScheduledForLater(ownerId, momentId) {
+      let scheduled = firestore.get(/databases/(default)/documents/users/$(ownerId)/moments/$(momentId)).data.get('scheduledDate', null);
+      return scheduled is timestamp && scheduled > request.time;
+    }
+
     // Mantener Storage alineado con firestore.rules canViewContentWithAudience().
     function canViewContentWithAudience(viewerId, ownerId, audience, contentType, contentId, customListId) {
       return viewerId == ownerId ||
              (firestore.exists(/databases/(default)/documents/users/$(ownerId)) &&
               firestore.get(/databases/(default)/documents/users/$(ownerId)).data.get('isActive', true) &&
+              !isHiddenFromOwnerContent(viewerId, ownerId) &&
               canViewOwnerProfile(viewerId, ownerId) &&
               (audience == 'everyone' ||
                (audience == 'mutuals' &&
@@ -103,6 +118,7 @@ service firebase.storage {
     function canReadMomentMedia(ownerId, momentId) {
       return isAuthenticated() &&
              firestore.exists(/databases/(default)/documents/users/$(ownerId)/moments/$(momentId)) &&
+             (request.auth.uid == ownerId || !isMomentScheduledForLater(ownerId, momentId)) &&
              canViewContentWithAudience(
                request.auth.uid,
                ownerId,
@@ -371,7 +387,8 @@ service firebase.storage {
     }
 
     match /images/{imageId} {
-      allow read: if isAuthenticated();
+      // Sin list: nadie puede recorrer la carpeta.
+      allow get: if isAuthenticated();
       allow write: if isActiveUser() &&
                         legacyObjectBelongsToRequester(imageId) &&
                         request.resource.contentType.matches('image/.*') &&
@@ -380,7 +397,8 @@ service firebase.storage {
     }
 
     match /videos/{videoId} {
-      allow read: if isAuthenticated();
+      // Sin list: nadie puede recorrer la carpeta.
+      allow get: if isAuthenticated();
       allow write: if isActiveUser() &&
                         legacyObjectBelongsToRequester(videoId) &&
                         request.resource.contentType.matches('video/.*') &&

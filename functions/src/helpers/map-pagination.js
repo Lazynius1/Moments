@@ -75,6 +75,38 @@ async function fetchMapMomentCandidatePage(db, admin, authorIds, mode, filters, 
     ? encodeMapCursor(key, valueOf(last), last.ref.path) : null };
 }
 
+// Igual que en collectVisible: el cursor solo apunta a algo que el lector ve. Si se
+// diera uno por cada candidato oculto, paginar un recuadro diminuto diría dónde está.
+const MAP_SCAN_PAGE = 120;
+const MAP_SCAN_MAX_PAGES = 8;
+async function collectVisibleMapPage({ fetchPage, toVisible, cursorOf, cursor, key, limit }) {
+  const visible = [];
+  let position = cursor;
+  let token = null;
+  for (let page = 0; page < MAP_SCAN_MAX_PAGES; page += 1) {
+    const { docs, nextCursor } = await fetchPage(position, MAP_SCAN_PAGE);
+    visible.push(...await toVisible(docs));
+    token = nextCursor;
+    if (visible.length > limit || !token) break;
+    position = decodeMapCursor(token, key);
+  }
+  if (visible.length <= limit) return { entries: visible, nextCursor: token };
+  const entries = visible.slice(0, limit);
+  return { entries, nextCursor: cursorOf(entries[entries.length - 1].doc) };
+}
+
+function mapMomentCursor(key, mode, doc) {
+  const data = doc.data();
+  const value = mode === 'location'
+    ? (data.timestamp?.toMillis?.() ?? Number(data.timestamp))
+    : Number(data.locationCoordinate?.latitude);
+  return encodeMapCursor(key, value, doc.ref.path);
+}
+
+function mapStoryCursor(key, doc) {
+  return encodeMapCursor(key, doc.data().expirationDate.toMillis(), doc.ref.path);
+}
+
 async function fetchMapStoryCandidatePage(db, admin, authorIds, limit, cursor, key) {
   const batches = authorIds == null ? [null] : [];
   if (authorIds) for (let i = 0; i < authorIds.length; i += 10) batches.push(authorIds.slice(i, i + 10));
@@ -97,4 +129,4 @@ async function fetchMapStoryCandidatePage(db, admin, authorIds, limit, cursor, k
     ? encodeMapCursor(key, last.data().expirationDate.toMillis(), last.ref.path) : null };
 }
 
-module.exports = { mapQueryKey, decodeMapCursor, encodeMapCursor, fetchMapMomentCandidatePage, fetchMapStoryCandidatePage, MAP_CURSOR_KEY };
+module.exports = { mapQueryKey, decodeMapCursor, encodeMapCursor, fetchMapMomentCandidatePage, fetchMapStoryCandidatePage, collectVisibleMapPage, mapMomentCursor, mapStoryCursor, MAP_CURSOR_KEY };
