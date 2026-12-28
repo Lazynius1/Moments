@@ -2996,9 +2996,9 @@
 "notification.storyChain.participant.title" = "Łańcuch „%@” rośnie dalej";
 "notification.storyChain.participant.body" = "Nowy moment od %@ · łącznie: %@";
 "notifications.message.storyChain.creator.single" = "Łańcuch „%@” ma nową część od %@ · łącznie momentów: %@";
-"notifications.message.storyChain.creator.multiple" = "Do Twojego łańcucha dołączyli %@ i jeszcze %d osób";
+"notifications.message.storyChain.creator.multiple" = "Do Twojego łańcucha „%3$@” dołączyli %1$@ i jeszcze %2$d osób";
 "notifications.message.storyChain.participant.single" = "Do „%@”, łańcucha, w którym uczestniczysz, dodano moment od %@ · łącznie: %@";
-"notifications.message.storyChain.participant.multiple" = "Do „%@”, łańcucha, w którym uczestniczysz, dołączyli %@ i jeszcze %d osób";
+"notifications.message.storyChain.participant.multiple" = "Do „%3$@”, łańcucha, w którym uczestniczysz, dołączyli %1$@ i jeszcze %2$d osób";
 /* Push Notifications - Echoes */
 "notification.echo.title" = "Ktoś z Twoich połączeń jest w pobliżu! ✨";
 "notification.echo.body" = "%@ jest w pobliżu. Stwórzcie razem Echo!";
@@ -3737,8 +3737,8 @@ Możesz zmienić te uprawnienia w ustawieniach iOS. Jeśli je wyłączysz, niekt
 "hiddenLayers.unlock.sheet.title" = "Zaplanuj sekret";
 "hiddenLayers.unlock.sheet.subtitle" = "Treść nadal odsłoni się po stuknięciu.";
 "hiddenLayers.viewer.locked.single" = "Sekret otworzy się %@";
-"hiddenLayers.viewer.locked.all" = "%1$d sekretów otworzy się %@";
-"hiddenLayers.viewer.locked.mixed" = "%1$d sekretów teraz · jeszcze %2$d %@";
+"hiddenLayers.viewer.locked.all" = "%1$d sekretów otworzy się %2$@";
+"hiddenLayers.viewer.locked.mixed" = "%1$d sekretów teraz · jeszcze %2$d %3$@";
 "hiddenLayers.viewer.locked.generic" = "Jeszcze nie";
 "hiddenLayers.viewer.locked.until" = "Otwiera się %@";
 "hiddenLayers.viewer.unlock.today" = "dzisiaj o %@";
@@ -4121,7 +4121,7 @@ Możesz zmienić te uprawnienia w ustawieniach iOS. Jeśli je wyłączysz, niekt
 "chat.intro.relationship.notMutual" = "Nie obserwujecie się na Moments.";
 "chat.intro.relationship.viewerFollowsSince" = "Obserwujesz @%@ na Moments od %@.";
 "chat.intro.relationship.viewerFollows" = "Obserwujesz @%@ na Moments.";
-"chat.intro.relationship.mutualSince" = "Obserwujecie się nawzajem na Moments od %@.";
+"chat.intro.relationship.mutualSince" = "Ty i @%@ obserwujecie się nawzajem na Moments od %@.";
 "chat.intro.relationship.mutual" = "Obserwujecie się nawzajem na Moments.";
 "chat.intro.relationship.otherFollowsViewerSince" = "@%@ obserwuje Cię na Moments od %@.";
 "chat.intro.relationship.otherFollowsViewer" = "@%@ obserwuje Cię na Moments.";

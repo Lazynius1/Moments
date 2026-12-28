@@ -85,7 +85,7 @@
 "feed.a11y.mute" = "Videonun sesini kapat";
 "feed.a11y.unmute" = "Videonun sesini aç";
 "storyChains.viewChain" = "Zinciri Görüntüle";
-"storyChains.part" = "'%@' zincirinin %d. bölümü";
+"storyChains.part" = "'%2$@' zincirinin %1$d. bölümü";
 "storyChains.partShort" = "%d. bölüm";
 "storyChains.start" = "Başlangıç";
 "storyChains.end" = "Bitiş";
@@ -2031,7 +2031,7 @@
 "storyContextMenu.report.subtitle" = "Uygunsuz içerik";
 "storyContextMenu.unfollow" = "Takipten çık";
 "storyContextMenu.unfollow.success" = "Artık bu kullanıcıyı takip etmiyorsun";
-"storyContextMenu.unfollow.confirm.title" = "% adlı hesabı takipten çık?";
+"storyContextMenu.unfollow.confirm.title" = "%@ adlı hesabı takipten çık?";
 "storyContextMenu.unfollow.confirm.message" = "Hesabı gizliyse akışında artık bu kişinin gizli gönderilerini görmeyeceksin.";
 "storyContextMenu.unfollow.confirm.action" = "Takipten çık";
 "storyContextMenu.unfollow.confirm.cancel" = "İptal";
@@ -3737,8 +3737,8 @@ Bu izinleri iOS Ayarları’ndan değiştirebilirsiniz. İzinleri kapatırsanız
 "hiddenLayers.unlock.sheet.title" = "Gizli içeriği planla";
 "hiddenLayers.unlock.sheet.subtitle" = "İçerik, dokunduğunda yine de açılır.";
 "hiddenLayers.viewer.locked.single" = "Bir gizli içerik %@ açılır";
-"hiddenLayers.viewer.locked.all" = "%1$d gizli içerik %@ açılır";
-"hiddenLayers.viewer.locked.mixed" = "%1$d gizli içerik şimdi · %2$d tane daha %@";
+"hiddenLayers.viewer.locked.all" = "%1$d gizli içerik %2$@ açılır";
+"hiddenLayers.viewer.locked.mixed" = "%1$d gizli içerik şimdi · %2$d tane daha %3$@";
 "hiddenLayers.viewer.locked.generic" = "Henüz değil";
 "hiddenLayers.viewer.locked.until" = "%@ açılır";
 "hiddenLayers.viewer.unlock.today" = "bugün %@";

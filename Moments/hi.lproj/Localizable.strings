@@ -85,7 +85,7 @@
 "feed.a11y.mute" = "वीडियो की आवाज़ बंद करें";
 "feed.a11y.unmute" = "वीडियो की आवाज़ चालू करें";
 "storyChains.viewChain" = "चेन देखें";
-"storyChains.part" = "'%@' का भाग %d";
+"storyChains.part" = "'%2$@' का भाग %1$d";
 "storyChains.partShort" = "भाग %d";
 "storyChains.start" = "शुरुआत";
 "storyChains.end" = "अंत";
@@ -3737,8 +3737,8 @@
 "hiddenLayers.unlock.sheet.title" = "सीक्रेट शेड्यूल करें";
 "hiddenLayers.unlock.sheet.subtitle" = "टैप करने पर कंटेंट फिर भी खुल जाएगा।";
 "hiddenLayers.viewer.locked.single" = "एक सीक्रेट %@ खुलेगा";
-"hiddenLayers.viewer.locked.all" = "%1$d सीक्रेट %@ खुलेंगे";
-"hiddenLayers.viewer.locked.mixed" = "अभी %1$d सीक्रेट खुले हैं · %2$d और %@ खुलेंगे";
+"hiddenLayers.viewer.locked.all" = "%1$d सीक्रेट %2$@ खुलेंगे";
+"hiddenLayers.viewer.locked.mixed" = "अभी %1$d सीक्रेट खुले हैं · %2$d और %3$@ खुलेंगे";
 "hiddenLayers.viewer.locked.generic" = "अभी नहीं";
 "hiddenLayers.viewer.locked.until" = "%@ खुलेगा";
 "hiddenLayers.viewer.unlock.today" = "आज, %@";
@@ -4121,7 +4121,7 @@
 "chat.intro.relationship.notMutual" = "आप दोनों Moments पर एक-दूसरे को फ़ॉलो नहीं करते।";
 "chat.intro.relationship.viewerFollowsSince" = "आपने Moments पर @%@ को %@ से फ़ॉलो किया है।";
 "chat.intro.relationship.viewerFollows" = "आप Moments पर @%@ को फ़ॉलो करते हैं।";
-"chat.intro.relationship.mutualSince" = "आप दोनों %@ से Moments पर एक-दूसरे को फ़ॉलो कर रहे हैं।";
+"chat.intro.relationship.mutualSince" = "आप और @%@ %@ से Moments पर एक-दूसरे को फ़ॉलो कर रहे हैं।";
 "chat.intro.relationship.mutual" = "आप दोनों Moments पर एक-दूसरे को फ़ॉलो करते हैं।";
 "chat.intro.relationship.otherFollowsViewerSince" = "@%@ ने आपको Moments पर %@ से फ़ॉलो किया है।";
 "chat.intro.relationship.otherFollowsViewer" = "@%@ आपको फ़ॉलो करते हैं।";

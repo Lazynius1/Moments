@@ -3963,8 +3963,8 @@ Bei Fragen oder Anfragen zum Datenschutz kontaktiere uns unter soporte@momentsap
 "hiddenLayers.unlock.sheet.title" = "Geheimnis planen";
 "hiddenLayers.unlock.sheet.subtitle" = "Der Inhalt wird weiterhin per Tippen enthüllt.";
 "hiddenLayers.viewer.locked.single" = "Ein Geheimnis öffnet %@";
-"hiddenLayers.viewer.locked.all" = "%1$d Geheimnisse öffnen %@";
-"hiddenLayers.viewer.locked.mixed" = "%1$d Geheimnisse jetzt · %2$d weitere %@";
+"hiddenLayers.viewer.locked.all" = "%1$d Geheimnisse öffnen %2$@";
+"hiddenLayers.viewer.locked.mixed" = "%1$d Geheimnisse jetzt · %2$d weitere %3$@";
 "hiddenLayers.viewer.locked.generic" = "Noch nicht";
 "hiddenLayers.viewer.locked.until" = "Öffnet %@";
 "hiddenLayers.viewer.unlock.today" = "heute um %@";

@@ -4011,8 +4011,8 @@ For privacy questions or requests, contact us at soporte@momentsapp.app or visit
 "hiddenLayers.unlock.sheet.title" = "Schedule secret";
 "hiddenLayers.unlock.sheet.subtitle" = "The content will still reveal on tap.";
 "hiddenLayers.viewer.locked.single" = "A secret opens %@";
-"hiddenLayers.viewer.locked.all" = "%1$d secrets open %@";
-"hiddenLayers.viewer.locked.mixed" = "%1$d secrets now · %2$d more %@";
+"hiddenLayers.viewer.locked.all" = "%1$d secrets open %2$@";
+"hiddenLayers.viewer.locked.mixed" = "%1$d secrets now · %2$d more %3$@";
 "hiddenLayers.viewer.locked.generic" = "Not yet";
 "hiddenLayers.viewer.locked.until" = "Opens %@";
 "hiddenLayers.viewer.unlock.today" = "today at %@";

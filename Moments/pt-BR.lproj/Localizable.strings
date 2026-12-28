@@ -3963,8 +3963,8 @@ Para dúvidas ou solicitações sobre privacidade, entre em contato pelo e-mail 
 "hiddenLayers.unlock.sheet.title" = "Agendar segredo";
 "hiddenLayers.unlock.sheet.subtitle" = "O conteúdo ainda será revelado ao toque.";
 "hiddenLayers.viewer.locked.single" = "Um segredo abre %@";
-"hiddenLayers.viewer.locked.all" = "%1$d segredos abrem %@";
-"hiddenLayers.viewer.locked.mixed" = "%1$d segredos agora · mais %2$d %@";
+"hiddenLayers.viewer.locked.all" = "%1$d segredos abrem %2$@";
+"hiddenLayers.viewer.locked.mixed" = "%1$d segredos agora · mais %2$d %3$@";
 "hiddenLayers.viewer.locked.generic" = "Ainda não";
 "hiddenLayers.viewer.locked.until" = "Abre %@";
 "hiddenLayers.viewer.unlock.today" = "hoje às %@";

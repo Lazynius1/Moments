@@ -4032,8 +4032,8 @@ Para preguntas o solicitudes de privacidad, contacta con nosotros en soporte@mom
 "hiddenLayers.unlock.sheet.title" = "Programar secreto";
 "hiddenLayers.unlock.sheet.subtitle" = "El contenido seguirá revelándose al tocarlo.";
 "hiddenLayers.viewer.locked.single" = "Un secreto se abre %@";
-"hiddenLayers.viewer.locked.all" = "%1$d secretos se abren %@";
-"hiddenLayers.viewer.locked.mixed" = "%1$d secretos ahora · %2$d más %@";
+"hiddenLayers.viewer.locked.all" = "%1$d secretos se abren %2$@";
+"hiddenLayers.viewer.locked.mixed" = "%1$d secretos ahora · %2$d más %3$@";
 "hiddenLayers.viewer.locked.generic" = "Aún no";
 "hiddenLayers.viewer.locked.until" = "Se abre %@";
 "hiddenLayers.viewer.unlock.today" = "hoy a las %@";

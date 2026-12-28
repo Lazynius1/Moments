@@ -3737,8 +3737,8 @@ Anda dapat mengubah izin ini di Pengaturan iOS. Jika izin dinonaktifkan, beberap
 "hiddenLayers.unlock.sheet.title" = "Jadwalkan rahasia";
 "hiddenLayers.unlock.sheet.subtitle" = "Konten tetap akan terbuka saat diketuk.";
 "hiddenLayers.viewer.locked.single" = "Satu rahasia terbuka %@";
-"hiddenLayers.viewer.locked.all" = "%1$d rahasia terbuka %@";
-"hiddenLayers.viewer.locked.mixed" = "%1$d rahasia sekarang · %2$d lagi %@";
+"hiddenLayers.viewer.locked.all" = "%1$d rahasia terbuka %2$@";
+"hiddenLayers.viewer.locked.mixed" = "%1$d rahasia sekarang · %2$d lagi %3$@";
 "hiddenLayers.viewer.locked.generic" = "Belum";
 "hiddenLayers.viewer.locked.until" = "Terbuka %@";
 "hiddenLayers.viewer.unlock.today" = "hari ini pukul %@";

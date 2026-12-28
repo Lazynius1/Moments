@@ -85,7 +85,7 @@
 "feed.a11y.mute" = "靜音影片";
 "feed.a11y.unmute" = "取消靜音";
 "storyChains.viewChain" = "查看接龍";
-"storyChains.part" = "「%@」的第 %d 段";
+"storyChains.part" = "「%2$@」的第 %1$d 段";
 "storyChains.partShort" = "第 %d 段";
 "storyChains.start" = "開始";
 "storyChains.end" = "結束";
@@ -3737,8 +3737,8 @@
 "hiddenLayers.unlock.sheet.title" = "排程秘密內容";
 "hiddenLayers.unlock.sheet.subtitle" = "點擊後仍可揭開內容。";
 "hiddenLayers.viewer.locked.single" = "秘密內容將於 %@ 開啟";
-"hiddenLayers.viewer.locked.all" = "%1$d 則秘密內容將於 %@ 開啟";
-"hiddenLayers.viewer.locked.mixed" = "%1$d 則秘密內容現在開啟 · 另有 %2$d 則將於 %@ 開啟";
+"hiddenLayers.viewer.locked.all" = "%1$d 則秘密內容將於 %2$@ 開啟";
+"hiddenLayers.viewer.locked.mixed" = "%1$d 則秘密內容現在開啟 · 另有 %2$d 則將於 %3$@ 開啟";
 "hiddenLayers.viewer.locked.generic" = "尚未開啟";
 "hiddenLayers.viewer.locked.until" = "將於 %@ 開啟";
 "hiddenLayers.viewer.unlock.today" = "今天 %@";

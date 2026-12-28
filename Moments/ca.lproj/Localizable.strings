@@ -3986,8 +3986,8 @@ Per a preguntes o sol·licituds de privacitat, contacta amb nosaltres a soporte@
 "hiddenLayers.unlock.sheet.title" = "Programa el secret";
 "hiddenLayers.unlock.sheet.subtitle" = "El contingut es continuarà revelant en tocar-lo.";
 "hiddenLayers.viewer.locked.single" = "Un secret s'obre %@";
-"hiddenLayers.viewer.locked.all" = "%1$d secrets s'obren %@";
-"hiddenLayers.viewer.locked.mixed" = "%1$d secrets ara · %2$d més %@";
+"hiddenLayers.viewer.locked.all" = "%1$d secrets s'obren %2$@";
+"hiddenLayers.viewer.locked.mixed" = "%1$d secrets ara · %2$d més %3$@";
 "hiddenLayers.viewer.locked.generic" = "Encara no";
 "hiddenLayers.viewer.locked.until" = "S'obre %@";
 "hiddenLayers.viewer.unlock.today" = "avui a les %@";

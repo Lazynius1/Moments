@@ -3737,8 +3737,8 @@ Je kunt deze toestemmingen wijzigen in de iOS-instellingen. Als je ze uitschakel
 "hiddenLayers.unlock.sheet.title" = "Geheim inplannen";
 "hiddenLayers.unlock.sheet.subtitle" = "De inhoud wordt nog steeds zichtbaar door erop te tikken.";
 "hiddenLayers.viewer.locked.single" = "Een geheim gaat open om %@";
-"hiddenLayers.viewer.locked.all" = "%1$d geheimen gaan open om %@";
-"hiddenLayers.viewer.locked.mixed" = "Nu %1$d geheimen · nog %2$d om %@";
+"hiddenLayers.viewer.locked.all" = "%1$d geheimen gaan open om %2$@";
+"hiddenLayers.viewer.locked.mixed" = "Nu %1$d geheimen · nog %2$d om %3$@";
 "hiddenLayers.viewer.locked.generic" = "Nog niet";
 "hiddenLayers.viewer.locked.until" = "Gaat open %@";
 "hiddenLayers.viewer.unlock.today" = "vandaag om %@";
@@ -4121,7 +4121,7 @@ Je kunt deze toestemmingen wijzigen in de iOS-instellingen. Als je ze uitschakel
 "chat.intro.relationship.notMutual" = "Jullie volgen elkaar niet op Moments.";
 "chat.intro.relationship.viewerFollowsSince" = "Je volgt @%@ op Moments sinds %@.";
 "chat.intro.relationship.viewerFollows" = "Je volgt @%@ op Moments.";
-"chat.intro.relationship.mutualSince" = "Jullie volgen elkaar op Moments sinds %@.";
+"chat.intro.relationship.mutualSince" = "Jij en @%@ volgen elkaar op Moments sinds %@.";
 "chat.intro.relationship.mutual" = "Jullie volgen elkaar op Moments.";
 "chat.intro.relationship.otherFollowsViewerSince" = "@%@ volgt je op Moments sinds %@.";
 "chat.intro.relationship.otherFollowsViewer" = "@%@ volgt je op Moments.";

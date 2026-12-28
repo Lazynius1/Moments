@@ -85,7 +85,7 @@
 "feed.a11y.mute" = "動画をミュート";
 "feed.a11y.unmute" = "動画のミュートを解除";
 "storyChains.viewChain" = "チェーンを見る";
-"storyChains.part" = "「%@」の%d個目";
+"storyChains.part" = "「%2$@」の%1$d個目";
 "storyChains.partShort" = "%d個目";
 "storyChains.start" = "最初";
 "storyChains.end" = "最後";
@@ -3737,8 +3737,8 @@ iOSの設定から、これらのアクセス許可を変更できます。オ�
 "hiddenLayers.unlock.sheet.title" = "シークレットを予約";
 "hiddenLayers.unlock.sheet.subtitle" = "タップすれば、コンテンツは表示されます。";
 "hiddenLayers.viewer.locked.single" = "シークレットは%@に公開されます";
-"hiddenLayers.viewer.locked.all" = "%1$d個のシークレットが%@に公開されます";
-"hiddenLayers.viewer.locked.mixed" = "%1$d個のシークレットが公開中・あと%2$d個が%@";
+"hiddenLayers.viewer.locked.all" = "%1$d個のシークレットが%2$@に公開されます";
+"hiddenLayers.viewer.locked.mixed" = "%1$d個のシークレットが公開中・あと%2$d個が%3$@";
 "hiddenLayers.viewer.locked.generic" = "まだです";
 "hiddenLayers.viewer.locked.until" = "%@に公開";
 "hiddenLayers.viewer.unlock.today" = "今日 %@";

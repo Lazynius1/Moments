@@ -85,7 +85,7 @@
 "feed.a11y.mute" = "동영상 음소거";
 "feed.a11y.unmute" = "동영상 음소거 해제";
 "storyChains.viewChain" = "체인 보기";
-"storyChains.part" = "‘%@’의 %d번째 파트";
+"storyChains.part" = "‘%2$@’의 %1$d번째 파트";
 "storyChains.partShort" = "%d번째 파트";
 "storyChains.start" = "처음";
 "storyChains.end" = "끝";
@@ -3737,8 +3737,8 @@
 "hiddenLayers.unlock.sheet.title" = "비밀 콘텐츠 예약";
 "hiddenLayers.unlock.sheet.subtitle" = "콘텐츠는 탭하면 공개돼요.";
 "hiddenLayers.viewer.locked.single" = "비밀 콘텐츠가 %@에 열려요";
-"hiddenLayers.viewer.locked.all" = "비밀 콘텐츠 %1$d개가 %@에 열려요";
-"hiddenLayers.viewer.locked.mixed" = "지금 %1$d개 · %@에 %2$d개 더 열려요";
+"hiddenLayers.viewer.locked.all" = "비밀 콘텐츠 %1$d개가 %2$@에 열려요";
+"hiddenLayers.viewer.locked.mixed" = "지금 %1$d개 · %3$@에 %2$d개 더 열려요";
 "hiddenLayers.viewer.locked.generic" = "아직 안 열림";
 "hiddenLayers.viewer.locked.until" = "%@에 열려요";
 "hiddenLayers.viewer.unlock.today" = "오늘 %@";
@@ -4152,7 +4152,7 @@
 "groups.inviteForbiddenOne" = "%@님은 그룹 초대를 허용하지 않아요.";
 "groups.inviteForbiddenMany" = "%@님은 그룹 초대를 허용하지 않아요.";
 "chat.intro.request.blocked" = "이 계정은 메시지 요청을 받지 않아요.";
-"chat.request.closed.input" = "%c님은 메시지 요청을 받지 않아요";
+"chat.request.closed.input" = "%@님은 메시지 요청을 받지 않아요";
 "chat.request.error.notAllowed" = "이 사용자는 메시지 요청을 받지 않아요.";
 "login.passkey.noCredential.title" = "Passkey를 찾을 수 없어요";
 "login.passkey.noCredential.register" = "계정 만들기";

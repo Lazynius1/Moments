@@ -3963,8 +3963,8 @@ Per domande o richieste sulla privacy, contattaci a soporte@momentsapp.app o vis
 "hiddenLayers.unlock.sheet.title" = "Programma segreto";
 "hiddenLayers.unlock.sheet.subtitle" = "Il contenuto si rivelerà comunque al tocco.";
 "hiddenLayers.viewer.locked.single" = "Un segreto si apre %@";
-"hiddenLayers.viewer.locked.all" = "%1$d segreti si aprono %@";
-"hiddenLayers.viewer.locked.mixed" = "%1$d segreti ora · %2$d altri %@";
+"hiddenLayers.viewer.locked.all" = "%1$d segreti si aprono %2$@";
+"hiddenLayers.viewer.locked.mixed" = "%1$d segreti ora · %2$d altri %3$@";
 "hiddenLayers.viewer.locked.generic" = "Non ancora";
 "hiddenLayers.viewer.locked.until" = "Si apre %@";
 "hiddenLayers.viewer.unlock.today" = "oggi alle %@";
