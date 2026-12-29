@@ -325,10 +325,11 @@ async function runIncognitoTransition({ userId, requestedAction, timeZoneIdentif
   });
 }
 
-function createIncognitoHandler(requestedAction) {
+function createIncognitoHandler(requestedAction, options = {}) {
   return onRequest(
     {
-      timeoutSeconds: 30
+      timeoutSeconds: 30,
+      ...options
     },
     async (req, res) => {
       setProxyCors(res);

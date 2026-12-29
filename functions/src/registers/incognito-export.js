@@ -183,7 +183,9 @@ const {
   warningModerationDecision
 } = h;
 
-const getIncognitoState = createIncognitoHandler('get');
+// La consulta más frecuente de todas y la app no la espera: con 1/6 de vCPU deja sitio a las
+// demás en la cuota regional de Cloud Run.
+const getIncognitoState = createIncognitoHandler('get', { cpu: 'gcf_gen1', concurrency: 1 });
 const activateIncognito = createIncognitoHandler('activate');
 const pauseIncognito = createIncognitoHandler('pause');
 const resumeIncognito = createIncognitoHandler('resume');
