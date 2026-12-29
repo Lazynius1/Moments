@@ -268,6 +268,12 @@ class ProfileHighlightsViewModel: ObservableObject {
     private var contentKey: String?
     private var requestId = UUID()
     private var reloadAfterCurrent = false
+    /// Compartida entre perfiles: lo guardado se enseña al momento y solo se vuelve a pedir,
+    /// por detrás, si ya no es reciente.
+    @MainActor private static var recent: [String: (highlights: [HighlightedStory], date: Date)] = [:]
+    /// Los propios solo cambian desde aquí, y entonces se piden con `forceRefresh`.
+    private static let ownLifetime: TimeInterval = 60 * 60
+    private static let otherLifetime: TimeInterval = 2 * 60
 
     private func isPermissionDeniedError(_ error: Error) -> Bool {
         let nsError = error as NSError
@@ -277,6 +283,7 @@ class ProfileHighlightsViewModel: ObservableObject {
             || message.contains("insufficient permissions")
     }
 
+    @MainActor
     func loadHighlights(userId: String, forceRefresh: Bool = false) {
         guard let viewerId = Auth.auth().currentUser?.uid else { return }
         let key = "\(viewerId)/\(userId)"
@@ -287,11 +294,23 @@ class ProfileHighlightsViewModel: ObservableObject {
         loadTask?.cancel()
         let id = UUID()
         requestId = id
-        if contentKey != key { highlights = [] }
+        let cached = Self.recent[key]
+        let lifetime = viewerId == userId ? Self.ownLifetime : Self.otherLifetime
+        if !forceRefresh, let cached, (0 ..< lifetime).contains(Date().timeIntervalSince(cached.date)) {
+            contentKey = key
+            loadingKey = nil
+            loadTask = nil
+            reloadAfterCurrent = false
+            highlights = cached.highlights
+            isLoading = false
+            errorMessage = nil
+            return
+        }
+        if contentKey != key { highlights = cached?.highlights ?? [] }
         contentKey = key
         loadingKey = key
         reloadAfterCurrent = false
-        isLoading = true
+        isLoading = cached == nil
         errorMessage = nil
 
         loadTask = Task { @MainActor [weak self] in
@@ -299,8 +318,13 @@ class ProfileHighlightsViewModel: ObservableObject {
             let result: Result<[HighlightedStory], Error>
             if let response = await BackendFeedService.shared.fetchVisibleHighlights(targetUserId: userId, limit: 30) {
                 result = .success(response.highlights)
+                Self.recent[key] = (response.highlights, Date())
+            } else if !forceRefresh, let cached {
+                // Sin respuesta del servidor vale más lo guardado que la copia local de Firestore.
+                result = .success(cached.highlights)
             } else {
                 guard !Task.isCancelled, self.requestId == id else { return }
+                Self.recent[key] = nil
                 result = await withCheckedContinuation { continuation in
                     self.firestoreService.fetchHighlights(userId: userId) { response in
                         switch response {
@@ -331,7 +355,7 @@ class ProfileHighlightsViewModel: ObservableObject {
             self.loadTask = nil
             if self.reloadAfterCurrent {
                 self.reloadAfterCurrent = false
-                self.loadHighlights(userId: userId)
+                self.loadHighlights(userId: userId, forceRefresh: true)
             }
         }
     }

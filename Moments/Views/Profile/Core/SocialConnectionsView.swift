@@ -217,7 +217,7 @@ struct SocialConnectionsScreen<VM: UserListViewModel & ObservableObject>: View {
             }
             if includesVisits {
                 if isOwnProfile, let profileViewModel = listViewModel as? ProfileViewModel {
-                    profileViewModel.refreshVisits()
+                    profileViewModel.refreshVisitsIfNeeded()
                 } else {
                     visitsViewModel.fetchVisits()
                 }

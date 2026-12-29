@@ -101,21 +101,40 @@ final class IncognitoModeService: ObservableObject {
     private var countdownTask: Task<Void, Never>?
     private var sessionExpectedEndTime: Date?
     private var lastKnownTimezoneIdentifier = TimeZone.current.identifier
+    /// Último estado confirmado por el servidor, y de qué cuenta es.
+    private var lastSync: (userId: String, date: Date)?
+    private var loadingUserId: String?
+    private static let stateLifetime: TimeInterval = 5 * 60
 
     private init() {
         hydrateFromMirror()
     }
 
     func loadState() {
+        refresh()
+    }
+
+    /// Se llama al volver a la app y cada vez que aparece el perfil: solo pregunta al
+    /// servidor si el estado que tenemos ya no es reciente.
+    func refresh() {
+        guard let userId = Auth.auth().currentUser?.uid else {
+            lastErrorState = .unauthorized
+            return
+        }
+        guard loadingUserId != userId, !hasRecentState(for: userId) else { return }
+        loadingUserId = userId
         Task {
             await perform(.get)
+            if loadingUserId == userId { loadingUserId = nil }
         }
     }
 
-    func refresh() {
-        Task {
-            await perform(.get)
-        }
+    private func hasRecentState(for userId: String) -> Bool {
+        guard let lastSync, lastSync.userId == userId,
+              lastErrorState == nil || lastErrorState == .exhausted else { return false }
+        // Los minutos se renuevan con el día.
+        return (0 ..< Self.stateLifetime).contains(Date().timeIntervalSince(lastSync.date))
+            && Calendar.current.isDateInToday(lastSync.date)
     }
 
     func activate() {
@@ -165,6 +184,8 @@ final class IncognitoModeService: ObservableObject {
         dailyBudgetSeconds = 30 * 60
         sessionExpectedEndTime = nil
         lastErrorState = nil
+        lastSync = nil
+        loadingUserId = nil
         defaults?.removeObject(forKey: SharedDefaultsKeys.mirroredState)
         defaults?.removeObject(forKey: SharedDefaultsKeys.mirroredIsActive)
         defaults?.removeObject(forKey: SharedDefaultsKeys.mirroredRemainingSeconds)
@@ -192,6 +213,7 @@ final class IncognitoModeService: ObservableObject {
             let token = try await user.getIDToken()
             let response = try await callBackend(action: action, token: token)
             apply(response.state)
+            lastSync = (user.uid, Date())
 
             if response.reason == "exhausted" {
                 lastErrorState = .exhausted

@@ -24,6 +24,8 @@ class ProfileViewModel: ObservableObject, UserListViewModel {
     @Published var errorMessage: String?
     @Published var profileImagePath: String?
     @Published var isRefreshing: Bool = false
+    /// Cambia al recargar el perfil a mano, para volver a pedir los destacados.
+    @Published var highlightsRefreshToken = 0
     @Published var isOffline: Bool = false
 
     private let firestoreService = FirestoreService()
@@ -192,10 +194,20 @@ class ProfileViewModel: ObservableObject, UserListViewModel {
         fetchVisits(userId: userId)
     }
 
+    /// Al volver a la lista desde un perfil no hace falta pedir las visitas otra vez.
+    func refreshVisitsIfNeeded() {
+        if isLoadingVisits { return }
+        if let lastVisitsRefresh, !groupedVisits.isEmpty,
+           (0 ..< 60).contains(Date().timeIntervalSince(lastVisitsRefresh)) { return }
+        refreshVisits()
+    }
+
     func refreshConnections() {
         guard let userId = Auth.auth().currentUser?.uid else { return }
         fetchConnections(userId: userId)
     }
+
+    private var lastVisitsRefresh: Date?
 
     private func fetchVisits(userId: String) {
         isLoadingVisits = true
@@ -205,6 +217,7 @@ class ProfileViewModel: ObservableObject, UserListViewModel {
 
             let grouped = await ProfileVisitsService.shared.fetchGroupedVisits(userId: userId)
             self.groupedVisits = grouped
+            self.lastVisitsRefresh = Date()
             self.visits = grouped.map(\.user)
 
             var timestamps: [String: [Date]] = [:]
@@ -481,6 +494,7 @@ class ProfileViewModel: ObservableObject, UserListViewModel {
 
     // ✅ NUEVA FUNCIÓN: Perform refresh real
     private func performRefresh(userId: String) {
+        highlightsRefreshToken += 1
         let refreshGroup = DispatchGroup()
         var hasErrors = false
 

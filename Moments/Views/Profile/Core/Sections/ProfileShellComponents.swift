@@ -207,7 +207,8 @@ struct ModernProfileContentView: View {
                         ProfileHighlightsView(
                             userId: viewModel.userProfile?.id ?? "",
                             isOwnProfile: viewModel.userProfile?.id == Auth.auth().currentUser?.uid,
-                            isCompact: true
+                            isCompact: true,
+                            refreshTrigger: viewModel.highlightsRefreshToken
                         )
                         .padding(.bottom, 6)
 
