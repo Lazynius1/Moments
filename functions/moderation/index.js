@@ -1,14 +1,43 @@
 const { sightenginePayloadToSignals } = require('./adapters/sightengine');
 const { rekognitionLabelsToSignals } = require('./adapters/rekognition');
+const { openAIModerationToSignals } = require('./adapters/openai');
 const { DEFAULT_POLICY, evaluateModerationPolicy } = require('./policy');
 const { warningModerationDecision } = require('./decisions');
 
 function createImageModerationService({
   callSightengineModeration,
   callRekognitionModeration,
+  callOpenAIImageModeration,
   loadPolicy = async () => DEFAULT_POLICY,
   forceProvider = null
 }) {
+  const providers = [
+    {
+      name: 'sightengine',
+      readSignals: async (imageBuffer) => ({
+        signals: sightenginePayloadToSignals(await callSightengineModeration(imageBuffer))
+      })
+    },
+    {
+      name: 'rekognition',
+      readSignals: async (imageBuffer) => {
+        const payload = await callRekognitionModeration(imageBuffer);
+        return {
+          signals: rekognitionLabelsToSignals(payload.ModerationLabels || []),
+          details: { moderationModelVersion: payload.ModerationModelVersion || null }
+        };
+      }
+    },
+    {
+      name: 'openai',
+      readSignals: async (imageBuffer) => ({
+        signals: openAIModerationToSignals(await callOpenAIImageModeration(imageBuffer))
+      })
+    }
+  ];
+  const forced = providers.filter((provider) => provider.name === forceProvider);
+  const activeProviders = forced.length > 0 ? forced : providers;
+
   async function moderateImageBufferWithFallback(imageBuffer) {
     let policy = DEFAULT_POLICY;
     try {
@@ -17,47 +46,27 @@ function createImageModerationService({
       console.warn('moderation policy load failed, using defaults:', error.message);
     }
 
-    const providers = forceProvider === 'rekognition'
-      ? ['rekognition']
-      : forceProvider === 'sightengine'
-        ? ['sightengine']
-        : ['sightengine', 'rekognition'];
+    // El motivo se queda en los registros: `details` llega a la app.
+    const failedProviders = [];
 
-    let lastError = null;
-
-    for (let index = 0; index < providers.length; index += 1) {
-      const provider = providers[index];
-      const fallbackUsed = provider === 'rekognition' && providers[0] === 'sightengine';
-
+    for (const provider of activeProviders) {
       try {
-        if (provider === 'sightengine') {
-          const payload = await callSightengineModeration(imageBuffer);
-          const signals = sightenginePayloadToSignals(payload);
-          return evaluateModerationPolicy(signals, policy, {
-            provider: 'sightengine',
-            details: { fallbackUsed: false }
-          });
-        }
-
-        const payload = await callRekognitionModeration(imageBuffer);
-        const signals = rekognitionLabelsToSignals(payload.ModerationLabels || []);
-        const decision = evaluateModerationPolicy(signals, policy, {
-          provider: 'rekognition',
+        const { signals, details = {} } = await provider.readSignals(imageBuffer);
+        return evaluateModerationPolicy(signals, policy, {
+          provider: provider.name,
           details: {
-            fallbackUsed,
-            moderationModelVersion: payload.ModerationModelVersion || null,
-            ...(fallbackUsed && lastError ? { primaryProviderError: lastError.message } : {})
+            ...details,
+            fallbackUsed: failedProviders.length > 0,
+            ...(failedProviders.length > 0 ? { failedProviders } : {})
           }
         });
-        return decision;
       } catch (error) {
-        lastError = error;
-        if (index === providers.length - 1) {
-          break;
-        }
+        failedProviders.push(provider.name);
+        console.warn(`moderation provider ${provider.name} failed: ${error?.name || 'Error'}: ${error?.message || 'unknown'}`);
       }
     }
 
+    console.error(`moderation unavailable: all providers failed (${failedProviders.join(', ')})`);
     return warningModerationDecision(
       'Revisión manual pendiente por indisponibilidad temporal del sistema de moderación',
       'system_error',
@@ -67,7 +76,7 @@ function createImageModerationService({
         combinedScore: 0,
         details: {
           fallbackUsed: true,
-          primaryProviderError: lastError?.message || 'unknown'
+          failedProviders
         }
       }
     );
@@ -82,6 +91,7 @@ module.exports = {
   createImageModerationService,
   sightenginePayloadToSignals,
   rekognitionLabelsToSignals,
+  openAIModerationToSignals,
   evaluateModerationPolicy,
   DEFAULT_POLICY
 };

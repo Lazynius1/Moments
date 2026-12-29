@@ -653,7 +653,7 @@ async function callSightengineModeration(imageBuffer) {
   const formData = new FormData();
   formData.append('api_user', SIGHTENGINE_USER.value());
   formData.append('api_secret', SIGHTENGINE_SECRET.value());
-  formData.append('models', 'nudity-2.1,face-attributes,scam,offensive');
+  formData.append('models', 'nudity-2.1,scam,offensive');
   formData.append('media', new Blob([imageBuffer], { type: 'image/jpeg' }), 'frame.jpg');
 
   const upstream = await fetch('https://api.sightengine.com/1.0/check.json', {
@@ -683,9 +683,41 @@ async function callRekognitionModeration(imageBuffer) {
   return response;
 }
 
+async function callOpenAIImageModeration(imageBuffer) {
+  const upstream = await fetch('https://api.openai.com/v1/moderations', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${OPENAI_API_KEY.value()}`
+    },
+    body: JSON.stringify({
+      model: 'omni-moderation-latest',
+      input: [{
+        type: 'image_url',
+        image_url: { url: `data:${imageMimeType(imageBuffer)};base64,${imageBuffer.toString('base64')}` }
+      }]
+    }),
+    signal: AbortSignal.timeout(20_000)
+  });
+
+  const payloadText = await upstream.text();
+  if (!upstream.ok) {
+    throw new Error(`OpenAI image moderation failed with status ${upstream.status}: ${payloadText.slice(0, 300)}`);
+  }
+
+  return JSON.parse(payloadText);
+}
+
+function imageMimeType(imageBuffer) {
+  if (imageBuffer.subarray(0, 4).toString('hex') === '89504e47') return 'image/png';
+  if (imageBuffer.subarray(8, 12).toString('latin1') === 'WEBP') return 'image/webp';
+  return 'image/jpeg';
+}
+
 const imageModerationService = createImageModerationService({
   callSightengineModeration,
   callRekognitionModeration,
+  callOpenAIImageModeration,
   loadPolicy: loadModerationPolicy,
   forceProvider: process.env.MODERATION_FORCE_PROVIDER || null
 });
