@@ -6,9 +6,9 @@ struct HiddenTextView: View {
     let text: String
     var fontSize: CGFloat = 24
     /// Ancho de la zona visible; el alto es proporcional.
-    var lensWidth: CGFloat = 170
+    var lensWidth: CGFloat = 150
     /// Segundos que tarda en volver a taparse lo que deja atrás el dedo.
-    var trailDuration: Double = 0.45
+    var trailDuration: Double = 0.85
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var lens = HiddenTextLens()
@@ -223,8 +223,8 @@ private struct HiddenTextLensGesture: UIGestureRecognizerRepresentable {
 #if DEBUG
 /// Prototipo: textos de muestra y ajustes para decidir el tacto. No se publica nada.
 struct HiddenTextPrototypeSection: View {
-    @State private var lensWidth: CGFloat = 170
-    @State private var trailDuration = 0.45
+    @State private var lensWidth: CGFloat = 150
+    @State private var trailDuration = 0.85
 
     var body: some View {
         VStack(alignment: .leading, spacing: 30) {
