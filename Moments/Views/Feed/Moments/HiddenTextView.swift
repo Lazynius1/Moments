@@ -138,10 +138,10 @@ final class HiddenTextLens {
     private func spot(at finger: CGPoint, width: CGFloat, opacity: Double, in context: inout GraphicsContext) {
         guard width > 1 else { return }
         // Algo por encima del dedo, para que no tape lo que se está leyendo.
-        let center = CGPoint(x: finger.x, y: finger.y - 30)
+        let center = CGPoint(x: finger.x, y: finger.y - 34)
         var layer = context
         layer.translateBy(x: center.x, y: center.y)
-        layer.scaleBy(x: 1, y: 0.46)
+        layer.scaleBy(x: 1, y: 0.3)
         let radius = width / 2
         layer.fill(
             Path(ellipseIn: CGRect(x: -radius, y: -radius, width: width, height: width)),
