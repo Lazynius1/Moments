@@ -104,6 +104,10 @@ struct FeedListSection: View {
                             .frame(height: feedContentTopInset)
                             .id("feed-top")
 
+                        #if DEBUG
+                        HiddenTextPrototypeSection()
+                        #endif
+
                         if viewModel.isLoading && displayedMoments.isEmpty {
                             ForEach(0..<4, id: \.self) { _ in
                                 FeedPostSkeletonView(colorScheme: colorScheme)
