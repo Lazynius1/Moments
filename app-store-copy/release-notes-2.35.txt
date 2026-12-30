@@ -1,0 +1,208 @@
+<es-ES>
+Novedades de Moments (v2.35)
+
+Comparte fotos y vídeos en Moments desde cualquier app.
+
+En esta versión:
+
+COMPARTIR EN MOMENTS
+- En tu galería o en otra app, toca Compartir y elige Moments: conviértelo en un momento, una historia o un mensaje.
+
+Y ADEMÁS
+- Más rápido y estable: menos esperas y menos cierres inesperados.
+</es-ES>
+<ca>
+Novetats de Moments (v2.35)
+
+Comparteix fotos i vídeos a Moments des de qualsevol app.
+
+En aquesta versió:
+
+COMPARTIR A MOMENTS
+- A la galeria o en una altra app, toca Compartir i tria Moments: converteix-ho en un moment, una història o un missatge.
+
+I A MÉS
+- Més ràpid i estable: menys esperes i menys tancaments inesperats.
+</ca>
+<en-US>
+What's new in Moments (v2.35)
+
+Share photos and videos to Moments from any app.
+
+In this version:
+
+SHARE TO MOMENTS
+- In your gallery or another app, tap Share and choose Moments: turn it into a moment, a story or a message.
+
+AND ALSO
+- Faster and more stable: less waiting and fewer unexpected crashes.
+</en-US>
+<de-DE>
+Neu in Moments (v2.35)
+
+Teile Fotos und Videos aus jeder App in Moments.
+
+In dieser Version:
+
+IN MOMENTS TEILEN
+- Tippe in deiner Galerie oder einer anderen App auf „Teilen“ und wähle Moments: Mach daraus einen Moment, eine Story oder eine Nachricht.
+
+AUSSERDEM
+- Schneller und stabiler: Weniger Warten und weniger unerwartete Abstürze.
+</de-DE>
+<fr-FR>
+Nouveautés de Moments (v2.35)
+
+Partagez des photos et vidéos sur Moments depuis n'importe quelle app.
+
+Dans cette version :
+
+PARTAGER SUR MOMENTS
+- Dans votre galerie ou une autre app, touchez Partager et choisissez Moments : faites-en un moment, une story ou un message.
+
+ET AUSSI
+- Plus rapide et plus stable : moins d'attente et moins de fermetures inattendues.
+</fr-FR>
+<it>
+Novità di Moments (v2.35)
+
+Condividi foto e video su Moments da qualsiasi app.
+
+In questa versione:
+
+CONDIVIDI SU MOMENTS
+- Nella galleria o in un'altra app, tocca Condividi e scegli Moments: trasformalo in un momento, una storia o un messaggio.
+
+E INOLTRE
+- Più veloce e stabile: meno attese e meno chiusure impreviste.
+</it>
+<pt-BR>
+Novidades do Moments (v2.35)
+
+Compartilhe fotos e vídeos no Moments de qualquer app.
+
+Nesta versão:
+
+COMPARTILHAR NO MOMENTS
+- Na galeria ou em outro app, toque em Compartilhar e escolha Moments: transforme em um momento, um story ou uma mensagem.
+
+E MAIS
+- Mais rápido e estável: menos espera e menos fechamentos inesperados.
+</pt-BR>
+<pt-PT>
+Novidades do Moments (v2.35)
+
+Partilha fotos e vídeos no Moments a partir de qualquer app.
+
+Nesta versão:
+
+PARTILHAR NO MOMENTS
+- Na galeria ou noutra app, toca em Partilhar e escolhe Moments: transforma-o num momento, numa história ou numa mensagem.
+
+E AINDA
+- Mais rápido e estável: menos espera e menos encerramentos inesperados.
+</pt-PT>
+<nl-NL>
+Nieuw in Moments (v2.35)
+
+Deel foto's en video's in Moments vanuit elke app.
+
+In deze versie:
+
+DELEN IN MOMENTS
+- Tik in je galerij of een andere app op Delen en kies Moments: maak er een moment, een verhaal of een bericht van.
+
+EN VERDER
+- Sneller en stabieler: minder wachten en minder onverwachte crashes.
+</nl-NL>
+<pl>
+Nowości w Moments (v2.35)
+
+Udostępniaj zdjęcia i filmy w Moments z dowolnej aplikacji.
+
+W tej wersji:
+
+UDOSTĘPNIJ W MOMENTS
+- W galerii lub innej aplikacji stuknij Udostępnij i wybierz Moments: zrób z tego moment, relację lub wiadomość.
+
+A TAKŻE
+- Szybciej i stabilniej: mniej czekania i mniej nieoczekiwanych zamknięć.
+</pl>
+<tr>
+Moments'taki yenilikler (v2.35)
+
+Fotoğraf ve videoları herhangi bir uygulamadan Moments'ta paylaş.
+
+Bu sürümde:
+
+MOMENTS'TA PAYLAŞ
+- Galerinde veya başka bir uygulamada Paylaş'a dokunup Moments'ı seç: bir moment, hikâye veya mesaja dönüştür.
+
+AYRICA
+- Daha hızlı ve kararlı: daha az bekleme, daha az beklenmedik kapanma.
+</tr>
+<hi>
+Moments में नया (v2.35)
+
+किसी भी ऐप से फ़ोटो और वीडियो Moments पर शेयर करें।
+
+इस वर्ज़न में:
+
+MOMENTS पर शेयर करें
+- गैलरी या किसी दूसरे ऐप में शेयर पर टैप करें और Moments चुनें: उसे मोमेंट, स्टोरी या मैसेज बनाएं।
+
+और भी
+- ज़्यादा तेज़ और स्थिर: कम इंतज़ार और ऐप का अचानक बंद होना कम।
+</hi>
+<id>
+Yang baru di Moments (v2.35)
+
+Bagikan foto dan video ke Moments dari aplikasi mana pun.
+
+Di versi ini:
+
+BAGIKAN KE MOMENTS
+- Di galeri atau aplikasi lain, ketuk Bagikan lalu pilih Moments: jadikan moment, story, atau pesan.
+
+DAN JUGA
+- Lebih cepat dan stabil: lebih sedikit menunggu dan lebih jarang tertutup tiba-tiba.
+</id>
+<ja>
+Momentsの新機能 (v2.35)
+
+どのアプリからでも写真や動画をMomentsでシェアできます。
+
+このバージョンでは:
+
+MOMENTSでシェア
+- ギャラリーや他のアプリで「共有」をタップしてMomentsを選ぶだけ。Moment、ストーリーズ、メッセージにできます。
+
+その他
+- さらに速く、安定：待ち時間と予期しない終了を減らしました。
+</ja>
+<ko>
+Moments의 새로운 기능 (v2.35)
+
+어떤 앱에서든 사진과 동영상을 Moments에 공유하세요.
+
+이번 버전:
+
+MOMENTS에 공유
+- 갤러리나 다른 앱에서 공유를 누르고 Moments를 선택하세요. 모먼트, 스토리, 메시지로 만들 수 있어요.
+
+그리고
+- 더 빠르고 안정적으로: 기다림과 예기치 않은 종료를 줄였어요.
+</ko>
+<zh-Hant>
+Moments 新功能 (v2.35)
+
+從任何 App 將相片和影片分享到 Moments。
+
+此版本:
+
+分享到 MOMENTS
+- 在相簿或其他 App 中點一下「分享」並選擇 Moments，就能變成 Moment、限時動態或訊息。
+
+此外
+- 更快、更穩定：減少等待，也減少意外關閉。
+</zh-Hant>

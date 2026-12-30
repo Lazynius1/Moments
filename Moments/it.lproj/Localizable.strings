@@ -2859,8 +2859,8 @@
 
 /* Whats New v2.14 */
 "whatsNew.title" = "Novità in Moments!";
-"whatsNew.subtitle" = "Il tuo 2026 su Moments, feedback dall'app e tutte le tue chat.";
-"whatsNew.button" = "Esplora Moments 2.33";
+"whatsNew.subtitle" = "Condividi foto e video su Moments da qualsiasi app.";
+"whatsNew.button" = "Esplora Moments 2.35";
 /* Best Friends */
 "bestFriends.title" = "Migliori amici";
 "bestFriends.empty.title" = "Nessun migliore amico";
@@ -4522,7 +4522,7 @@ Per domande o richieste sulla privacy, contattaci a soporte@momentsapp.app o vis
 
 // MARK: - What's New 2.19
 
-"whatsNew.note.closing" = "Grazie per quest'anno insieme a noi! Ci vediamo nel 2027 ✨";
+"whatsNew.note.closing" = "Grazie per aver condiviso i tuoi momenti! Buon 2027 ✨";
 "messageRequests.folder.picker" = "Cartella";
 "messageRequests.folder.requests" = "Richieste";
 "messageRequests.folder.old" = "Vecchie";
@@ -5165,19 +5165,12 @@ Per domande o richieste sulla privacy, contattaci a soporte@momentsapp.app o vis
 "modernComments.replyTo.placeholder" = "Rispondi a %@…";
 "modernComments.loadEarlier" = "Mostra commenti precedenti";
 
-"whatsNew.sectionYear233" = "Il tuo anno";
-"whatsNew.sectionDiscover233" = "Scopri";
-"whatsNew.sectionMore233" = "E inoltre";
-"whatsNew.yearRecap233.title" = "Il tuo 2026 su Moments";
-"whatsNew.yearRecap233.description" = "Il tuo anno in formato storia: numeri, posti, le tue persone e la tua personalità. Dal 12 dicembre, nella prima bolla delle storie.";
-"whatsNew.sameAudio233.title" = "Storie con lo stesso audio";
-"whatsNew.sameAudio233.description" = "Tocca l'audio di una storia per scoprirne altre che lo usano.";
-"whatsNew.feedback233.title" = "Invia feedback";
-"whatsNew.feedback233.description" = "Novità nelle Impostazioni: raccontaci un problema, un'idea o una segnalazione di sicurezza senza uscire dall'app.";
-"whatsNew.allChats233.title" = "Tutte le tue chat";
-"whatsNew.allChats233.description" = "Arrivando in fondo alla lista delle chat, si caricano anche le conversazioni più vecchie.";
-"whatsNew.fluid233.title" = "Più veloce e fluida";
-"whatsNew.fluid233.description" = "Più prestazioni e stabilità.";
+"whatsNew.sectionShare235" = "Condividi";
+"whatsNew.sectionMore235" = "E inoltre";
+"whatsNew.share235.title" = "Condividi su Moments";
+"whatsNew.share235.description" = "Nella galleria o in un'altra app, tocca Condividi e scegli Moments: trasformalo in un momento, una storia o un messaggio.";
+"whatsNew.stable235.title" = "Più veloce e stabile";
+"whatsNew.stable235.description" = "Meno attese e meno chiusure impreviste.";
 
 /* Enviar comentarios (Ajustes) */
 "feedback.settingsRow.title" = "Invia feedback";

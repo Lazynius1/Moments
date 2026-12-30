@@ -2712,8 +2712,8 @@
 "banner.verb.message" = "आपको मैसेज भेजा";
 /* Whats New v2.16 */
 "whatsNew.title" = "Moments में नया!";
-"whatsNew.subtitle" = "Moments पर आपका 2026, ऐप से फ़ीडबैक और आपकी सारी चैट।";
-"whatsNew.button" = "Moments 2.33 देखें";
+"whatsNew.subtitle" = "किसी भी ऐप से फ़ोटो और वीडियो Moments पर शेयर करें।";
+"whatsNew.button" = "Moments 2.35 देखें";
 /* Best Friends */
 "bestFriends.title" = "करीबी दोस्त";
 "bestFriends.empty.title" = "कोई करीबी दोस्त नहीं";
@@ -4259,7 +4259,7 @@
 "permission.tracking.denied.subtitle" = "ज़्यादा प्रासंगिक विज्ञापन पाने के लिए सेटिंग्स › प्राइवेसी › ट्रैकिंग में जाकर ट्रैकिंग चालू करें।";
 "permission.tracking.denied.openSettings" = "सेटिंग्स खोलें";
 
-"whatsNew.note.closing" = "यह साल हमारे साथ बिताने के लिए शुक्रिया! 2027 में फिर मिलते हैं ✨";
+"whatsNew.note.closing" = "अपने पल शेयर करने के लिए शुक्रिया! 2027 मुबारक ✨";
 "messageRequests.folder.picker" = "फ़ोल्डर";
 "messageRequests.folder.requests" = "अनुरोध";
 "messageRequests.folder.old" = "पुराने";
@@ -4902,19 +4902,12 @@
 "modernComments.replyTo.placeholder" = "%@ को जवाब दें…";
 "modernComments.loadEarlier" = "पिछली टिप्पणियाँ देखें";
 
-"whatsNew.sectionYear233" = "आपका साल";
-"whatsNew.sectionDiscover233" = "खोजें";
-"whatsNew.sectionMore233" = "और भी";
-"whatsNew.yearRecap233.title" = "Moments पर आपका 2026";
-"whatsNew.yearRecap233.description" = "आपका साल स्टोरी फ़ॉर्मेट में: नंबर, जगहें, आपके लोग और आपकी पर्सनैलिटी। 12 दिसंबर से, स्टोरीज़ के पहले बबल में।";
-"whatsNew.sameAudio233.title" = "एक ही ऑडियो वाली स्टोरीज़";
-"whatsNew.sameAudio233.description" = "किसी स्टोरी के ऑडियो पर टैप करें और उसे इस्तेमाल करने वाली दूसरी स्टोरीज़ खोजें।";
-"whatsNew.feedback233.title" = "फ़ीडबैक भेजें";
-"whatsNew.feedback233.description" = "सेटिंग्स में नया: ऐप छोड़े बिना हमें कोई समस्या, आइडिया या सुरक्षा से जुड़ी चिंता बताएँ।";
-"whatsNew.allChats233.title" = "आपकी सारी चैट";
-"whatsNew.allChats233.description" = "इनबॉक्स के आख़िर तक पहुँचने पर पुरानी बातचीत भी लोड हो जाती है।";
-"whatsNew.fluid233.title" = "ज़्यादा तेज़ और स्मूद";
-"whatsNew.fluid233.description" = "बेहतर परफ़ॉर्मेंस और स्थिरता।";
+"whatsNew.sectionShare235" = "शेयर करें";
+"whatsNew.sectionMore235" = "और भी";
+"whatsNew.share235.title" = "Moments पर शेयर करें";
+"whatsNew.share235.description" = "गैलरी या किसी दूसरे ऐप में शेयर पर टैप करें और Moments चुनें: उसे मोमेंट, स्टोरी या मैसेज बनाएं।";
+"whatsNew.stable235.title" = "ज़्यादा तेज़ और स्थिर";
+"whatsNew.stable235.description" = "कम इंतज़ार और ऐप का अचानक बंद होना कम।";
 
 /* Enviar comentarios (Ajustes) */
 "feedback.settingsRow.title" = "फ़ीडबैक भेजें";

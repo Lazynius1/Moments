@@ -2712,8 +2712,8 @@
 "banner.verb.message" = "sana mesaj gönderdi";
 /* Whats New v2.16 */
 "whatsNew.title" = "Moments'ta yenilikler!";
-"whatsNew.subtitle" = "Moments'ta 2026 yılın, uygulamadan geri bildirim ve tüm sohbetlerin.";
-"whatsNew.button" = "Moments 2.33'yi keşfet";
+"whatsNew.subtitle" = "Fotoğraf ve videoları herhangi bir uygulamadan Moments'ta paylaş.";
+"whatsNew.button" = "Moments 2.35'i keşfet";
 /* Best Friends */
 "bestFriends.title" = "Yakın Arkadaşlar";
 "bestFriends.empty.title" = "Yakın arkadaş yok";
@@ -4259,7 +4259,7 @@ Bu izinleri iOS Ayarları’ndan değiştirebilirsiniz. İzinleri kapatırsanız
 "permission.tracking.denied.subtitle" = "Daha alakalı reklamlar görmek için Ayarlar › Gizlilik › İzleme bölümünden izlemeyi aç.";
 "permission.tracking.denied.openSettings" = "Ayarları aç";
 
-"whatsNew.note.closing" = "Bu yıl bizimle olduğun için teşekkürler! 2027'de görüşmek üzere ✨";
+"whatsNew.note.closing" = "Anlarını paylaştığın için teşekkürler! Mutlu 2027 ✨";
 "messageRequests.folder.picker" = "Klasör";
 "messageRequests.folder.requests" = "İstekler";
 "messageRequests.folder.old" = "Eski";
@@ -4902,19 +4902,12 @@ Bu izinleri iOS Ayarları’ndan değiştirebilirsiniz. İzinleri kapatırsanız
 "modernComments.replyTo.placeholder" = "%@ kişisine yanıt ver…";
 "modernComments.loadEarlier" = "Önceki yorumları gör";
 
-"whatsNew.sectionYear233" = "Senin yılın";
-"whatsNew.sectionDiscover233" = "Keşfet";
-"whatsNew.sectionMore233" = "Ve dahası";
-"whatsNew.yearRecap233.title" = "Moments'ta 2026 yılın";
-"whatsNew.yearRecap233.description" = "Yılın hikâye formatında: sayılar, yerler, insanların ve kişiliğin. 12 Aralık'tan itibaren, ilk hikâye balonunda.";
-"whatsNew.sameAudio233.title" = "Aynı sesi kullanan hikâyeler";
-"whatsNew.sameAudio233.description" = "Bir hikâyenin sesine dokun, aynı sesi kullanan diğer hikâyeleri keşfet.";
-"whatsNew.feedback233.title" = "Geri bildirim gönder";
-"whatsNew.feedback233.description" = "Ayarlar'da yeni: Uygulamadan çıkmadan bir sorunu, fikri veya güvenlik endişeni bize ilet.";
-"whatsNew.allChats233.title" = "Tüm sohbetlerin";
-"whatsNew.allChats233.description" = "Gelen kutusunun sonuna geldiğinde eski sohbetler de yükleniyor.";
-"whatsNew.fluid233.title" = "Daha hızlı ve akıcı";
-"whatsNew.fluid233.description" = "Daha iyi performans ve kararlılık.";
+"whatsNew.sectionShare235" = "Paylaş";
+"whatsNew.sectionMore235" = "Ve dahası";
+"whatsNew.share235.title" = "Moments'ta paylaş";
+"whatsNew.share235.description" = "Galerinde veya başka bir uygulamada Paylaş'a dokunup Moments'ı seç: bir moment, hikâye veya mesaja dönüştür.";
+"whatsNew.stable235.title" = "Daha hızlı ve kararlı";
+"whatsNew.stable235.description" = "Daha az bekleme, daha az beklenmedik kapanma.";
 
 /* Enviar comentarios (Ajustes) */
 "feedback.settingsRow.title" = "Geri bildirim gönder";

@@ -2712,8 +2712,8 @@
 "banner.verb.message" = "あなたにメッセージを送信しました";
 /* Whats New v2.16 */
 "whatsNew.title" = "Momentsの新着！";
-"whatsNew.subtitle" = "2026年の振り返り、アプリからのフィードバック、すべてのチャットが登場。";
-"whatsNew.button" = "Moments 2.33を見てみる";
+"whatsNew.subtitle" = "どのアプリからでも写真や動画をMomentsでシェアできます。";
+"whatsNew.button" = "Moments 2.35を見てみる";
 /* Best Friends */
 "bestFriends.title" = "親しい友達";
 "bestFriends.empty.title" = "親しい友達はいません";
@@ -4259,7 +4259,7 @@ iOSの設定から、これらのアクセス許可を変更できます。オ�
 "permission.tracking.denied.subtitle" = "より関連性の高い広告を表示するには、「設定」›「プライバシー」›「トラッキング」でトラッキングをオンにしてください。";
 "permission.tracking.denied.openSettings" = "設定を開く";
 
-"whatsNew.note.closing" = "今年も一緒に過ごしてくれてありがとう！2027年もよろしくね ✨";
+"whatsNew.note.closing" = "たくさんの瞬間をシェアしてくれてありがとう！2027年もよろしくね ✨";
 "messageRequests.folder.picker" = "フォルダ";
 "messageRequests.folder.requests" = "リクエスト";
 "messageRequests.folder.old" = "過去";
@@ -4902,19 +4902,12 @@ iOSの設定から、これらのアクセス許可を変更できます。オ�
 "modernComments.replyTo.placeholder" = "%@さんに返信…";
 "modernComments.loadEarlier" = "以前のコメントを見る";
 
-"whatsNew.sectionYear233" = "あなたの1年";
-"whatsNew.sectionDiscover233" = "見つける";
-"whatsNew.sectionMore233" = "その他";
-"whatsNew.yearRecap233.title" = "Momentsで振り返る2026年";
-"whatsNew.yearRecap233.description" = "あなたの1年をストーリー形式で：数字、場所、大切な人、そしてあなたのキャラクター。12月12日から、ストーリーの最初のバブルに登場。";
-"whatsNew.sameAudio233.title" = "同じ音源のストーリー";
-"whatsNew.sameAudio233.description" = "ストーリーの音源をタップすると、同じ音源を使ったほかのストーリーが見つかります。";
-"whatsNew.feedback233.title" = "フィードバックを送信";
-"whatsNew.feedback233.description" = "設定に新登場：アプリを離れずに、問題やアイデア、安全上の懸念を送れます。";
-"whatsNew.allChats233.title" = "すべてのチャット";
-"whatsNew.allChats233.description" = "受信箱の一番下まで来ると、以前の会話も読み込まれます。";
-"whatsNew.fluid233.title" = "さらに速く、なめらかに";
-"whatsNew.fluid233.description" = "パフォーマンスと安定性を向上。";
+"whatsNew.sectionShare235" = "シェア";
+"whatsNew.sectionMore235" = "その他";
+"whatsNew.share235.title" = "Momentsでシェア";
+"whatsNew.share235.description" = "ギャラリーや他のアプリで「共有」をタップしてMomentsを選ぶだけ。Moment、ストーリーズ、メッセージにできます。";
+"whatsNew.stable235.title" = "さらに速く、安定";
+"whatsNew.stable235.description" = "待ち時間と予期しない終了を減らしました。";
 
 /* Enviar comentarios (Ajustes) */
 "feedback.settingsRow.title" = "フィードバックを送信";

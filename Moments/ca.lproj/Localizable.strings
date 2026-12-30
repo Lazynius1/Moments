@@ -2882,8 +2882,8 @@
 
 /* Whats New v2.14 */
 "whatsNew.title" = "Novetats de Moments!";
-"whatsNew.subtitle" = "El teu 2026 a Moments, comentaris des de l'app i tots els teus xats.";
-"whatsNew.button" = "Explora Moments 2.33";
+"whatsNew.subtitle" = "Comparteix fotos i vídeos a Moments des de qualsevol app.";
+"whatsNew.button" = "Explora Moments 2.35";
 /* Best Friends */
 "bestFriends.title" = "Millors Amics";
 "bestFriends.empty.title" = "Sense millors amics";
@@ -4545,7 +4545,7 @@ Per a preguntes o sol·licituds de privacitat, contacta amb nosaltres a soporte@
 
 // MARK: - What's New 2.19
 
-"whatsNew.note.closing" = "Gràcies per aquest any amb nosaltres! Ens veiem el 2027 ✨";
+"whatsNew.note.closing" = "Gràcies per compartir els teus moments! Feliç 2027 ✨";
 "messageRequests.folder.picker" = "Carpeta";
 "messageRequests.folder.requests" = "Sol·licituds";
 "messageRequests.folder.old" = "Antigues";
@@ -5188,19 +5188,12 @@ Per a preguntes o sol·licituds de privacitat, contacta amb nosaltres a soporte@
 "modernComments.replyTo.placeholder" = "Respon a %@…";
 "modernComments.loadEarlier" = "Mostra comentaris anteriors";
 
-"whatsNew.sectionYear233" = "El teu any";
-"whatsNew.sectionDiscover233" = "Descobreix";
-"whatsNew.sectionMore233" = "I a més";
-"whatsNew.yearRecap233.title" = "El teu 2026 a Moments";
-"whatsNew.yearRecap233.description" = "El teu any en format història: números, llocs, la teva gent i la teva personalitat. Des del 12 de desembre, a la primera bombolla d'històries.";
-"whatsNew.sameAudio233.title" = "Històries amb el mateix àudio";
-"whatsNew.sameAudio233.description" = "Toca l'àudio d'una història per descobrir-ne d'altres que el fan servir.";
-"whatsNew.feedback233.title" = "Enviar comentaris";
-"whatsNew.feedback233.description" = "Nou a Configuració: explica'ns un problema, una idea o un avís de seguretat sense sortir de l'app.";
-"whatsNew.allChats233.title" = "Tots els teus xats";
-"whatsNew.allChats233.description" = "En arribar al final de la safata també es carreguen les converses més antigues.";
-"whatsNew.fluid233.title" = "Més ràpid i fluid";
-"whatsNew.fluid233.description" = "Més rendiment i estabilitat.";
+"whatsNew.sectionShare235" = "Comparteix";
+"whatsNew.sectionMore235" = "I a més";
+"whatsNew.share235.title" = "Compartir a Moments";
+"whatsNew.share235.description" = "A la galeria o en una altra app, toca Compartir i tria Moments: converteix-ho en un moment, una història o un missatge.";
+"whatsNew.stable235.title" = "Més ràpid i estable";
+"whatsNew.stable235.description" = "Menys esperes i menys tancaments inesperats.";
 
 /* Enviar comentarios (Ajustes) */
 "feedback.settingsRow.title" = "Enviar comentaris";

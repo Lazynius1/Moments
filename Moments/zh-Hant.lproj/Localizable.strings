@@ -2712,8 +2712,8 @@
 "banner.verb.message" = "傳送訊息給你";
 /* Whats New v2.16 */
 "whatsNew.title" = "Moments 新功能！";
-"whatsNew.subtitle" = "你在 Moments 的 2026、App 內意見回饋，以及你所有的聊天。";
-"whatsNew.button" = "探索 Moments 2.33";
+"whatsNew.subtitle" = "從任何 App 將相片和影片分享到 Moments。";
+"whatsNew.button" = "探索 Moments 2.35";
 /* Best Friends */
 "bestFriends.title" = "摯友";
 "bestFriends.empty.title" = "尚無摯友";
@@ -4259,7 +4259,7 @@
 "permission.tracking.denied.subtitle" = "請前往「設定」›「隱私權」›「追蹤」開啟追蹤功能，以便取得更相關的廣告。";
 "permission.tracking.denied.openSettings" = "開啟設定";
 
-"whatsNew.note.closing" = "謝謝你今年的陪伴！2027 年見 ✨";
+"whatsNew.note.closing" = "謝謝你分享每個時刻！2027 年快樂 ✨";
 "messageRequests.folder.picker" = "資料夾";
 "messageRequests.folder.requests" = "請求";
 "messageRequests.folder.old" = "舊的";
@@ -4902,19 +4902,12 @@
 "modernComments.replyTo.placeholder" = "回覆 %@…";
 "modernComments.loadEarlier" = "查看較早的留言";
 
-"whatsNew.sectionYear233" = "你的一年";
-"whatsNew.sectionDiscover233" = "探索";
-"whatsNew.sectionMore233" = "其他更新";
-"whatsNew.yearRecap233.title" = "你在 Moments 的 2026";
-"whatsNew.yearRecap233.description" = "用限時動態回顧你的一年：數字、地點、你的朋友和你的個性。12 月 12 日起，就在第一個限時動態泡泡。";
-"whatsNew.sameAudio233.title" = "使用相同音訊的限時動態";
-"whatsNew.sameAudio233.description" = "點一下限時動態的音訊，就能探索其他使用它的限時動態。";
-"whatsNew.feedback233.title" = "傳送意見回饋";
-"whatsNew.feedback233.description" = "設定中的新功能：不必離開 App，就能告訴我們問題、想法或安全疑慮。";
-"whatsNew.allChats233.title" = "你所有的聊天";
-"whatsNew.allChats233.description" = "滑到收件匣底部時，也會載入較舊的對話。";
-"whatsNew.fluid233.title" = "更快、更流暢";
-"whatsNew.fluid233.description" = "效能與穩定性提升。";
+"whatsNew.sectionShare235" = "分享";
+"whatsNew.sectionMore235" = "其他更新";
+"whatsNew.share235.title" = "分享到 Moments";
+"whatsNew.share235.description" = "在相簿或其他 App 中點一下「分享」並選擇 Moments，就能變成 Moment、限時動態或訊息。";
+"whatsNew.stable235.title" = "更快、更穩定";
+"whatsNew.stable235.description" = "減少等待，也減少意外關閉。";
 
 /* Enviar comentarios (Ajustes) */
 "feedback.settingsRow.title" = "傳送意見回饋";

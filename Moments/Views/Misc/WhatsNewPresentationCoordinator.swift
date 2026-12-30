@@ -20,11 +20,12 @@ final class WhatsNewPresentationCoordinator {
     private var didPresentThisLaunch = false
     private var evaluationTask: Task<Void, Never>?
     private var feedAppearAt: Date?
+    private var isFeedActive = false
 
     private init() {}
 
     var currentMarketingVersion: String {
-        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "2.33"
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "2.35"
     }
 
     private var lastPromptedVersion: String {
@@ -43,10 +44,18 @@ final class WhatsNewPresentationCoordinator {
         } else {
             isPending = false
         }
+
+        // El feed suele aparecer bajo el splash, antes de saber si hay novedades pendientes.
+        if isFeedActive { startEvaluationIfNeeded() }
     }
 
     /// El feed principal está visible: evaluar cuando ads + notifs hayan pasado.
     func feedBecameActive() {
+        isFeedActive = true
+        startEvaluationIfNeeded()
+    }
+
+    private func startEvaluationIfNeeded() {
         guard isPending, !didPresentThisLaunch else { return }
         guard Auth.auth().currentUser != nil else { return }
         feedAppearAt = Date()
@@ -57,6 +66,7 @@ final class WhatsNewPresentationCoordinator {
     }
 
     func feedBecameInactive() {
+        isFeedActive = false
         evaluationTask?.cancel()
         evaluationTask = nil
     }

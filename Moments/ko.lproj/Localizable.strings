@@ -2712,8 +2712,8 @@
 "banner.verb.message" = "메시지를 보냈어요";
 /* Whats New v2.16 */
 "whatsNew.title" = "Moments 새로운 소식!";
-"whatsNew.subtitle" = "Moments에서의 2026, 앱에서 바로 보내는 의견, 그리고 모든 채팅.";
-"whatsNew.button" = "Moments 2.33 둘러보기";
+"whatsNew.subtitle" = "어떤 앱에서든 사진과 동영상을 Moments에 공유하세요.";
+"whatsNew.button" = "Moments 2.35 둘러보기";
 /* Best Friends */
 "bestFriends.title" = "친한 친구";
 "bestFriends.empty.title" = "친한 친구가 없어요";
@@ -4259,7 +4259,7 @@
 "permission.tracking.denied.subtitle" = "더 관련성 높은 광고를 보려면 설정 › 개인정보 보호 및 보안 › 추적에서 추적을 켜세요.";
 "permission.tracking.denied.openSettings" = "설정 열기";
 
-"whatsNew.note.closing" = "올해도 함께해 줘서 고마워요! 2027년에 또 만나요 ✨";
+"whatsNew.note.closing" = "소중한 순간을 공유해 줘서 고마워요! 행복한 2027년 보내세요 ✨";
 "messageRequests.folder.picker" = "폴더";
 "messageRequests.folder.requests" = "요청";
 "messageRequests.folder.old" = "이전 요청";
@@ -4902,19 +4902,12 @@
 "modernComments.replyTo.placeholder" = "%@님에게 답글…";
 "modernComments.loadEarlier" = "이전 댓글 보기";
 
-"whatsNew.sectionYear233" = "나의 한 해";
-"whatsNew.sectionDiscover233" = "둘러보기";
-"whatsNew.sectionMore233" = "그 밖에";
-"whatsNew.yearRecap233.title" = "Moments에서의 2026";
-"whatsNew.yearRecap233.description" = "나의 한 해를 스토리로: 숫자, 장소, 나의 사람들, 그리고 나의 성격까지. 12월 12일부터 첫 번째 스토리 버블에서 만나요.";
-"whatsNew.sameAudio233.title" = "같은 오디오를 쓴 스토리";
-"whatsNew.sameAudio233.description" = "스토리의 오디오를 탭하면 같은 오디오를 쓴 다른 스토리를 볼 수 있어요.";
-"whatsNew.feedback233.title" = "의견 보내기";
-"whatsNew.feedback233.description" = "설정에 새로 추가: 앱을 나가지 않고 문제, 아이디어 또는 안전 문제를 알려 주세요.";
-"whatsNew.allChats233.title" = "모든 채팅";
-"whatsNew.allChats233.description" = "받은 메시지함 끝까지 내리면 예전 대화도 불러와요.";
-"whatsNew.fluid233.title" = "더 빠르고 부드럽게";
-"whatsNew.fluid233.description" = "성능과 안정성 개선.";
+"whatsNew.sectionShare235" = "공유";
+"whatsNew.sectionMore235" = "그 밖에";
+"whatsNew.share235.title" = "Moments에 공유";
+"whatsNew.share235.description" = "갤러리나 다른 앱에서 공유를 누르고 Moments를 선택하세요. 모먼트, 스토리, 메시지로 만들 수 있어요.";
+"whatsNew.stable235.title" = "더 빠르고 안정적으로";
+"whatsNew.stable235.description" = "기다림과 예기치 않은 종료를 줄였어요.";
 
 /* Enviar comentarios (Ajustes) */
 "feedback.settingsRow.title" = "의견 보내기";
