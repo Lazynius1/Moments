@@ -6057,3 +6057,19 @@ Para dúvidas ou solicitações sobre privacidade, contacta-nos pelo e-mail supo
 "sharedInbox.message.sending" = "A enviar…";
 "sharedInbox.message.sentTo" = "Enviado a %@";
 "sharedInbox.message.sentToCount" = "Enviado a %d pessoas";
+
+"creator.text.title" = "Texto";
+"textMoment.placeholder" = "Escreve algo…";
+"textMoment.hide" = "Ocultar texto";
+"textMoment.tryHint" = "Mantém premido e passa o dedo para ler";
+"textMoment.font.normal" = "Normal";
+"textMoment.font.elegant" = "Elegante";
+"textMoment.font.handwritten" = "À mão";
+"textMoment.font.bold" = "Forte";
+"textMoment.font.pixel" = "Píxel";
+"textMoment.color.automatic" = "Automático";
+"textMoment.color.pink" = "Rosa";
+"textMoment.color.orange" = "Laranja";
+"textMoment.color.green" = "Verde";
+"textMoment.color.blue" = "Azul";
+"textMoment.color.purple" = "Roxo";

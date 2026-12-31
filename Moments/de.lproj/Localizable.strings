@@ -5282,3 +5282,19 @@ Bei Fragen oder Anfragen zum Datenschutz kontaktiere uns unter soporte@momentsap
 "sharedInbox.message.sending" = "Wird gesendet…";
 "sharedInbox.message.sentTo" = "An %@ gesendet";
 "sharedInbox.message.sentToCount" = "An %d Personen gesendet";
+
+"creator.text.title" = "Text";
+"textMoment.placeholder" = "Schreib etwas …";
+"textMoment.hide" = "Text verbergen";
+"textMoment.tryHint" = "Gedrückt halten und mit dem Finger darüberfahren";
+"textMoment.font.normal" = "Normal";
+"textMoment.font.elegant" = "Elegant";
+"textMoment.font.handwritten" = "Handschrift";
+"textMoment.font.bold" = "Kräftig";
+"textMoment.font.pixel" = "Pixel";
+"textMoment.color.automatic" = "Automatisch";
+"textMoment.color.pink" = "Rosa";
+"textMoment.color.orange" = "Orange";
+"textMoment.color.green" = "Grün";
+"textMoment.color.blue" = "Blau";
+"textMoment.color.purple" = "Lila";

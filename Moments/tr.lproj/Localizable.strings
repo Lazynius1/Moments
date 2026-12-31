@@ -5019,3 +5019,19 @@ Bu izinleri iOS Ayarları’ndan değiştirebilirsiniz. İzinleri kapatırsanız
 "sharedInbox.message.sending" = "Gönderiliyor…";
 "sharedInbox.message.sentTo" = "%@ kişisine gönderildi";
 "sharedInbox.message.sentToCount" = "%d kişiye gönderildi";
+
+"creator.text.title" = "Metin";
+"textMoment.placeholder" = "Bir şeyler yaz…";
+"textMoment.hide" = "Metni gizle";
+"textMoment.tryHint" = "Okumak için basılı tut ve parmağını kaydır";
+"textMoment.font.normal" = "Normal";
+"textMoment.font.elegant" = "Zarif";
+"textMoment.font.handwritten" = "El yazısı";
+"textMoment.font.bold" = "Güçlü";
+"textMoment.font.pixel" = "Piksel";
+"textMoment.color.automatic" = "Otomatik";
+"textMoment.color.pink" = "Pembe";
+"textMoment.color.orange" = "Turuncu";
+"textMoment.color.green" = "Yeşil";
+"textMoment.color.blue" = "Mavi";
+"textMoment.color.purple" = "Mor";

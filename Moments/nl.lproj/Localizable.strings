@@ -5019,3 +5019,19 @@ Je kunt deze toestemmingen wijzigen in de iOS-instellingen. Als je ze uitschakel
 "sharedInbox.message.sending" = "Versturen…";
 "sharedInbox.message.sentTo" = "Verstuurd naar %@";
 "sharedInbox.message.sentToCount" = "Verstuurd naar %d personen";
+
+"creator.text.title" = "Tekst";
+"textMoment.placeholder" = "Schrijf iets…";
+"textMoment.hide" = "Tekst verbergen";
+"textMoment.tryHint" = "Houd ingedrukt en veeg met je vinger om te lezen";
+"textMoment.font.normal" = "Normaal";
+"textMoment.font.elegant" = "Elegant";
+"textMoment.font.handwritten" = "Handgeschreven";
+"textMoment.font.bold" = "Krachtig";
+"textMoment.font.pixel" = "Pixel";
+"textMoment.color.automatic" = "Automatisch";
+"textMoment.color.pink" = "Roze";
+"textMoment.color.orange" = "Oranje";
+"textMoment.color.green" = "Groen";
+"textMoment.color.blue" = "Blauw";
+"textMoment.color.purple" = "Paars";

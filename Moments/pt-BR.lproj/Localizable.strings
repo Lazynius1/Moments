@@ -5282,3 +5282,19 @@ Para dúvidas ou solicitações sobre privacidade, entre em contato pelo e-mail 
 "sharedInbox.message.sending" = "Enviando…";
 "sharedInbox.message.sentTo" = "Enviado para %@";
 "sharedInbox.message.sentToCount" = "Enviado para %d pessoas";
+
+"creator.text.title" = "Texto";
+"textMoment.placeholder" = "Escreva algo…";
+"textMoment.hide" = "Ocultar texto";
+"textMoment.tryHint" = "Segure e deslize o dedo para ler";
+"textMoment.font.normal" = "Normal";
+"textMoment.font.elegant" = "Elegante";
+"textMoment.font.handwritten" = "À mão";
+"textMoment.font.bold" = "Forte";
+"textMoment.font.pixel" = "Pixel";
+"textMoment.color.automatic" = "Automático";
+"textMoment.color.pink" = "Rosa";
+"textMoment.color.orange" = "Laranja";
+"textMoment.color.green" = "Verde";
+"textMoment.color.blue" = "Azul";
+"textMoment.color.purple" = "Roxo";

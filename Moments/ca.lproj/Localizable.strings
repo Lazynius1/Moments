@@ -5305,3 +5305,19 @@ Per a preguntes o sol·licituds de privacitat, contacta amb nosaltres a soporte@
 "sharedInbox.message.sending" = "Enviant…";
 "sharedInbox.message.sentTo" = "Enviat a %@";
 "sharedInbox.message.sentToCount" = "Enviat a %d persones";
+
+"creator.text.title" = "Text";
+"textMoment.placeholder" = "Escriu alguna cosa…";
+"textMoment.hide" = "Amagar el text";
+"textMoment.tryHint" = "Mantén premut i passa el dit per llegir-lo";
+"textMoment.font.normal" = "Normal";
+"textMoment.font.elegant" = "Elegant";
+"textMoment.font.handwritten" = "A mà";
+"textMoment.font.bold" = "Forta";
+"textMoment.font.pixel" = "Píxel";
+"textMoment.color.automatic" = "Automàtic";
+"textMoment.color.pink" = "Rosa";
+"textMoment.color.orange" = "Taronja";
+"textMoment.color.green" = "Verd";
+"textMoment.color.blue" = "Blau";
+"textMoment.color.purple" = "Lila";

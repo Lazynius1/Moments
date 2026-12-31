@@ -5019,3 +5019,19 @@
 "sharedInbox.message.sending" = "भेजा जा रहा है…";
 "sharedInbox.message.sentTo" = "%@ को भेजा गया";
 "sharedInbox.message.sentToCount" = "%d लोगों को भेजा गया";
+
+"creator.text.title" = "टेक्स्ट";
+"textMoment.placeholder" = "कुछ लिखें…";
+"textMoment.hide" = "टेक्स्ट छिपाएं";
+"textMoment.tryHint" = "पढ़ने के लिए दबाकर रखें और उंगली फिराएं";
+"textMoment.font.normal" = "सामान्य";
+"textMoment.font.elegant" = "सुरुचिपूर्ण";
+"textMoment.font.handwritten" = "हस्तलिखित";
+"textMoment.font.bold" = "दमदार";
+"textMoment.font.pixel" = "पिक्सेल";
+"textMoment.color.automatic" = "ऑटोमैटिक";
+"textMoment.color.pink" = "गुलाबी";
+"textMoment.color.orange" = "नारंगी";
+"textMoment.color.green" = "हरा";
+"textMoment.color.blue" = "नीला";
+"textMoment.color.purple" = "बैंगनी";

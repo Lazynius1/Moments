@@ -5019,3 +5019,19 @@ Anda dapat mengubah izin ini di Pengaturan iOS. Jika izin dinonaktifkan, beberap
 "sharedInbox.message.sending" = "Mengirim…";
 "sharedInbox.message.sentTo" = "Terkirim ke %@";
 "sharedInbox.message.sentToCount" = "Terkirim ke %d orang";
+
+"creator.text.title" = "Teks";
+"textMoment.placeholder" = "Tulis sesuatu…";
+"textMoment.hide" = "Sembunyikan teks";
+"textMoment.tryHint" = "Tekan lama lalu geser jari untuk membacanya";
+"textMoment.font.normal" = "Normal";
+"textMoment.font.elegant" = "Elegan";
+"textMoment.font.handwritten" = "Tulisan tangan";
+"textMoment.font.bold" = "Tebal";
+"textMoment.font.pixel" = "Piksel";
+"textMoment.color.automatic" = "Otomatis";
+"textMoment.color.pink" = "Merah muda";
+"textMoment.color.orange" = "Oranye";
+"textMoment.color.green" = "Hijau";
+"textMoment.color.blue" = "Biru";
+"textMoment.color.purple" = "Ungu";

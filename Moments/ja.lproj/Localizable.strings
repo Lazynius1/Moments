@@ -5019,3 +5019,19 @@ iOSの設定から、これらのアクセス許可を変更できます。オ�
 "sharedInbox.message.sending" = "送信中…";
 "sharedInbox.message.sentTo" = "%@に送信しました";
 "sharedInbox.message.sentToCount" = "%d人に送信しました";
+
+"creator.text.title" = "テキスト";
+"textMoment.placeholder" = "何か書いてみよう…";
+"textMoment.hide" = "テキストを隠す";
+"textMoment.tryHint" = "長押しして指でなぞると読めます";
+"textMoment.font.normal" = "標準";
+"textMoment.font.elegant" = "エレガント";
+"textMoment.font.handwritten" = "手書き";
+"textMoment.font.bold" = "太字";
+"textMoment.font.pixel" = "ピクセル";
+"textMoment.color.automatic" = "自動";
+"textMoment.color.pink" = "ピンク";
+"textMoment.color.orange" = "オレンジ";
+"textMoment.color.green" = "グリーン";
+"textMoment.color.blue" = "ブルー";
+"textMoment.color.purple" = "パープル";

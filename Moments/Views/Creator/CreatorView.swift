@@ -24,8 +24,14 @@ struct CreatorView: View {
     /// Medios que llegan para publicar como momento (p. ej. compartidos desde otra app).
     let initialMediaIsMoment: Bool
 
-    @State private var currentFlow: CreatorFlow = .typeSelection
-    @State private var contentType: ContentType = .moment
+    @State private var currentFlow: CreatorFlow = .mediaSelection
+    /// La galería sigue montada al pasar a otro modo, para no perder lo seleccionado.
+    @State private var keepsGalleryMounted = false
+    /// Mientras se graba o se escribe, la barra de modos no estorba.
+    @State private var isModeBarHidden = false
+    /// Sin hueco bajo el visor, la barra va encima de la cámara y necesita cristal.
+    @State private var isModeBarOverCamera = false
+    @State private var textDraft = TextMomentDraft()
 
     init(isCreatingStory: Binding<Bool>, showCreatorView: Binding<Bool>, initialSticker: StickerItem? = nil, initialMedia: [CreatorMedia]? = nil, openInStoryMode: Bool = false, startInCameraWhenOnlySticker: Bool = false, initialMediaIsMoment: Bool = false) {
         self._isCreatingStory = isCreatingStory
@@ -38,20 +44,16 @@ struct CreatorView: View {
 
         // ✅ Inicialización de estado sincronizada
         if let initialMedia, !initialMedia.isEmpty, initialMediaIsMoment {
-            _contentType = State(initialValue: .moment)
             _currentFlow = State(initialValue: .mediaEditing)
             _selectedMediaItems = State(initialValue: initialMedia)
         } else if initialMedia != nil {
-            _contentType = State(initialValue: .story)
             _currentFlow = State(initialValue: .storyEditing)
             _responseSticker = State(initialValue: initialSticker)
             _selectedMediaItems = State(initialValue: initialMedia ?? [])
         } else if initialSticker != nil {
-            _contentType = State(initialValue: .story)
             _currentFlow = State(initialValue: startInCameraWhenOnlySticker ? .storyCamera : .storyEditing)
             _responseSticker = State(initialValue: initialSticker)
         } else if openInStoryMode {
-            _contentType = State(initialValue: .story)
             _currentFlow = State(initialValue: .storyCamera)
         }
     }
@@ -69,12 +71,10 @@ struct CreatorView: View {
     @State private var pendingChainPosition: Int? = nil
     @State private var creatorNotificationTokens: [NSObjectProtocol] = []
 
-    // ✅ Geometry Effect Namespace
-    @Namespace private var animation
     @Environment(\.colorScheme) private var colorScheme
 
     enum CreatorFlow {
-        case typeSelection
+        case textMoment
         case mediaSelection
         case mediaEditing
         case videoEditing
@@ -83,9 +83,36 @@ struct CreatorView: View {
         case storyEditing
     }
 
-    enum ContentType {
-        case moment
-        case story
+    /// Modo de las pantallas iniciales; nil una vez dentro de un editor.
+    private var currentMode: CreatorMode? {
+        switch currentFlow {
+        case .textMoment: return .text
+        case .mediaSelection: return .moment
+        case .storyCamera: return .story
+        default: return nil
+        }
+    }
+
+    private var modeSelection: Binding<CreatorMode> {
+        Binding(
+            get: { currentMode ?? .moment },
+            set: { mode in
+                isModeBarHidden = false
+                isCreatingStory = mode == .story
+                switch mode {
+                case .text: currentFlow = .textMoment
+                case .moment: currentFlow = .mediaSelection
+                case .story: currentFlow = .storyCamera
+                }
+            }
+        )
+    }
+
+    /// Con un sticker, una cadena o medios ya elegidos, cambiar de modo perdería ese contexto.
+    private var showsModeBar: Bool {
+        currentMode != nil && !isModeBarHidden
+            && initialSticker == nil && initialMedia == nil
+            && responseSticker == nil && pendingChainId == nil
     }
 
     var body: some View {
@@ -93,23 +120,28 @@ struct CreatorView: View {
             ProfileMomentZoomNavigation.canvasBackground(for: colorScheme)
                 .ignoresSafeArea()
 
-            switch currentFlow {
-            case .typeSelection:
-                ContentTypeSelectionView(
-                    contentType: $contentType,
-                    currentFlow: $currentFlow,
-                    showCreatorView: $showCreatorView,
-                    animation: animation // ✅ Pass namespace
-                )
-                // Pantalla inicial: abierto deslizando desde Inicio, deslizar de vuelta lo cierra.
-                .momentsTabSwipeRoot(MomentsTabPages.creator)
-            case .mediaSelection:
+            if currentFlow == .mediaSelection || (currentMode != nil && keepsGalleryMounted) {
                 MediaSelectionView(
                     selectedMediaItems: $selectedMediaItems,
                     currentFlow: $currentFlow,
-                    showCreatorView: $showCreatorView,
-                    animation: animation // ✅ Pass namespace
+                    showCreatorView: $showCreatorView
                 )
+                .opacity(currentFlow == .mediaSelection ? 1 : 0)
+                .allowsHitTesting(currentFlow == .mediaSelection)
+                .accessibilityHidden(currentFlow != .mediaSelection)
+                .onAppear { keepsGalleryMounted = true }
+                .zIndex(currentFlow == .mediaSelection ? 1 : 0)
+            }
+
+            switch currentFlow {
+            case .textMoment:
+                TextMomentComposerView(
+                    draft: $textDraft,
+                    showCreatorView: $showCreatorView,
+                    isModeBarHidden: $isModeBarHidden
+                )
+            case .mediaSelection:
+                Color.clear
             case .mediaEditing:
                 MediaEditingView(
                     selectedMediaItems: $selectedMediaItems,
@@ -137,7 +169,9 @@ struct CreatorView: View {
                     selectedMediaItems: $selectedMediaItems,
                     currentFlow: $currentFlow,
                     showCreatorView: $showCreatorView,
-                    startsInTextMode: $storyStartsInTextMode
+                    startsInTextMode: $storyStartsInTextMode,
+                    isModeBarHidden: $isModeBarHidden,
+                    isModeBarOverCamera: $isModeBarOverCamera
                 )
                 .momentsTabSwipeRoot(MomentsTabPages.creator)
             case .storyEditing:
@@ -153,29 +187,14 @@ struct CreatorView: View {
                 )
             }
         }
-        .ignoresSafeArea(.keyboard)
-        .onChange(of: contentType) { _, newType in
-            // ✅ SEGURIDAD CRÍTICA: No cambiar el flujo si ya estamos editando (especialmente con Stickers)
-            if initialSticker != nil || responseSticker != nil {
-                if currentFlow == .storyEditing { return }
-            }
-
-            // ✅ EVITAR RESET: Si ya estamos en edición o cámara story, no sobrescribir el flujo
-            guard currentFlow == .typeSelection else { return }
-
-            if newType == .story {
-                // ✅ FIX: Si hay un sticker, ir al editor en lugar de la cámara
-                if initialMedia != nil {
-                    currentFlow = .storyEditing
-                } else {
-                    currentFlow = .storyCamera
-                }
-                isCreatingStory = true
-            } else {
-                currentFlow = .mediaSelection
-                isCreatingStory = false
+        .overlay(alignment: .bottom) {
+            if showsModeBar {
+                CreatorModeDial(selection: modeSelection, showsGlass: currentFlow == .mediaSelection || (currentFlow == .storyCamera && isModeBarOverCamera))
+                    .padding(.bottom, CreatorModeDial.bottomPadding)
             }
         }
+        // Al escribir un momento de texto, los controles suben con el teclado.
+        .ignoresSafeArea(currentFlow == .textMoment ? [] : .keyboard)
         .onAppear {
             // El feed queda montado bajo el fullScreenCover: sin hold el vídeo
             // activo sigue sonando (y la visibilidad puede reanudarlo).
@@ -188,7 +207,6 @@ struct CreatorView: View {
             if let sticker = initialSticker {
                 if responseSticker == nil { responseSticker = sticker }
 
-                contentType = .story
                 if initialMedia != nil || !startInCameraWhenOnlySticker {
                     currentFlow = .storyEditing
                 } else {
@@ -198,10 +216,6 @@ struct CreatorView: View {
                 isCreatingStory = true
             } else if openInStoryMode {
                 isCreatingStory = true
-                if currentFlow == .typeSelection {
-                    contentType = .story
-                    currentFlow = .storyCamera
-                }
             }
         }
         .onChange(of: NavigationLaunchIntents.shared.creatorChain) { _, _ in
@@ -223,7 +237,6 @@ struct CreatorView: View {
         pendingChainId = chain.id
         pendingChainTitle = chain.title
         pendingChainPosition = chain.position
-        contentType = .story
         currentFlow = .storyCamera
         isCreatingStory = true
     }
@@ -270,7 +283,6 @@ struct CreatorView: View {
             if let userInfo = notification.userInfo,
                let contentTypeString = userInfo["contentType"] as? String {
                 if contentTypeString == "story" {
-                    contentType = .story
                     currentFlow = .storyCamera
                     isCreatingStory = true
                 }
@@ -306,7 +318,6 @@ struct CreatorView: View {
 
     private func continueStoryChain(chainId: String, chainTitle: String, chainPosition: Int) {
         // Configurar para continuar cadena
-        contentType = .story
         currentFlow = .storyCamera
         isCreatingStory = true
 
@@ -328,7 +339,6 @@ struct CreatorView: View {
         responseSticker = sticker
 
         // Ir directamente a la edición de historia con el sticker
-        contentType = .story
         currentFlow = .storyEditing
         isCreatingStory = true
     }

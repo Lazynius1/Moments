@@ -5257,3 +5257,19 @@ Para preguntas o solicitudes de privacidad, contacta con nosotros en soporte@mom
 "sharedInbox.message.sending" = "Enviando…";
 "sharedInbox.message.sentTo" = "Enviado a %@";
 "sharedInbox.message.sentToCount" = "Enviado a %d personas";
+
+"creator.text.title" = "Texto";
+"textMoment.placeholder" = "Escribe algo…";
+"textMoment.hide" = "Ocultar texto";
+"textMoment.tryHint" = "Mantén pulsado y pasa el dedo para leerlo";
+"textMoment.font.normal" = "Normal";
+"textMoment.font.elegant" = "Elegante";
+"textMoment.font.handwritten" = "A mano";
+"textMoment.font.bold" = "Fuerte";
+"textMoment.font.pixel" = "Píxel";
+"textMoment.color.automatic" = "Automático";
+"textMoment.color.pink" = "Rosa";
+"textMoment.color.orange" = "Naranja";
+"textMoment.color.green" = "Verde";
+"textMoment.color.blue" = "Azul";
+"textMoment.color.purple" = "Morado";

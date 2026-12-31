@@ -5,17 +5,21 @@ import UIKit
 struct HiddenTextView: View {
     let text: String
     var fontSize: CGFloat = 24
+    var font: TextMomentFont = .normal
+    var color: TextMomentColor = .automatic
     /// Ancho de la zona visible; el alto es proporcional.
     var lensWidth: CGFloat = 150
     /// Segundos que tarda en volver a taparse lo que deja atrás el dedo.
     var trailDuration: Double = 0.85
 
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var lens = HiddenTextLens()
 
     private var label: some View {
         Text(text)
-            .font(.system(size: fontSize, weight: .semibold))
+            .font(font.font(size: fontSize))
+            .foregroundStyle(color.color(for: colorScheme))
             .lineSpacing(fontSize * 0.3)
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
@@ -28,7 +32,7 @@ struct HiddenTextView: View {
 
     var body: some View {
         ZStack {
-            HiddenTextInk(isAnimated: !reduceMotion)
+            HiddenTextInk(color: color.color(for: colorScheme), isAnimated: !reduceMotion)
                 .mask { label.blur(radius: fontSize * 0.2).scaleEffect(y: 1.04) }
                 .overlay { lensLayer.blendMode(.destinationOut) }
                 .compositingGroup()
@@ -161,12 +165,13 @@ final class HiddenTextLens {
 
 /// Partículas que ocupan el sitio del texto sin dejar leerlo.
 private struct HiddenTextInk: View {
+    let color: Color
     let isAnimated: Bool
 
     var body: some View {
         TimelineView(.animation(minimumInterval: 1 / 20, paused: !isAnimated)) { timeline in
             Canvas { context, size in
-                context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(.primary.opacity(0.2)))
+                context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(color.opacity(0.2)))
                 let time = isAnimated ? timeline.date.timeIntervalSinceReferenceDate : 0
                 let count = min(1_400, Int(size.width * size.height / 38))
                 var dots = Path()
@@ -183,7 +188,7 @@ private struct HiddenTextInk: View {
                         height: radius * 2
                     ))
                 }
-                context.fill(dots, with: .color(.primary.opacity(0.75)))
+                context.fill(dots, with: .color(color.opacity(0.75)))
             }
         }
         .allowsHitTesting(false)
@@ -221,35 +226,21 @@ private struct HiddenTextLensGesture: UIGestureRecognizerRepresentable {
 // MARK: - Prueba en el feed
 
 #if DEBUG
-/// Prototipo: textos de muestra y ajustes para decidir el tacto. No se publica nada.
+/// Prototipo: textos de muestra con distintas fuentes y colores. No se publica nada.
 struct HiddenTextPrototypeSection: View {
-    @State private var lensWidth: CGFloat = 150
-    @State private var trailDuration = 0.85
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         VStack(alignment: .leading, spacing: 30) {
-            sample(name: "derek", hidden: false, text: "Hoy he salido a pasear sin música y se me había olvidado lo bien que suena la calle.")
-            sample(name: "lazynius", hidden: true, text: "Llevo tres semanas queriendo decirte que me gustas.")
-            sample(name: "moments", hidden: true, text: "A veces hago como que no he visto el mensaje, pero es que me quedo pensando qué contestar y al final se me hace tarde. No es que no me importe, es justo al revés.")
-
-            VStack(spacing: 10) {
-                HStack {
-                    Text(verbatim: "Tamaño \(Int(lensWidth))").frame(width: 100, alignment: .leading)
-                    Slider(value: $lensWidth, in: 90...280)
-                }
-                HStack {
-                    Text(verbatim: String(format: "Estela %.2f s", trailDuration)).frame(width: 100, alignment: .leading)
-                    Slider(value: $trailDuration, in: 0...1.5)
-                }
-            }
-            .font(.system(size: 13, weight: .medium))
-            .foregroundStyle(.secondary)
+            sample(name: "derek", hidden: false, font: .elegant, color: .automatic, text: "Hoy he salido a pasear sin música y se me había olvidado lo bien que suena la calle.")
+            sample(name: "lazynius", hidden: true, font: .handwritten, color: .pink, text: "Llevo tres semanas queriendo decirte que me gustas.")
+            sample(name: "moments", hidden: true, font: .normal, color: .blue, text: "A veces hago como que no he visto el mensaje, pero es que no sé qué contestar.")
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
     }
 
-    private func sample(name: String, hidden: Bool, text: String) -> some View {
+    private func sample(name: String, hidden: Bool, font: TextMomentFont, color: TextMomentColor, text: String) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 10) {
                 Circle()
@@ -260,10 +251,11 @@ struct HiddenTextPrototypeSection: View {
                 Spacer()
             }
             if hidden {
-                HiddenTextView(text: text, lensWidth: lensWidth, trailDuration: trailDuration)
+                HiddenTextView(text: text, font: font, color: color)
             } else {
                 Text(verbatim: text)
-                    .font(.system(size: 24, weight: .semibold))
+                    .font(font.font(size: 24))
+                    .foregroundStyle(color.color(for: colorScheme))
                     .lineSpacing(7)
                     .fixedSize(horizontal: false, vertical: true)
             }

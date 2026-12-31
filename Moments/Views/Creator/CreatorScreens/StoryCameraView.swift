@@ -11,6 +11,8 @@ struct StoryCameraView: View {
     @Binding var currentFlow: CreatorView.CreatorFlow
     @Binding var showCreatorView: Bool
     @Binding var startsInTextMode: Bool
+    @Binding var isModeBarHidden: Bool
+    @Binding var isModeBarOverCamera: Bool
 
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.momentsDivisionRegions) private var momentsDivisionRegions
@@ -91,7 +93,7 @@ struct StoryCameraView: View {
     }
 
     private var cameraShell: some View {
-        CameraAccessBoundary(requiresMicrophone: true, onCancel: { currentFlow = .typeSelection }) {
+        CameraAccessBoundary(requiresMicrophone: true, onCancel: { showCreatorView = false }) {
             if openHingeIsSideBySide, #available(iOS 27.1, *) {
                 ArrangementView {
                     cameraContent
@@ -106,6 +108,14 @@ struct StoryCameraView: View {
                 cameraContent
             }
         }
+        // La pantalla de permisos tiene sus propios botones abajo.
+        .onAppear { isModeBarHidden = !hasCameraAccess }
+        .onDisappear { isModeBarHidden = false }
+    }
+
+    private var hasCameraAccess: Bool {
+        AVCaptureDevice.authorizationStatus(for: .video) == .authorized
+            && AVAudioApplication.shared.recordPermission == .granted
     }
 
     private var cameraContent: some View {
@@ -131,12 +141,14 @@ struct StoryCameraView: View {
                 return duoPaneCaptureRect(in: proxy)
             }()
             let placesControlsOnCanvas = usesDuoSystemChrome
-            let captureButtonY = placesControlsOnCanvas
-                ? captureRect.maxY - 72
-                : captureRect.maxY - 10
-            let controlY = placesControlsOnCanvas
-                ? captureButtonY
-                : min(proxy.size.height - proxy.safeAreaInsets.bottom - 20, captureRect.maxY + 104)
+            let modeBarY = proxy.size.height - CreatorModeDial.centerFromBottom
+            // El disparador (radio 44) cabe entero en el visor y nunca pisa la barra de modos.
+            let captureButtonY = min(
+                captureRect.maxY - (placesControlsOnCanvas ? 72 : 56),
+                modeBarY - CreatorModeDial.barHeight / 2 - 52
+            )
+            let controlY = placesControlsOnCanvas ? captureButtonY : modeBarY
+            let modeBarOverlapsCanvas = captureRect.maxY > modeBarY - CreatorModeDial.barHeight / 2
 
             ZStack {
                 safeAreaTintColor
@@ -195,7 +207,7 @@ struct StoryCameraView: View {
 
                 // Bottom controls
                 recordingStatusView
-                    .position(x: captureRect.midX, y: captureRect.maxY - 108)
+                    .position(x: captureRect.midX, y: captureButtonY - 98)
 
                 bottomSideControls
                     .frame(
@@ -203,7 +215,8 @@ struct StoryCameraView: View {
                             ? max(captureRect.width - 28, 120)
                             : ((!openHingeIsSideBySide && adaptiveLayout.usesSupplementaryControls)
                                 ? max(adaptiveLayout.controlsRect.width - 24, 120)
-                                : max(min(captureRect.width + 54, proxy.size.width - 72), 120))
+                                // Botones a los extremos: el centro es de la barra de modos.
+                                : proxy.size.width)
                     )
                     .position(
                         x: placesControlsOnCanvas
@@ -248,6 +261,9 @@ struct StoryCameraView: View {
                 .frame(width: captureRect.width)
                 .position(x: captureRect.midX, y: captureButtonY)
             }
+            .onChange(of: modeBarOverlapsCanvas, initial: true) { _, overlaps in
+                isModeBarOverCamera = overlaps
+            }
         }
         .sheet(isPresented: $showingGallery) {
             StoryGalleryPicker { media in
@@ -257,6 +273,7 @@ struct StoryCameraView: View {
         }
 
         .onAppear {
+            isModeBarHidden = false
             loadLastGalleryImage()
             orientationManager.startTracking()
             cameraKit.onCapturedPhoto = { image in handleCapturedImage(image) }
@@ -274,6 +291,7 @@ struct StoryCameraView: View {
             audioSession.deactivate()
         }
         .onChange(of: isRecording) { _, recording in
+            isModeBarHidden = recording
             DuoCameraAccessoryCoordinator.shared.updateRecording(
                 recording,
                 duration: recordingDuration
@@ -498,7 +516,7 @@ struct StoryCameraView: View {
                         .fill(Color.white.opacity(0.14))
                     Image(systemName: "photo.stack")
                         .font(.system(size: 18, weight: .semibold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(topControlForegroundColor)
                 }
                 .frame(width: 48, height: 48)
                 .clipShape(Circle())

@@ -5282,3 +5282,19 @@ Per domande o richieste sulla privacy, contattaci a soporte@momentsapp.app o vis
 "sharedInbox.message.sending" = "Invio…";
 "sharedInbox.message.sentTo" = "Inviato a %@";
 "sharedInbox.message.sentToCount" = "Inviato a %d persone";
+
+"creator.text.title" = "Testo";
+"textMoment.placeholder" = "Scrivi qualcosa…";
+"textMoment.hide" = "Nascondi il testo";
+"textMoment.tryHint" = "Tieni premuto e passa il dito per leggerlo";
+"textMoment.font.normal" = "Normale";
+"textMoment.font.elegant" = "Elegante";
+"textMoment.font.handwritten" = "A mano";
+"textMoment.font.bold" = "Forte";
+"textMoment.font.pixel" = "Pixel";
+"textMoment.color.automatic" = "Automatico";
+"textMoment.color.pink" = "Rosa";
+"textMoment.color.orange" = "Arancione";
+"textMoment.color.green" = "Verde";
+"textMoment.color.blue" = "Blu";
+"textMoment.color.purple" = "Viola";

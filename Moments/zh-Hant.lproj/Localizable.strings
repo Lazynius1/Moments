@@ -5019,3 +5019,19 @@
 "sharedInbox.message.sending" = "傳送中…";
 "sharedInbox.message.sentTo" = "已傳送給 %@";
 "sharedInbox.message.sentToCount" = "已傳送給 %d 人";
+
+"creator.text.title" = "文字";
+"textMoment.placeholder" = "寫點什麼…";
+"textMoment.hide" = "隱藏文字";
+"textMoment.tryHint" = "按住並滑動手指即可閱讀";
+"textMoment.font.normal" = "一般";
+"textMoment.font.elegant" = "優雅";
+"textMoment.font.handwritten" = "手寫";
+"textMoment.font.bold" = "粗獷";
+"textMoment.font.pixel" = "像素";
+"textMoment.color.automatic" = "自動";
+"textMoment.color.pink" = "粉紅";
+"textMoment.color.orange" = "橘色";
+"textMoment.color.green" = "綠色";
+"textMoment.color.blue" = "藍色";
+"textMoment.color.purple" = "紫色";

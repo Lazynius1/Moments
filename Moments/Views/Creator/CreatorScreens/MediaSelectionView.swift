@@ -8,7 +8,6 @@ struct MediaSelectionView: View {
     @Binding var selectedMediaItems: [CreatorMedia]
     @Binding var currentFlow: CreatorView.CreatorFlow
     @Binding var showCreatorView: Bool
-    var animation: Namespace.ID // ✅ Accept Namespace
 
     @Environment(\.colorScheme) var colorScheme
     @Environment(\.momentsToolbarVerticalEdge) private var toolbarVerticalEdge
@@ -98,7 +97,6 @@ struct MediaSelectionView: View {
             }
         }
         .background(colorScheme == .dark ? Color(hex: "0B1215") : Color(hex: "FAF9F6"))
-        .matchedGeometryEffect(id: "momentSource", in: animation) // ✅ Unfold Target
         .onAppear {
 #if DEBUG
             MomentFeedCrop.validateDebugContract()
@@ -130,14 +128,15 @@ struct MediaSelectionView: View {
     private var headerView: some View {
         HStack {
             Button(action: {
-                currentFlow = .typeSelection
+                showCreatorView = false
             }) {
-                Image(systemName: "chevron.left")
+                Image(systemName: "xmark")
                     .font(.system(size: 18, weight: .semibold))
                     .foregroundStyle(colorScheme == .dark ? .white : .black)
                     .frame(width: 40, height: 40)
                     .momentsChromeGlass(in: Circle())
             }
+            .accessibilityLabel(NSLocalizedString("common.close", comment: ""))
 
             Spacer()
 
@@ -339,7 +338,8 @@ struct MediaSelectionView: View {
                             .aspectRatio(1, contentMode: .fit)
                         }
                     }
-                    .padding(.bottom, 20)
+                    // La última fila sube por encima de la barra de modos.
+                    .padding(.bottom, 90)
                 }
             }
         }

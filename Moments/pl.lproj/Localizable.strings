@@ -5019,3 +5019,19 @@ Możesz zmienić te uprawnienia w ustawieniach iOS. Jeśli je wyłączysz, niekt
 "sharedInbox.message.sending" = "Wysyłanie…";
 "sharedInbox.message.sentTo" = "Wysłano do %@";
 "sharedInbox.message.sentToCount" = "Wysłano do %d osób";
+
+"creator.text.title" = "Tekst";
+"textMoment.placeholder" = "Napisz coś…";
+"textMoment.hide" = "Ukryj tekst";
+"textMoment.tryHint" = "Przytrzymaj i przesuń palcem, aby przeczytać";
+"textMoment.font.normal" = "Zwykła";
+"textMoment.font.elegant" = "Elegancka";
+"textMoment.font.handwritten" = "Odręczna";
+"textMoment.font.bold" = "Mocna";
+"textMoment.font.pixel" = "Piksel";
+"textMoment.color.automatic" = "Automatyczny";
+"textMoment.color.pink" = "Różowy";
+"textMoment.color.orange" = "Pomarańczowy";
+"textMoment.color.green" = "Zielony";
+"textMoment.color.blue" = "Niebieski";
+"textMoment.color.purple" = "Fioletowy";

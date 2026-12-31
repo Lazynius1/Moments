@@ -5019,3 +5019,19 @@
 "sharedInbox.message.sending" = "보내는 중…";
 "sharedInbox.message.sentTo" = "%@님에게 보냈어요";
 "sharedInbox.message.sentToCount" = "%d명에게 보냈어요";
+
+"creator.text.title" = "텍스트";
+"textMoment.placeholder" = "무엇이든 써 보세요…";
+"textMoment.hide" = "텍스트 숨기기";
+"textMoment.tryHint" = "길게 누른 채 손가락으로 문질러 읽어 보세요";
+"textMoment.font.normal" = "기본";
+"textMoment.font.elegant" = "우아하게";
+"textMoment.font.handwritten" = "손글씨";
+"textMoment.font.bold" = "강하게";
+"textMoment.font.pixel" = "픽셀";
+"textMoment.color.automatic" = "자동";
+"textMoment.color.pink" = "분홍";
+"textMoment.color.orange" = "주황";
+"textMoment.color.green" = "초록";
+"textMoment.color.blue" = "파랑";
+"textMoment.color.purple" = "보라";

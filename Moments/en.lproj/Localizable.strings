@@ -5236,3 +5236,19 @@ For privacy questions or requests, contact us at soporte@momentsapp.app or visit
 "sharedInbox.message.sending" = "Sending…";
 "sharedInbox.message.sentTo" = "Sent to %@";
 "sharedInbox.message.sentToCount" = "Sent to %d people";
+
+"creator.text.title" = "Text";
+"textMoment.placeholder" = "Write something…";
+"textMoment.hide" = "Hide text";
+"textMoment.tryHint" = "Press and hold, then slide your finger to read it";
+"textMoment.font.normal" = "Normal";
+"textMoment.font.elegant" = "Elegant";
+"textMoment.font.handwritten" = "Handwritten";
+"textMoment.font.bold" = "Bold";
+"textMoment.font.pixel" = "Pixel";
+"textMoment.color.automatic" = "Automatic";
+"textMoment.color.pink" = "Pink";
+"textMoment.color.orange" = "Orange";
+"textMoment.color.green" = "Green";
+"textMoment.color.blue" = "Blue";
+"textMoment.color.purple" = "Purple";

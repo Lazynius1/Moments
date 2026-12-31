@@ -66,7 +66,8 @@ struct TabBarView: View {
                             // El creador de siempre, a la izquierda de Inicio.
                             CreatorView(
                                 isCreatingStory: $isCreatingStory,
-                                showCreatorView: Binding(get: { true }, set: { isOpen in if !isOpen { close() } })
+                                showCreatorView: Binding(get: { true }, set: { isOpen in if !isOpen { close() } }),
+                                openInStoryMode: true
                             )
                             .environmentObject(authService)
                         } content: {
