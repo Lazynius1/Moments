@@ -70,8 +70,8 @@ struct PermissionPrimerGallery: View {
         CameraPermissionsview(
             title: NSLocalizedString(isDenied ? "permission.camera.denied.title" : "permission.camera.primer.title", comment: ""),
             description: NSLocalizedString(isDenied ? "permission.camera.denied.subtitle" : "permission.camera.primer.subtitle", comment: ""),
-            primaryActionTitle: NSLocalizedString(isDenied ? "permission.camera.denied.openSettings" : "permission.camera.primer.allow", comment: ""),
-            secondaryActionTitle: NSLocalizedString("permission.camera.primer.notNow", comment: ""),
+            primaryActionTitle: NSLocalizedString(isDenied ? "permission.camera.denied.openSettings" : "permission.primer.continue", comment: ""),
+            secondaryActionTitle: isDenied ? NSLocalizedString("permission.camera.primer.notNow", comment: "") : nil,
             showsShutterUI: !isDenied,
             isDenied: isDenied
         ) {} secondaryAction: {} panorama: {

@@ -81,13 +81,10 @@ private struct CameraPermissionPromptView: View {
             CameraPermissionsview(
                 title: NSLocalizedString("permission.camera.primer.title", comment: "Camera primer title"),
                 description: NSLocalizedString("permission.camera.primer.subtitle", comment: "Camera primer subtitle"),
-                primaryActionTitle: NSLocalizedString("permission.camera.primer.allow", comment: "Allow camera"),
-                secondaryActionTitle: NSLocalizedString("permission.camera.primer.notNow", comment: "Not now"),
+                primaryActionTitle: NSLocalizedString("permission.primer.continue", comment: "Continue"),
                 showsShutterUI: true
             ) {
                 gate.confirmFromPrimer()
-            } secondaryAction: {
-                gate.dismiss()
             } panorama: {
                 Image(.pic1).resizable()
             }

@@ -44,7 +44,7 @@ struct PhotosPermissionView: View {
 
     private var primaryActionTitle: String {
         stage == .primer
-            ? NSLocalizedString("permission.photos.primer.allow", comment: "Allow photos")
+            ? NSLocalizedString("permission.primer.continue", comment: "Continue")
             : NSLocalizedString("permission.photos.denied.openSettings", comment: "Open Settings")
     }
 }

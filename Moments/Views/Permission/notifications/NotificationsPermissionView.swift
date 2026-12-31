@@ -46,7 +46,7 @@ struct NotificationsPermissionView: View {
 
     private var primaryActionTitle: String {
         stage == .primer
-            ? NSLocalizedString("permission.notifications.primer.allow", comment: "Allow notifications")
+            ? NSLocalizedString("permission.primer.continue", comment: "Continue")
             : NSLocalizedString("permission.notifications.denied.openSettings", comment: "Open Settings")
     }
 }

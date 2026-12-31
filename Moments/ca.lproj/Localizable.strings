@@ -1244,7 +1244,6 @@
 "profileEditor.cancel" = "Cancel·lar";
 "profileEditor.save" = "Desar";
 "profileEditor.next" = "Següent";
-"profileEditor.allowAccess" = "Permetre accés";
 "profileEditor.retry" = "Tornar a intentar";
 "profileEditor.addInterests" = "Afegir interessos";
 "profileEditor.done" = "Fet";
@@ -2882,7 +2881,7 @@
 
 /* Whats New v2.14 */
 "whatsNew.title" = "Novetats de Moments!";
-"whatsNew.subtitle" = "Comparteix fotos i vídeos a Moments des de qualsevol app.";
+"whatsNew.subtitle" = "Escriu moments de text, a la vista o ocults, i comparteix fotos i vídeos des de qualsevol app.";
 "whatsNew.button" = "Explora Moments 2.35";
 /* Best Friends */
 "bestFriends.title" = "Millors Amics";
@@ -4478,10 +4477,10 @@ Per a preguntes o sol·licituds de privacitat, contacta amb nosaltres a soporte@
 
 // Permission primer (pre-permission screens)
 "permission.camera.primer.title" = "Activa la teva càmera";
-"permission.camera.primer.subtitle" = "Permet usar la càmera per capturar fotos i vídeos per a les teves històries, moments i perfil.";
+"permission.camera.primer.subtitle" = "Moments fa servir la càmera per capturar fotos i vídeos per a les teves històries, moments i perfil.";
 "permission.camera.primer.benefit.capture" = "Fes fotos i grava vídeos";
 "permission.camera.primer.benefit.private" = "Res es desa sense tu";
-"permission.camera.primer.allow" = "Permetre l’accés a la càmera";
+"permission.primer.continue" = "Continuar";
 "permission.camera.primer.notNow" = "Ara no";
 "permission.camera.denied.title" = "L’accés a la càmera està desactivat";
 "permission.camera.denied.subtitle" = "Activa la càmera als Ajustos per continuar capturant fotos i vídeos per a les teves històries, moments i perfil.";
@@ -4489,35 +4488,30 @@ Per a preguntes o sol·licituds de privacitat, contacta amb nosaltres a soporte@
 
 // Permission primers — micròfon / fotos / ubicació / notificacions
 "permission.microphone.primer.title" = "Activa el teu micròfon";
-"permission.microphone.primer.subtitle" = "Permet usar el micròfon per gravar àudio a les teves històries i missatges de veu.";
-"permission.microphone.primer.allow" = "Permetre l'accés al micròfon";
+"permission.microphone.primer.subtitle" = "Moments fa servir el micròfon per gravar àudio a les teves històries i missatges de veu.";
 "permission.microphone.primer.notNow" = "Ara no";
 "permission.microphone.denied.title" = "L'accés al micròfon està desactivat";
 "permission.microphone.denied.subtitle" = "Activa el micròfon als Ajustos per gravar àudio a les teves històries i missatges de veu.";
 "permission.microphone.denied.openSettings" = "Obrir Ajustos";
 "permission.photos.primer.title" = "Accedeix a les teves fotos";
-"permission.photos.primer.subtitle" = "Permet l'accés a les fotos per compartir imatges a les teves històries, moments i perfil.";
-"permission.photos.primer.allow" = "Permetre l'accés a les fotos";
+"permission.photos.primer.subtitle" = "Moments fa servir les teves fotos perquè puguis compartir imatges a les teves històries, moments i perfil.";
 "permission.photos.primer.notNow" = "Ara no";
 "permission.photos.denied.title" = "L'accés a les fotos està desactivat";
 "permission.photos.denied.subtitle" = "Activa l'accés a les fotos als Ajustos per compartir imatges a les teves històries, moments i perfil.";
 "permission.photos.denied.openSettings" = "Obrir Ajustos";
 "permission.location.primer.title" = "Activa la ubicació";
-"permission.location.primer.subtitle" = "Permet usar la teva ubicació per etiquetar les teves publicacions i compartir-la als xats.";
-"permission.location.primer.allow" = "Permetre l'accés a la ubicació";
+"permission.location.primer.subtitle" = "Moments fa servir la teva ubicació perquè puguis etiquetar les teves publicacions i compartir-la als xats.";
 "permission.location.primer.notNow" = "Ara no";
 "permission.location.denied.title" = "L'accés a la ubicació està desactivat";
 "permission.location.denied.subtitle" = "Activa la ubicació als Ajustos per etiquetar les teves publicacions i compartir-la als xats.";
 "permission.location.denied.openSettings" = "Obrir Ajustos";
 "permission.location.always.primer.title" = "Comparteix la ubicació en viu";
-"permission.location.always.primer.subtitle" = "Permet Sempre perquè els amics vegin la teva ubicació en viu encara que Moments estigui en segon pla.";
-"permission.location.always.primer.allow" = "Permetre Sempre";
+"permission.location.always.primer.subtitle" = "Els teus amics podran veure la teva ubicació en viu encara que Moments estigui en segon pla.";
 "permission.location.always.primer.badge" = "En viu";
 "permission.location.always.denied.title" = "La ubicació en segon pla està desactivada";
 "permission.location.always.denied.subtitle" = "Activa Sempre als Ajustos perquè la ubicació en viu s'actualitzi amb Moments en segon pla.";
 "permission.notifications.primer.title" = "Activa les notificacions";
 "permission.notifications.primer.subtitle" = "Rep avisos sobre missatges, reaccions i quan els amics publiquen moments.";
-"permission.notifications.primer.allow" = "Permetre les notificacions";
 "permission.notifications.primer.notNow" = "Ara no";
 "permission.notifications.denied.title" = "Les notificacions estan desactivades";
 "permission.notifications.denied.subtitle" = "Activa les notificacions als Ajustos per no perdre't missatges, reaccions i nous moments.";
@@ -5188,6 +5182,11 @@ Per a preguntes o sol·licituds de privacitat, contacta amb nosaltres a soporte@
 "modernComments.replyTo.placeholder" = "Respon a %@…";
 "modernComments.loadEarlier" = "Mostra comentaris anteriors";
 
+"whatsNew.sectionText235" = "Moments de text";
+"whatsNew.text235.title" = "Publica només text";
+"whatsNew.text235.description" = "Escriu el que vulguis i tria la font i el color.";
+"whatsNew.hiddenText235.title" = "Text ocult";
+"whatsNew.hiddenText235.description" = "Tapa'l i només es podrà llegir passant el dit per sobre.";
 "whatsNew.sectionShare235" = "Comparteix";
 "whatsNew.sectionMore235" = "I a més";
 "whatsNew.share235.title" = "Compartir a Moments";

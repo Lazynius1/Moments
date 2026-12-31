@@ -6,13 +6,7 @@ enum CreatorMode: Hashable {
     case moment
     case story
 
-    static var available: [CreatorMode] {
-        #if DEBUG
-        [.text, .moment, .story]
-        #else
-        [.moment, .story]
-        #endif
-    }
+    static let available: [CreatorMode] = [.text, .moment, .story]
 
     var title: String {
         switch self {

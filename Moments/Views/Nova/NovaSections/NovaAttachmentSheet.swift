@@ -732,6 +732,14 @@ struct NovaAttachmentPhotoGridSheet: View {
             requestPhotoLibraryAccess()
         }
         .permissionPrimerGate(photosGate)
+        .onChange(of: photosGate.isPresenting) { _, presenting in
+            // Si no da permiso, enseñar cómo activarlo en vez de seguir cargando.
+            guard !presenting else { return }
+            authorizationStatus = PHPhotoLibrary.authorizationStatus(for: .readWrite)
+            if authorizationStatus == .denied || authorizationStatus == .restricted {
+                isLoading = false
+            }
+        }
     }
 
     private var footerBar: some View {

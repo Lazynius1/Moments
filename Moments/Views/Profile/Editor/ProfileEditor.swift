@@ -255,6 +255,14 @@ struct GridPhotoPickerView: View {
             )
         }
         .permissionPrimerGate(photosGate)
+        .onChange(of: photosGate.isPresenting) { _, presenting in
+            // Si no da permiso, enseñar cómo activarlo en vez de seguir cargando.
+            guard !presenting else { return }
+            authorizationStatus = PHPhotoLibrary.authorizationStatus(for: .readWrite)
+            if authorizationStatus == .denied || authorizationStatus == .restricted {
+                isLoading = false
+            }
+        }
     }
     
     // Funciones de carga auxiliares
@@ -371,7 +379,7 @@ struct GridPhotoPickerView: View {
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 40)
             
-            Button(NSLocalizedString("profileEditor.allowAccess", comment: "")) {
+            Button(NSLocalizedString("permission.primer.continue", comment: "Continue")) {
                 requestPhotoLibraryPermission()
             }
             .font(.system(size: legacyPoppinsSize(16), weight: .semibold))

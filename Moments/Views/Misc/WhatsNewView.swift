@@ -5,7 +5,22 @@ struct WhatsNewView: View {
     @Environment(\.colorScheme) private var colorScheme
     @State private var appearAnimation = false
 
-    // Novedades 2.35: compartir desde otras apps y estabilidad.
+    // Novedades 2.35: momentos de texto, compartir desde otras apps y estabilidad.
+    private var featuresText235: [WhatsNewFeature] {
+        [
+            WhatsNewFeature(
+                icon: .system("textformat"),
+                title: NSLocalizedString("whatsNew.text235.title", comment: ""),
+                description: NSLocalizedString("whatsNew.text235.description", comment: "")
+            ),
+            WhatsNewFeature(
+                icon: .system("hand.draw"),
+                title: NSLocalizedString("whatsNew.hiddenText235.title", comment: ""),
+                description: NSLocalizedString("whatsNew.hiddenText235.description", comment: "")
+            ),
+        ]
+    }
+
     private var featuresShare235: [WhatsNewFeature] {
         [
             WhatsNewFeature(
@@ -28,6 +43,10 @@ struct WhatsNewView: View {
 
     private var sections: [WhatsNewSection] {
         [
+            WhatsNewSection(
+                title: NSLocalizedString("whatsNew.sectionText235", comment: ""),
+                features: featuresText235
+            ),
             WhatsNewSection(
                 title: NSLocalizedString("whatsNew.sectionShare235", comment: ""),
                 features: featuresShare235

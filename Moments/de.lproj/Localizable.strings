@@ -1241,7 +1241,6 @@
 "profileEditor.cancel" = "Abbrechen";
 "profileEditor.save" = "Speichern";
 "profileEditor.next" = "Weiter";
-"profileEditor.allowAccess" = "Zugriff erlauben";
 "profileEditor.retry" = "Erneut versuchen";
 "profileEditor.addInterests" = "Interessen hinzufügen";
 "profileEditor.done" = "Done";
@@ -2859,7 +2858,7 @@
 
 /* Whats New v2.14 */
 "whatsNew.title" = "Neu in Moments!";
-"whatsNew.subtitle" = "Teile Fotos und Videos aus jeder App in Moments.";
+"whatsNew.subtitle" = "Schreibe Textmomente, sichtbar oder verborgen, und teile Fotos und Videos aus jeder App.";
 "whatsNew.button" = "Moments 2.35 entdecken";
 /* Best Friends */
 "bestFriends.title" = "Enge Freunde";
@@ -4455,10 +4454,10 @@ Bei Fragen oder Anfragen zum Datenschutz kontaktiere uns unter soporte@momentsap
 
 // Permission primer (pre-permission screens)
 "permission.camera.primer.title" = "Aktiviere deine Kamera";
-"permission.camera.primer.subtitle" = "Erlaube den Kamerazugriff, um Fotos und Videos für deine Stories, Momente und dein Profil aufzunehmen.";
+"permission.camera.primer.subtitle" = "Moments nutzt deine Kamera, um Fotos und Videos für deine Stories, Momente und dein Profil aufzunehmen.";
 "permission.camera.primer.benefit.capture" = "Fotos machen und Videos aufnehmen";
 "permission.camera.primer.benefit.private" = "Nichts wird ohne dich gespeichert";
-"permission.camera.primer.allow" = "Kamerazugriff erlauben";
+"permission.primer.continue" = "Weiter";
 "permission.camera.primer.notNow" = "Jetzt nicht";
 "permission.camera.denied.title" = "Kamerazugriff ist deaktiviert";
 "permission.camera.denied.subtitle" = "Aktiviere die Kamera in den Einstellungen, um weiterhin Fotos und Videos für deine Stories, Momente und dein Profil aufzunehmen.";
@@ -4466,35 +4465,30 @@ Bei Fragen oder Anfragen zum Datenschutz kontaktiere uns unter soporte@momentsap
 
 // Permission primers — Mikrofon / Fotos / Standort / Mitteilungen
 "permission.microphone.primer.title" = "Aktiviere dein Mikrofon";
-"permission.microphone.primer.subtitle" = "Erlaube den Mikrofonzugriff, um Audio für deine Stories und Sprachnachrichten aufzunehmen.";
-"permission.microphone.primer.allow" = "Mikrofonzugriff erlauben";
+"permission.microphone.primer.subtitle" = "Moments nutzt dein Mikrofon, um Audio für deine Stories und Sprachnachrichten aufzunehmen.";
 "permission.microphone.primer.notNow" = "Jetzt nicht";
 "permission.microphone.denied.title" = "Mikrofonzugriff ist aus";
 "permission.microphone.denied.subtitle" = "Aktiviere das Mikrofon in den Einstellungen, um Audio für deine Stories und Sprachnachrichten aufzunehmen.";
 "permission.microphone.denied.openSettings" = "Einstellungen öffnen";
 "permission.photos.primer.title" = "Greife auf deine Fotos zu";
-"permission.photos.primer.subtitle" = "Erlaube den Fotozugriff, um Fotos in deinen Stories, Momenten und deinem Profil zu teilen.";
-"permission.photos.primer.allow" = "Fotozugriff erlauben";
+"permission.photos.primer.subtitle" = "Moments nutzt deine Fotos, damit du sie in deinen Stories, Momenten und deinem Profil teilen kannst.";
 "permission.photos.primer.notNow" = "Jetzt nicht";
 "permission.photos.denied.title" = "Fotozugriff ist aus";
 "permission.photos.denied.subtitle" = "Aktiviere den Fotozugriff in den Einstellungen, um Fotos in deinen Stories, Momenten und deinem Profil zu teilen.";
 "permission.photos.denied.openSettings" = "Einstellungen öffnen";
 "permission.location.primer.title" = "Standort aktivieren";
-"permission.location.primer.subtitle" = "Erlaube den Standortzugriff, um deine Beiträge zu markieren und sie in Chats zu teilen.";
-"permission.location.primer.allow" = "Standortzugriff erlauben";
+"permission.location.primer.subtitle" = "Moments nutzt deinen Standort, damit du deine Beiträge markieren und ihn in Chats teilen kannst.";
 "permission.location.primer.notNow" = "Jetzt nicht";
 "permission.location.denied.title" = "Standortzugriff ist aus";
 "permission.location.denied.subtitle" = "Aktiviere den Standort in den Einstellungen, um deine Beiträge zu markieren und sie in Chats zu teilen.";
 "permission.location.denied.openSettings" = "Einstellungen öffnen";
 "permission.location.always.primer.title" = "Live-Standort teilen";
-"permission.location.always.primer.subtitle" = "Erlaube Immer, damit Freunde deinen Live-Standort auch sehen, wenn Moments im Hintergrund ist.";
-"permission.location.always.primer.allow" = "Immer erlauben";
+"permission.location.always.primer.subtitle" = "Deine Freunde können deinen Live-Standort auch sehen, wenn Moments im Hintergrund ist.";
 "permission.location.always.primer.badge" = "Live";
 "permission.location.always.denied.title" = "Hintergrundstandort ist deaktiviert";
 "permission.location.always.denied.subtitle" = "Aktiviere Immer in den Einstellungen, damit der Live-Standort aktualisiert wird, während Moments im Hintergrund ist.";
 "permission.notifications.primer.title" = "Mitteilungen aktivieren";
 "permission.notifications.primer.subtitle" = "Erhalte Hinweise zu Nachrichten, Reaktionen und wenn Freunde Momente posten.";
-"permission.notifications.primer.allow" = "Mitteilungen erlauben";
 "permission.notifications.primer.notNow" = "Jetzt nicht";
 "permission.notifications.denied.title" = "Mitteilungen sind aus";
 "permission.notifications.denied.subtitle" = "Aktiviere Mitteilungen in den Einstellungen, um über Nachrichten, Reaktionen und neue Momente informiert zu bleiben.";
@@ -5165,6 +5159,11 @@ Bei Fragen oder Anfragen zum Datenschutz kontaktiere uns unter soporte@momentsap
 "modernComments.replyTo.placeholder" = "Antworte %@…";
 "modernComments.loadEarlier" = "Frühere Kommentare ansehen";
 
+"whatsNew.sectionText235" = "Textmomente";
+"whatsNew.text235.title" = "Nur Text posten";
+"whatsNew.text235.description" = "Schreib, was du willst, und wähle Schrift und Farbe.";
+"whatsNew.hiddenText235.title" = "Verborgener Text";
+"whatsNew.hiddenText235.description" = "Verdeckt lässt er sich nur lesen, wenn man mit dem Finger darüberfährt.";
 "whatsNew.sectionShare235" = "Teilen";
 "whatsNew.sectionMore235" = "Und außerdem";
 "whatsNew.share235.title" = "In Moments teilen";

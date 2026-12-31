@@ -1262,7 +1262,6 @@
 "profileEditor.cancel" = "Cancel";
 "profileEditor.save" = "Save";
 "profileEditor.next" = "Next";
-"profileEditor.allowAccess" = "Allow access";
 "profileEditor.retry" = "Retry";
 "profileEditor.addInterests" = "Add interests";
 "profileEditor.done" = "Done";
@@ -2856,7 +2855,7 @@
 
 /* Whats New v2.16 */
 "whatsNew.title" = "New in Moments!";
-"whatsNew.subtitle" = "Share photos and videos to Moments from any app.";
+"whatsNew.subtitle" = "Write text moments, visible or hidden, and share photos and videos from any app.";
 "whatsNew.button" = "Explore Moments 2.35";
 /* Best Friends */
 "bestFriends.title" = "Best Friends";
@@ -4502,10 +4501,10 @@ For privacy questions or requests, contact us at soporte@momentsapp.app or visit
 
 // Permission primer (pre-permission screens)
 "permission.camera.primer.title" = "Turn on your camera";
-"permission.camera.primer.subtitle" = "Allow camera to capture photos and videos for your stories, moments and profile.";
+"permission.camera.primer.subtitle" = "Moments uses your camera to capture photos and videos for your stories, moments and profile.";
 "permission.camera.primer.benefit.capture" = "Snap photos and record video";
 "permission.camera.primer.benefit.private" = "Nothing is saved without you";
-"permission.camera.primer.allow" = "Allow camera access";
+"permission.primer.continue" = "Continue";
 "permission.camera.primer.notNow" = "Not now";
 "permission.camera.denied.title" = "Camera access is off";
 "permission.camera.denied.subtitle" = "Turn on the camera in Settings to keep capturing photos and videos for your stories, moments and profile.";
@@ -4513,38 +4512,33 @@ For privacy questions or requests, contact us at soporte@momentsapp.app or visit
 
 // Permission primers — microphone / photos / location / notifications
 "permission.microphone.primer.title" = "Turn on your microphone";
-"permission.microphone.primer.subtitle" = "Allow microphone to record audio for your stories and voice messages.";
-"permission.microphone.primer.allow" = "Allow microphone access";
+"permission.microphone.primer.subtitle" = "Moments uses your microphone to record audio for your stories and voice messages.";
 "permission.microphone.primer.notNow" = "Not now";
 "permission.microphone.denied.title" = "Microphone access is off";
 "permission.microphone.denied.subtitle" = "Turn on the microphone in Settings to record audio for your stories and voice messages.";
 "permission.microphone.denied.openSettings" = "Open Settings";
 
 "permission.photos.primer.title" = "Access your photos";
-"permission.photos.primer.subtitle" = "Allow photo library access to share photos in your stories, moments and profile.";
-"permission.photos.primer.allow" = "Allow photo access";
+"permission.photos.primer.subtitle" = "Moments uses your photo library so you can share photos in your stories, moments and profile.";
 "permission.photos.primer.notNow" = "Not now";
 "permission.photos.denied.title" = "Photo access is off";
 "permission.photos.denied.subtitle" = "Turn on photo access in Settings to share photos in your stories, moments and profile.";
 "permission.photos.denied.openSettings" = "Open Settings";
 
 "permission.location.primer.title" = "Turn on location";
-"permission.location.primer.subtitle" = "Allow location to tag your posts and share it in chats.";
-"permission.location.primer.allow" = "Allow location access";
+"permission.location.primer.subtitle" = "Moments uses your location so you can tag your posts and share it in chats.";
 "permission.location.primer.notNow" = "Not now";
 "permission.location.denied.title" = "Location access is off";
 "permission.location.denied.subtitle" = "Turn on location in Settings to tag your posts and share it in chats.";
 "permission.location.denied.openSettings" = "Open Settings";
 "permission.location.always.primer.title" = "Share live location";
-"permission.location.always.primer.subtitle" = "Allow Always so friends can see your live location even when Moments is in the background.";
-"permission.location.always.primer.allow" = "Allow Always";
+"permission.location.always.primer.subtitle" = "Your friends will be able to see your live location even when Moments is in the background.";
 "permission.location.always.primer.badge" = "Live";
 "permission.location.always.denied.title" = "Background location is off";
 "permission.location.always.denied.subtitle" = "Turn on Always in Settings so live location can update while Moments is in the background.";
 
 "permission.notifications.primer.title" = "Turn on notifications";
 "permission.notifications.primer.subtitle" = "Get notified about messages, reactions and when friends post moments.";
-"permission.notifications.primer.allow" = "Allow notifications";
 "permission.notifications.primer.notNow" = "Not now";
 "permission.notifications.denied.title" = "Notifications are off";
 "permission.notifications.denied.subtitle" = "Turn on notifications in Settings to keep up with messages, reactions and new moments.";
@@ -5119,6 +5113,11 @@ For privacy questions or requests, contact us at soporte@momentsapp.app or visit
 "modernComments.replyTo.placeholder" = "Reply to %@…";
 "modernComments.loadEarlier" = "View earlier comments";
 
+"whatsNew.sectionText235" = "Text moments";
+"whatsNew.text235.title" = "Post just text";
+"whatsNew.text235.description" = "Write whatever you like and pick the font and color.";
+"whatsNew.hiddenText235.title" = "Hidden text";
+"whatsNew.hiddenText235.description" = "Cover it up so it can only be read by sliding a finger over it.";
 "whatsNew.sectionShare235" = "Share";
 "whatsNew.sectionMore235" = "And more";
 "whatsNew.share235.title" = "Share to Moments";

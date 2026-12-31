@@ -1,9 +1,13 @@
 <es-ES>
 Novedades de Moments (v2.35)
 
-Comparte fotos y vídeos en Moments desde cualquier app.
+Escribe momentos de texto, a la vista u ocultos, y comparte fotos y vídeos desde cualquier app.
 
 En esta versión:
+
+MOMENTOS DE TEXTO
+- Publica solo texto: escribe lo que quieras y elige la fuente y el color.
+- Texto oculto: tápalo y solo se podrá leer pasando el dedo por encima.
 
 COMPARTIR EN MOMENTS
 - En tu galería o en otra app, toca Compartir y elige Moments: conviértelo en un momento, una historia o un mensaje.
@@ -14,9 +18,13 @@ Y ADEMÁS
 <ca>
 Novetats de Moments (v2.35)
 
-Comparteix fotos i vídeos a Moments des de qualsevol app.
+Escriu moments de text, a la vista o ocults, i comparteix fotos i vídeos des de qualsevol app.
 
 En aquesta versió:
+
+MOMENTS DE TEXT
+- Publica només text: escriu el que vulguis i tria la font i el color.
+- Text ocult: tapa'l i només es podrà llegir passant el dit per sobre.
 
 COMPARTIR A MOMENTS
 - A la galeria o en una altra app, toca Compartir i tria Moments: converteix-ho en un moment, una història o un missatge.
@@ -27,9 +35,13 @@ I A MÉS
 <en-US>
 What's new in Moments (v2.35)
 
-Share photos and videos to Moments from any app.
+Write text moments, visible or hidden, and share photos and videos from any app.
 
 In this version:
+
+TEXT MOMENTS
+- Post just text: write whatever you like and pick the font and color.
+- Hidden text: cover it up so it can only be read by sliding a finger over it.
 
 SHARE TO MOMENTS
 - In your gallery or another app, tap Share and choose Moments: turn it into a moment, a story or a message.
@@ -40,9 +52,13 @@ AND ALSO
 <de-DE>
 Neu in Moments (v2.35)
 
-Teile Fotos und Videos aus jeder App in Moments.
+Schreibe Textmomente, sichtbar oder verborgen, und teile Fotos und Videos aus jeder App.
 
 In dieser Version:
+
+TEXTMOMENTE
+- Nur Text posten: Schreib, was du willst, und wähle Schrift und Farbe.
+- Verborgener Text: Verdeckt lässt er sich nur lesen, wenn man mit dem Finger darüberfährt.
 
 IN MOMENTS TEILEN
 - Tippe in deiner Galerie oder einer anderen App auf „Teilen“ und wähle Moments: Mach daraus einen Moment, eine Story oder eine Nachricht.
@@ -53,9 +69,13 @@ AUSSERDEM
 <fr-FR>
 Nouveautés de Moments (v2.35)
 
-Partagez des photos et vidéos sur Moments depuis n'importe quelle app.
+Écrivez des moments texte, visibles ou masqués, et partagez des photos et vidéos depuis n'importe quelle app.
 
 Dans cette version :
+
+MOMENTS TEXTE
+- Publiez juste du texte : écrivez ce que vous voulez et choisissez la police et la couleur.
+- Texte masqué : cachez-le, et on ne pourra le lire qu'en passant le doigt dessus.
 
 PARTAGER SUR MOMENTS
 - Dans votre galerie ou une autre app, touchez Partager et choisissez Moments : faites-en un moment, une story ou un message.
@@ -66,9 +86,13 @@ ET AUSSI
 <it>
 Novità di Moments (v2.35)
 
-Condividi foto e video su Moments da qualsiasi app.
+Scrivi momenti di testo, visibili o nascosti, e condividi foto e video da qualsiasi app.
 
 In questa versione:
+
+MOMENTI DI TESTO
+- Pubblica solo testo: scrivi quello che vuoi e scegli il carattere e il colore.
+- Testo nascosto: coprilo: si potrà leggere solo passandoci sopra il dito.
 
 CONDIVIDI SU MOMENTS
 - Nella galleria o in un'altra app, tocca Condividi e scegli Moments: trasformalo in un momento, una storia o un messaggio.
@@ -79,9 +103,13 @@ E INOLTRE
 <pt-BR>
 Novidades do Moments (v2.35)
 
-Compartilhe fotos e vídeos no Moments de qualquer app.
+Escreva momentos de texto, à vista ou ocultos, e compartilhe fotos e vídeos de qualquer app.
 
 Nesta versão:
+
+MOMENTOS DE TEXTO
+- Publique só texto: escreva o que quiser e escolha a fonte e a cor.
+- Texto oculto: cubra o texto e só dará para ler passando o dedo por cima.
 
 COMPARTILHAR NO MOMENTS
 - Na galeria ou em outro app, toque em Compartilhar e escolha Moments: transforme em um momento, um story ou uma mensagem.
@@ -92,9 +120,13 @@ E MAIS
 <pt-PT>
 Novidades do Moments (v2.35)
 
-Partilha fotos e vídeos no Moments a partir de qualquer app.
+Escreve momentos de texto, à vista ou ocultos, e partilha fotos e vídeos a partir de qualquer app.
 
 Nesta versão:
+
+MOMENTOS DE TEXTO
+- Publica só texto: escreve o que quiseres e escolhe o tipo de letra e a cor.
+- Texto oculto: tapa-o e só se poderá ler passando o dedo por cima.
 
 PARTILHAR NO MOMENTS
 - Na galeria ou noutra app, toca em Partilhar e escolhe Moments: transforma-o num momento, numa história ou numa mensagem.
@@ -105,9 +137,13 @@ E AINDA
 <nl-NL>
 Nieuw in Moments (v2.35)
 
-Deel foto's en video's in Moments vanuit elke app.
+Schrijf tekstmomenten, zichtbaar of verborgen, en deel foto's en video's vanuit elke app.
 
 In deze versie:
+
+TEKSTMOMENTEN
+- Plaats alleen tekst: schrijf wat je wilt en kies het lettertype en de kleur.
+- Verborgen tekst: dek hem af en je kunt hem alleen lezen door er met je vinger overheen te gaan.
 
 DELEN IN MOMENTS
 - Tik in je galerij of een andere app op Delen en kies Moments: maak er een moment, een verhaal of een bericht van.
@@ -118,9 +154,13 @@ EN VERDER
 <pl>
 Nowości w Moments (v2.35)
 
-Udostępniaj zdjęcia i filmy w Moments z dowolnej aplikacji.
+Twórz momenty tekstowe, widoczne lub ukryte, i udostępniaj zdjęcia i filmy z dowolnej aplikacji.
 
 W tej wersji:
+
+MOMENTY TEKSTOWE
+- Opublikuj sam tekst: napisz, co chcesz, i wybierz czcionkę oraz kolor.
+- Ukryty tekst: zakryj go, a będzie można go przeczytać tylko, przesuwając po nim palcem.
 
 UDOSTĘPNIJ W MOMENTS
 - W galerii lub innej aplikacji stuknij Udostępnij i wybierz Moments: zrób z tego moment, relację lub wiadomość.
@@ -131,9 +171,13 @@ A TAKŻE
 <tr>
 Moments'taki yenilikler (v2.35)
 
-Fotoğraf ve videoları herhangi bir uygulamadan Moments'ta paylaş.
+Açık ya da gizli metin momentleri yaz, fotoğraf ve videoları herhangi bir uygulamadan paylaş.
 
 Bu sürümde:
+
+METİN MOMENTLERİ
+- Sadece metin paylaş: İstediğini yaz, yazı tipini ve rengini seç.
+- Gizli metin: Üstünü kapat; yalnızca parmağını üzerinde gezdirerek okunabilsin.
 
 MOMENTS'TA PAYLAŞ
 - Galerinde veya başka bir uygulamada Paylaş'a dokunup Moments'ı seç: bir moment, hikâye veya mesaja dönüştür.
@@ -144,9 +188,13 @@ AYRICA
 <hi>
 Moments में नया (v2.35)
 
-किसी भी ऐप से फ़ोटो और वीडियो Moments पर शेयर करें।
+दिखने वाले या छिपे हुए टेक्स्ट मोमेंट लिखें और किसी भी ऐप से फ़ोटो और वीडियो शेयर करें।
 
 इस वर्ज़न में:
+
+टेक्स्ट मोमेंट
+- सिर्फ़ टेक्स्ट पोस्ट करें: जो चाहें लिखें, फ़ॉन्ट और रंग चुनें।
+- छिपा हुआ टेक्स्ट: इसे ढक दें, फिर इसे सिर्फ़ उंगली फिराकर ही पढ़ा जा सकेगा।
 
 MOMENTS पर शेयर करें
 - गैलरी या किसी दूसरे ऐप में शेयर पर टैप करें और Moments चुनें: उसे मोमेंट, स्टोरी या मैसेज बनाएं।
@@ -157,9 +205,13 @@ MOMENTS पर शेयर करें
 <id>
 Yang baru di Moments (v2.35)
 
-Bagikan foto dan video ke Moments dari aplikasi mana pun.
+Tulis moment teks, terlihat atau tersembunyi, dan bagikan foto serta video dari aplikasi mana pun.
 
 Di versi ini:
+
+MOMENT TEKS
+- Posting teks saja: tulis apa pun, lalu pilih font dan warnanya.
+- Teks tersembunyi: tutupi teksnya, dan teks hanya bisa dibaca dengan menggeser jari di atasnya.
 
 BAGIKAN KE MOMENTS
 - Di galeri atau aplikasi lain, ketuk Bagikan lalu pilih Moments: jadikan moment, story, atau pesan.
@@ -170,9 +222,13 @@ DAN JUGA
 <ja>
 Momentsの新機能 (v2.35)
 
-どのアプリからでも写真や動画をMomentsでシェアできます。
+テキストだけのMomentを、そのままでも隠しても投稿できます。どのアプリからでも写真や動画をシェアできます。
 
 このバージョンでは:
+
+テキストのMOMENT
+- テキストだけで投稿：好きなことを書いて、フォントと色を選べます。
+- 隠しテキスト：テキストを隠すと、指でなぞったところだけ読めます。
 
 MOMENTSでシェア
 - ギャラリーや他のアプリで「共有」をタップしてMomentsを選ぶだけ。Moment、ストーリーズ、メッセージにできます。
@@ -183,9 +239,13 @@ MOMENTSでシェア
 <ko>
 Moments의 새로운 기능 (v2.35)
 
-어떤 앱에서든 사진과 동영상을 Moments에 공유하세요.
+보이게 또는 숨겨서 텍스트 모먼트를 쓰고, 어떤 앱에서든 사진과 동영상을 공유하세요.
 
 이번 버전:
+
+텍스트 모먼트
+- 텍스트만 올리기: 쓰고 싶은 말을 쓰고 글꼴과 색을 골라 보세요.
+- 숨긴 텍스트: 텍스트를 가리면 손가락으로 문질러야만 읽을 수 있어요.
 
 MOMENTS에 공유
 - 갤러리나 다른 앱에서 공유를 누르고 Moments를 선택하세요. 모먼트, 스토리, 메시지로 만들 수 있어요.
@@ -196,9 +256,13 @@ MOMENTS에 공유
 <zh-Hant>
 Moments 新功能 (v2.35)
 
-從任何 App 將相片和影片分享到 Moments。
+發佈文字 Moment，可公開顯示或隱藏，並從任何 App 分享相片和影片。
 
 此版本:
+
+文字 MOMENT
+- 只發文字：想寫什麼就寫什麼，還能選擇字型和顏色。
+- 隱藏文字：把文字遮起來，只有用手指滑過才能閱讀。
 
 分享到 MOMENTS
 - 在相簿或其他 App 中點一下「分享」並選擇 Moments，就能變成 Moment、限時動態或訊息。

@@ -47,7 +47,7 @@ struct MicrophonePermissionView: View {
 
     private var primaryActionTitle: String {
         stage == .primer
-            ? NSLocalizedString("permission.microphone.primer.allow", comment: "Allow mic")
+            ? NSLocalizedString("permission.primer.continue", comment: "Continue")
             : NSLocalizedString("permission.microphone.denied.openSettings", comment: "Open Settings")
     }
 }

@@ -65,7 +65,7 @@ final class LocationPermissionGate: NSObject, ObservableObject {
         case .always:
             switch manager.authorizationStatus {
             case .authorizedWhenInUse:
-                manager.requestAlwaysAuthorization()
+                requestAlways()
             case .notDetermined:
                 // iOS requires When In Use first; the native Always prompt follows.
                 pendingAlwaysAfterWhenInUse = true
@@ -76,6 +76,20 @@ final class LocationPermissionGate: NSObject, ObservableObject {
                 awaitingResponse = false
                 stage = .denied
             }
+        }
+    }
+
+    /// iOS solo enseña este aviso una vez y no avisa si el permiso se queda como estaba:
+    /// cuando no hay aviso delante, se sigue con el permiso «al usar la app».
+    private func requestAlways() {
+        manager.requestAlwaysAuthorization()
+        Task { @MainActor in
+            repeat {
+                try? await Task.sleep(for: .milliseconds(700))
+            } while awaitingResponse && UIApplication.shared.applicationState != .active
+            guard awaitingResponse else { return }
+            let status = manager.authorizationStatus
+            finish(granted: status == .authorizedWhenInUse || status == .authorizedAlways)
         }
     }
 
@@ -119,7 +133,7 @@ extension LocationPermissionGate: CLLocationManagerDelegate {
             case .authorizedWhenInUse:
                 if accessLevel == .always, pendingAlwaysAfterWhenInUse {
                     pendingAlwaysAfterWhenInUse = false
-                    manager.requestAlwaysAuthorization()
+                    requestAlways()
                     return
                 }
                 // While Using is enough to continue (user may decline Always in the system sheet).

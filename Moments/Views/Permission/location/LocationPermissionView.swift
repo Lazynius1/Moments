@@ -73,14 +73,9 @@ struct LocationPermissionView: View {
     }
 
     private var primaryActionTitle: String {
-        switch (stage, accessLevel) {
-        case (.primer, .whenInUse):
-            return NSLocalizedString("permission.location.primer.allow", comment: "Allow location")
-        case (.primer, .always):
-            return NSLocalizedString("permission.location.always.primer.allow", comment: "Allow always")
-        case (.denied, _):
-            return NSLocalizedString("permission.location.denied.openSettings", comment: "Open Settings")
-        }
+        stage == .primer
+            ? NSLocalizedString("permission.primer.continue", comment: "Continue")
+            : NSLocalizedString("permission.location.denied.openSettings", comment: "Open Settings")
     }
 }
 

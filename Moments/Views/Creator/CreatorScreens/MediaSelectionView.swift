@@ -92,8 +92,12 @@ struct MediaSelectionView: View {
         GeometryReader { geo in
             VStack(spacing: 0) {
                 headerView
-                pickerBody(in: geo.size)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                if isPhotoAccessDenied {
+                    permissionDeniedView
+                } else {
+                    pickerBody(in: geo.size)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
             }
         }
         .background(colorScheme == .dark ? Color(hex: "0B1215") : Color(hex: "FAF9F6"))
@@ -110,6 +114,14 @@ struct MediaSelectionView: View {
             loadPreviewImage(for: asset)
         }
         .permissionPrimerGate(photosGate)
+        .onChange(of: photosGate.isPresenting) { _, presenting in
+            // Si no da permiso, enseñar cómo activarlo en vez de seguir cargando.
+            guard !presenting else { return }
+            authorizationStatus = PHPhotoLibrary.authorizationStatus(for: .readWrite)
+            if authorizationStatus == .denied || authorizationStatus == .restricted {
+                isLoadingLibrary = false
+            }
+        }
         .modifier(MomentPickerHingeObserver(pose: $hingePose))
         .alert("momentVideo.tooLong.title", isPresented: $showingVideoTooLongAlert) {
             Button("common.understood") {
@@ -319,8 +331,6 @@ struct MediaSelectionView: View {
             // Grid de fotos
             if isLoadingLibrary {
                 loadingView
-            } else if authorizationStatus == .denied || authorizationStatus == .restricted {
-                permissionDeniedView
             } else {
                 ScrollView {
                     LazyVGrid(columns: columns, spacing: 1) {
@@ -372,6 +382,10 @@ struct MediaSelectionView: View {
     }
 
     // MARK: - Funciones
+
+    private var isPhotoAccessDenied: Bool {
+        authorizationStatus == .denied || authorizationStatus == .restricted
+    }
 
     private func requestPhotoLibraryAccess() {
         authorizationStatus = PHPhotoLibrary.authorizationStatus(for: .readWrite)

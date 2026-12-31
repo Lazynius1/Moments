@@ -97,7 +97,8 @@ struct PermissionPrimerScaffold<Phone: View>: View {
             .tint(tint)
             .padding(.top, 10)
 
-            if let secondaryActionTitle, let secondaryAction {
+            // Antes del aviso del sistema solo puede haber un botón.
+            if isDenied, let secondaryActionTitle, let secondaryAction {
                 Button(secondaryActionTitle, action: secondaryAction)
                     .tint(.secondary)
                     .padding(.top, 5)

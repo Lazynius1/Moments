@@ -221,7 +221,7 @@ struct ProfileLibraryCropEntryView: View {
                         .font(.system(size: legacyPoppinsSize(18), weight: .semibold))
                         .foregroundStyle(colorScheme == .dark ? .white : .black)
 
-                    Button(NSLocalizedString("profileEditor.allowAccess", comment: "")) {
+                    Button(NSLocalizedString("permission.primer.continue", comment: "Continue")) {
                         requestPermission()
                     }
                     .font(.system(size: legacyPoppinsSize(14), weight: .semibold))
@@ -237,6 +237,14 @@ struct ProfileLibraryCropEntryView: View {
             loadInitialAsset()
         }
         .permissionPrimerGate(photosGate)
+        .onChange(of: photosGate.isPresenting) { _, presenting in
+            // Si no da permiso, enseñar cómo activarlo en vez de seguir cargando.
+            guard !presenting else { return }
+            authorizationStatus = PHPhotoLibrary.authorizationStatus(for: .readWrite)
+            if authorizationStatus == .denied || authorizationStatus == .restricted {
+                isLoading = false
+            }
+        }
     }
 
     private func loadInitialAsset() {

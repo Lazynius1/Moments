@@ -1271,7 +1271,6 @@
 "profileEditor.cancel" = "Cancelar";
 "profileEditor.save" = "Guardar";
 "profileEditor.next" = "Siguiente";
-"profileEditor.allowAccess" = "Permitir acceso";
 "profileEditor.retry" = "Reintentar";
 "profileEditor.addInterests" = "Añadir intereses";
 "profileEditor.done" = "Listo";
@@ -2881,7 +2880,7 @@
 /* Whats New v2.14 */
 /* Whats New v2.16 */
 "whatsNew.title" = "¡Novedades en Moments!";
-"whatsNew.subtitle" = "Comparte fotos y vídeos en Moments desde cualquier app.";
+"whatsNew.subtitle" = "Escribe momentos de texto, a la vista u ocultos, y comparte fotos y vídeos desde cualquier app.";
 "whatsNew.button" = "Explorar Moments 2.35";
 /* Best Friends */
 "bestFriends.title" = "Mejores Amigos";
@@ -4559,10 +4558,10 @@ Para preguntas o solicitudes de privacidad, contacta con nosotros en soporte@mom
 
 // Permission primer (pantallas previas al permiso)
 "permission.camera.primer.title" = "Activa tu cámara";
-"permission.camera.primer.subtitle" = "Permite usar la cámara para capturar fotos y vídeos para tus historias, momentos y perfil.";
+"permission.camera.primer.subtitle" = "Moments usa la cámara para capturar fotos y vídeos para tus historias, momentos y perfil.";
 "permission.camera.primer.benefit.capture" = "Haz fotos y graba vídeo";
 "permission.camera.primer.benefit.private" = "Nada se guarda sin ti";
-"permission.camera.primer.allow" = "Permitir la cámara";
+"permission.primer.continue" = "Continuar";
 "permission.camera.primer.notNow" = "Ahora no";
 "permission.camera.denied.title" = "La cámara está desactivada";
 "permission.camera.denied.subtitle" = "Activa la cámara en Ajustes para seguir capturando fotos y vídeos para tus historias, momentos y perfil.";
@@ -4570,38 +4569,33 @@ Para preguntas o solicitudes de privacidad, contacta con nosotros en soporte@mom
 
 // Permission primers — micrófono / galería / ubicación / notificaciones
 "permission.microphone.primer.title" = "Activa tu micrófono";
-"permission.microphone.primer.subtitle" = "Permite usar el micrófono para grabar audio en tus historias y mensajes de voz.";
-"permission.microphone.primer.allow" = "Permitir el micrófono";
+"permission.microphone.primer.subtitle" = "Moments usa el micrófono para grabar audio en tus historias y mensajes de voz.";
 "permission.microphone.primer.notNow" = "Ahora no";
 "permission.microphone.denied.title" = "El micrófono está desactivado";
 "permission.microphone.denied.subtitle" = "Activa el micrófono en Ajustes para grabar audio en tus historias y mensajes de voz.";
 "permission.microphone.denied.openSettings" = "Abrir Ajustes";
 
 "permission.photos.primer.title" = "Accede a tus fotos";
-"permission.photos.primer.subtitle" = "Permite el acceso a tu galería para compartir fotos en tus historias, momentos y perfil.";
-"permission.photos.primer.allow" = "Permitir el acceso a fotos";
+"permission.photos.primer.subtitle" = "Moments usa tu galería para que compartas fotos en tus historias, momentos y perfil.";
 "permission.photos.primer.notNow" = "Ahora no";
 "permission.photos.denied.title" = "El acceso a fotos está desactivado";
 "permission.photos.denied.subtitle" = "Activa el acceso a fotos en Ajustes para compartir fotos en tus historias, momentos y perfil.";
 "permission.photos.denied.openSettings" = "Abrir Ajustes";
 
 "permission.location.primer.title" = "Activa la ubicación";
-"permission.location.primer.subtitle" = "Permite usar tu ubicación para etiquetar tus publicaciones y compartirla en los chats.";
-"permission.location.primer.allow" = "Permitir la ubicación";
+"permission.location.primer.subtitle" = "Moments usa tu ubicación para que etiquetes tus publicaciones y la compartas en los chats.";
 "permission.location.primer.notNow" = "Ahora no";
 "permission.location.denied.title" = "La ubicación está desactivada";
 "permission.location.denied.subtitle" = "Activa la ubicación en Ajustes para etiquetar tus publicaciones y compartirla en los chats.";
 "permission.location.denied.openSettings" = "Abrir Ajustes";
 "permission.location.always.primer.title" = "Comparte ubicación en vivo";
-"permission.location.always.primer.subtitle" = "Permite Siempre para que tus amigos vean tu ubicación en vivo aunque Moments esté en segundo plano.";
-"permission.location.always.primer.allow" = "Permitir Siempre";
+"permission.location.always.primer.subtitle" = "Tus amigos podrán ver tu ubicación en vivo aunque Moments esté en segundo plano.";
 "permission.location.always.primer.badge" = "En vivo";
 "permission.location.always.denied.title" = "La ubicación en segundo plano está desactivada";
 "permission.location.always.denied.subtitle" = "Activa Siempre en Ajustes para que la ubicación en vivo se actualice con Moments en segundo plano.";
 
 "permission.notifications.primer.title" = "Activa las notificaciones";
 "permission.notifications.primer.subtitle" = "Recibe avisos de mensajes, reacciones y cuando tus amigos publican momentos.";
-"permission.notifications.primer.allow" = "Permitir notificaciones";
 "permission.notifications.primer.notNow" = "Ahora no";
 "permission.notifications.denied.title" = "Las notificaciones están desactivadas";
 "permission.notifications.denied.subtitle" = "Activa las notificaciones en Ajustes para no perderte mensajes, reacciones y nuevos momentos.";
@@ -5140,6 +5134,11 @@ Para preguntas o solicitudes de privacidad, contacta con nosotros en soporte@mom
 "modernComments.replyTo.placeholder" = "Responder a %@…";
 "modernComments.loadEarlier" = "Ver comentarios anteriores";
 
+"whatsNew.sectionText235" = "Momentos de texto";
+"whatsNew.text235.title" = "Publica solo texto";
+"whatsNew.text235.description" = "Escribe lo que quieras y elige la fuente y el color.";
+"whatsNew.hiddenText235.title" = "Texto oculto";
+"whatsNew.hiddenText235.description" = "Tápalo y solo se podrá leer pasando el dedo por encima.";
 "whatsNew.sectionShare235" = "Comparte";
 "whatsNew.sectionMore235" = "Y más";
 "whatsNew.share235.title" = "Compartir en Moments";

@@ -5,11 +5,12 @@ struct CameraPermissionsview: View {
     var title: String
     var description: String
     var primaryActionTitle: String
-    var secondaryActionTitle: String
+    /// Sin valor antes del aviso del sistema: ahí solo puede haber un botón.
+    var secondaryActionTitle: String? = nil
     var showsShutterUI: Bool = false
     var isDenied: Bool = false
     var primaryAction: () -> ()
-    var secondaryAction: () -> ()
+    var secondaryAction: () -> () = {}
     var panorama: () -> Image
 
     @Environment(\.colorScheme) private var colorScheme
@@ -120,9 +121,11 @@ struct CameraPermissionsview: View {
             .tint(tint)
             .padding(.top, 10)
 
-            Button(secondaryActionTitle, action: secondaryAction)
-                .tint(.secondary)
-                .padding(.top, 5)
+            if let secondaryActionTitle {
+                Button(secondaryActionTitle, action: secondaryAction)
+                    .tint(.secondary)
+                    .padding(.top, 5)
+            }
         }
         .frame(maxWidth: 330)
         .padding(.bottom, 15)
@@ -293,12 +296,10 @@ private struct PermissionDeniedIconSlash: Shape {
     CameraPermissionsview(
         title: NSLocalizedString("permission.camera.primer.title", comment: "Camera primer title"),
         description: NSLocalizedString("permission.camera.primer.subtitle", comment: "Camera primer subtitle"),
-        primaryActionTitle: NSLocalizedString("permission.camera.primer.allow", comment: "Allow camera"),
-        secondaryActionTitle: NSLocalizedString("permission.camera.primer.notNow", comment: "Not now"),
+        primaryActionTitle: NSLocalizedString("permission.primer.continue", comment: "Continue"),
         showsShutterUI: true,
         isDenied: false,
         primaryAction: {},
-        secondaryAction: {},
         panorama: { Image(.pic1).resizable() }
     )
 }
