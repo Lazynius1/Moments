@@ -176,8 +176,8 @@ final class HiddenTextLens {
 
 // MARK: - Tinta
 
-/// Polvo que ocupa el sitio del texto sin dejar leerlo: motas muy finas que cruzan despacio,
-/// cada una en su dirección, y que aparecen y se apagan poco a poco.
+/// Polvo que ocupa el sitio del texto sin dejar leerlo: motas muy finas que saltan un instante,
+/// cada una en su dirección, y enseguida renacen en otro sitio.
 private struct HiddenTextInk: View {
     let color: Color
     let isAnimated: Bool
@@ -185,7 +185,7 @@ private struct HiddenTextInk: View {
     private static let opacityLevels = 4
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 30, paused: !isAnimated)) { timeline in
+        TimelineView(.animation(minimumInterval: 1 / 60, paused: !isAnimated)) { timeline in
             Canvas { context, size in
                 context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(color.opacity(0.14)))
                 let time = isAnimated ? timeline.date.timeIntervalSinceReferenceDate : 0
@@ -217,7 +217,7 @@ private struct HiddenTextMote {
 
     init(index: Int, time: Double) {
         var random = MoteRandom(state: UInt64(index) &* 0x9E37_79B9_7F4A_7C15)
-        let lifetime = 1.4 + 1.6 * random.next()
+        let lifetime = 0.3 + 0.35 * random.next()
         let age = time / lifetime + random.next()
         let cycle = floor(age)
         let progress = age - cycle
@@ -226,13 +226,13 @@ private struct HiddenTextMote {
         x = random.next()
         y = random.next()
         let angle = random.next() * 2 * .pi
-        let distance = (6 + 10 * random.next()) * lifetime * (progress - 0.5)
+        let distance = (12 + 5 * random.next()) * lifetime * (progress - 0.5)
         driftX = cos(angle) * distance
         driftY = sin(angle) * distance
         // La mayoría son diminutas; unas pocas, algo mayores y más vivas.
         let weight = random.next()
         diameter = 0.45 + 0.75 * weight * weight
-        opacity = (0.4 + 0.6 * random.next()) * min(1, min(progress, 1 - progress) / 0.2)
+        opacity = (0.4 + 0.6 * random.next()) * min(1, (1 - progress) / 0.25)
     }
 }
 
