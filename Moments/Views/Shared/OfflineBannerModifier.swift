@@ -216,6 +216,8 @@ struct CollapsibleOfflineBanner: View {
 }
 
 extension NSNotification.Name {
+    /// Un momento editado; `object` es el `Moment` ya actualizado.
+    static let momentDidUpdate = NSNotification.Name("MomentDidUpdate")
     static let forceFeedRefresh = NSNotification.Name("ForceFeedRefresh")
 }
 

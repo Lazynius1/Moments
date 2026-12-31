@@ -298,6 +298,10 @@ struct FeedView: View {
         .onChange(of: badgeService.unreadNotificationsCount) { _, count in
 
         }
+        .onReceive(NotificationCenter.default.publisher(for: .momentDidUpdate)) { notification in
+            guard let moment = notification.object as? Moment else { return }
+            viewModel.applyEditedMoment(moment)
+        }
         .onReceive(NotificationCenter.default.publisher(for: NSNotification.Name.forceFeedRefresh)) { _ in
             guard let userId = Auth.auth().currentUser?.uid else { return }
             Task {
@@ -428,7 +432,8 @@ struct FeedView: View {
             locationCoordinate: payload.locationCoordinate.map {
                 Moment.LocationCoordinate(latitude: $0.latitude, longitude: $0.longitude)
             },
-            mediaItems: payload.mediaItems
+            mediaItems: payload.mediaItems,
+            textMoment: payload.textMoment
         ) { error in
             if error != nil {
                 // Error al actualizar momento

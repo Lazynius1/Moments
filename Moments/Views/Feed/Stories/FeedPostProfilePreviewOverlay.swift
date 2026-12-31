@@ -694,7 +694,9 @@ private struct FeedPostProfilePreviewMomentThumb: View {
     var body: some View {
         ZStack(alignment: .bottomLeading) {
                 GridPreviewThumbnailFrame(size: size, settings: moment.gridPreviewSettings) {
-                    if let urlString = moment.previewImageURLString, let url = URL(string: urlString) {
+                    if let textMoment = moment.textMoment {
+                        TextMomentTile(content: textMoment)
+                    } else if let urlString = moment.previewImageURLString, let url = URL(string: urlString) {
                         KFImage(url)
                             .placeholder {
                                 Rectangle().fill(UserProfileColors.cardBackground)

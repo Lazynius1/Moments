@@ -586,6 +586,11 @@ struct ProfileView: View {
                         socialConnectionsRoute = SocialConnectionsRoute(initialTab: .visits)
                     }
                 }
+                .onReceive(NotificationCenter.default.publisher(for: .momentDidUpdate)) { notification in
+                    guard let moment = notification.object as? Moment,
+                          let index = viewModel.moments.firstIndex(where: { $0.id == moment.id }) else { return }
+                    viewModel.moments[index] = moment
+                }
                 .onReceive(NotificationCenter.default.publisher(for: NSNotification.Name("ShowProfileVisits"))) { _ in
                     socialConnectionsRoute = SocialConnectionsRoute(initialTab: .visits)
                 }
@@ -634,7 +639,8 @@ struct ProfileView: View {
             locationCoordinate: payload.locationCoordinate.map {
                 Moment.LocationCoordinate(latitude: $0.latitude, longitude: $0.longitude)
             },
-            mediaItems: payload.mediaItems
+            mediaItems: payload.mediaItems,
+            textMoment: payload.textMoment
         ) { error in
             guard error == nil else { return }
 

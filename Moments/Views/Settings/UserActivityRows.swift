@@ -165,7 +165,10 @@ struct ActivityCommentMomentPreview: View {
 
     @ViewBuilder
     private func preview(for moment: Moment) -> some View {
-        if let media = moment.primaryVisibleMediaItem {
+        if let textMoment = moment.textMoment {
+            TextMomentTile(content: textMoment)
+                .frame(width: size, height: size)
+        } else if let media = moment.primaryVisibleMediaItem {
             if media.type == .image {
                 mediaImage(urlString: media.url, feedCrop: media.feedCrop)
             } else {
@@ -832,7 +835,10 @@ struct ActivityReactionMomentCard: View {
 
     @ViewBuilder
     private func preview(for moment: Moment) -> some View {
-        if let media = moment.primaryVisibleMediaItem {
+        if let textMoment = moment.textMoment {
+            TextMomentTile(content: textMoment)
+                .frame(width: size, height: size)
+        } else if let media = moment.primaryVisibleMediaItem {
             if media.type == .image {
                 mediaImage(urlString: media.url, feedCrop: media.feedCrop)
             } else {
@@ -1028,7 +1034,9 @@ struct ActivityPortraitMomentCard: View {
 
     @ViewBuilder
     private var cardPreview: some View {
-        if let media = moment.primaryVisibleMediaItem {
+        if let textMoment = moment.textMoment {
+            TextMomentTile(content: textMoment)
+        } else if let media = moment.primaryVisibleMediaItem {
             if media.type == .image {
                 mediaImage(urlString: media.url, feedCrop: media.feedCrop)
             } else {

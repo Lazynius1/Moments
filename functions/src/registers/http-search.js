@@ -1,9 +1,17 @@
-const { onRequest, onDocumentWritten, admin } = require('../bootstrap');
+const { onRequest, onDocumentWritten, admin, OPENAI_API_KEY } = require('../bootstrap');
 const { setProxyCors, parseJsonBody, verifyFirebaseAuth } = require('../helpers');
 const { syncMomentSearch, searchMomentsPage } = require('../helpers/moment-search');
+const { moderateTextMoment } = require('../helpers/text-moderation');
 
-const syncMomentSearchIndex = onDocumentWritten('users/{userId}/moments/{momentId}', event =>
-  syncMomentSearch(admin.firestore(), `users/${event.params.userId}/moments/${event.params.momentId}`));
+// Revisa también los momentos de texto: así no hace falta otra función que salte con cada cambio.
+const syncMomentSearchIndex = onDocumentWritten(
+  { document: 'users/{userId}/moments/{momentId}', secrets: [OPENAI_API_KEY] },
+  async event => {
+    await Promise.all([
+      syncMomentSearch(admin.firestore(), `users/${event.params.userId}/moments/${event.params.momentId}`),
+      moderateTextMoment(event).catch(error => console.error('moderateTextMoment failed', error))
+    ]);
+  });
 
 const searchMoments = onRequest({ timeoutSeconds: 60, memory: '512MiB', concurrency: 20 }, async (req, res) => {
   setProxyCors(res);

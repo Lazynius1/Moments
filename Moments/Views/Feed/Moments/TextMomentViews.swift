@@ -49,16 +49,20 @@ struct TextMomentTile: View {
     var body: some View {
         GeometryReader { proxy in
             let inset = max(10, proxy.size.width * 0.08)
-            TextMomentBody(
-                content: content,
-                fontSize: fontSize(for: proxy.size.width),
-                isInteractive: isInteractive
-            )
+            // Centrado si cabe; si no, se ve desde el principio y se corta por abajo.
+            ViewThatFits(in: .vertical) {
+                text(width: proxy.size.width)
+                Color.clear.overlay(alignment: .topLeading) { text(width: proxy.size.width) }
+            }
             .padding(inset)
             .frame(width: proxy.size.width, height: proxy.size.height, alignment: .leading)
             .clipped()
         }
         .background(colorScheme == .dark ? Color(hex: "182126") : Color(hex: "EFEDE7"))
+    }
+
+    private func text(width: CGFloat) -> some View {
+        TextMomentBody(content: content, fontSize: fontSize(for: width), isInteractive: isInteractive)
     }
 
     private func fontSize(for width: CGFloat) -> CGFloat {

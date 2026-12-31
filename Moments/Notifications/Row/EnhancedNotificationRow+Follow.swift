@@ -49,6 +49,7 @@ extension EnhancedNotificationRow {
             switch result {
             case .success(let fetchedMoment):
                 DispatchQueue.main.async {
+                    self.previewTextMoment = fetchedMoment.textMoment
                     if let previewPath = fetchedMoment.previewImageURLString, !previewPath.isEmpty {
                         self.loadMomentImage(from: previewPath)
                     } else {

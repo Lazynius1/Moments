@@ -1203,6 +1203,16 @@ class FeedViewModel {
         }
     }
 
+    func applyEditedMoment(_ moment: Moment) {
+        func replace(in list: inout [Moment]) {
+            guard let index = list.firstIndex(where: { $0.id == moment.id }) else { return }
+            list[index] = moment
+        }
+        replace(in: &moments)
+        replace(in: &followingMoments)
+        replace(in: &forYouMoments)
+    }
+
     // ✅ Pausar listeners durante uploads
     func pauseListenersForUpload() {
         isPausedForUploads = true

@@ -209,15 +209,18 @@ struct MainActionsView: View {
                     action: onSendMessage
                 )
                 
-                ShareActionButton(
-                    icon: "plus.circle.fill",
-                    title: NSLocalizedString("share.addToStory", comment: ""),
-                    subtitle: NSLocalizedString("creator.story.subtitle", comment: ""),
-                    iconColor: .blue,
-                    usesStoryRingIcon: true,
-                    isPrimary: false,
-                    action: onAddToStory
-                )
+                // Una historia se monta sobre una imagen, y un texto no la tiene.
+                if moment.textMoment == nil {
+                    ShareActionButton(
+                        icon: "plus.circle.fill",
+                        title: NSLocalizedString("share.addToStory", comment: ""),
+                        subtitle: NSLocalizedString("creator.story.subtitle", comment: ""),
+                        iconColor: .blue,
+                        usesStoryRingIcon: true,
+                        isPrimary: false,
+                        action: onAddToStory
+                    )
+                }
                 
                 ShareActionButton(
                     icon: AttachmentIcon.share.rawValue,
@@ -1845,6 +1848,13 @@ struct SharedMomentMessageBubble: View {
         payload["momentAuthor"] = freshAuthor
         payload["momentAuthorId"] = moment.authorId
         payload["momentContent"] = moment.content
+        // Solo en memoria: el texto nunca viaja dentro del mensaje.
+        if let textMoment = moment.textMoment {
+            payload["textMomentText"] = textMoment.text
+            payload["textMomentFont"] = textMoment.font
+            payload["textMomentColor"] = textMoment.color
+            payload["textMomentHidden"] = textMoment.isHidden ? "true" : "false"
+        }
         payload["momentImageUrl"] = moment.previewImageURLString ?? ""
         payload["momentAspectRatio"] = moment.primaryVisibleMediaItem?.aspectRatio
             ?? moment.aspectRatio
@@ -2037,7 +2047,25 @@ struct MomentVisualContent: View {
         )
     }
     
+    private var textMoment: TextMomentContent? {
+        guard let text = sharedMomentData["textMomentText"] else { return nil }
+        return TextMomentContent(
+            text: text,
+            font: sharedMomentData["textMomentFont"] ?? "",
+            color: sharedMomentData["textMomentColor"] ?? "",
+            isHidden: sharedMomentData["textMomentHidden"] == "true"
+        )
+    }
+
     var body: some View {
+        if let textMoment {
+            TextMomentTile(content: textMoment)
+        } else {
+            mediaBody
+        }
+    }
+
+    private var mediaBody: some View {
         GeometryReader { geometry in
             ZStack {
                 Color.black // Base background

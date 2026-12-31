@@ -271,7 +271,7 @@ struct MomentDetailView: View {
         VStack(spacing: 0) {
             // ✅ Imagen principal con aspect ratio dinámico
             ZStack(alignment: .bottom) {
-                momentImageView
+                mediaOrText
                 
                 // ✅ Botones de acción estilo feed
                 // ✅ Glow Rail (Mismo que en Feed)
@@ -328,6 +328,19 @@ struct MomentDetailView: View {
     // ✅ NUEVO: Estado para carrusel
     @State private var currentImageIndex = 0
     
+    /// El hueco de abajo es para la barra de acciones, que va encima.
+    @ViewBuilder
+    private var mediaOrText: some View {
+        if let textMoment = moment.textMoment {
+            TextMomentBody(content: textMoment)
+                .padding(.horizontal, 14)
+                .padding(.top, 12)
+                .padding(.bottom, 72)
+        } else {
+            momentImageView
+        }
+    }
+
     private var momentImageView: some View {
         ZStack {
             // ✅ NUEVO: EnhancedCarouselView para múltiples archivos
@@ -758,7 +771,8 @@ struct MomentDetailView: View {
             locationCoordinate: payload.locationCoordinate.map {
                 Moment.LocationCoordinate(latitude: $0.latitude, longitude: $0.longitude)
             },
-            mediaItems: payload.mediaItems
+            mediaItems: payload.mediaItems,
+            textMoment: payload.textMoment
         ) { _ in }
     }
     

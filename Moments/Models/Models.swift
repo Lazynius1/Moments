@@ -903,6 +903,12 @@ struct Moment: Identifiable, Codable, Equatable {
         return nil
     }
 
+    /// Lo que puede encontrar una búsqueda local. Un texto oculto no, porque buscarlo lo descubriría.
+    var searchableText: String {
+        guard let textMoment, !textMoment.isHidden else { return "" }
+        return textMoment.text.lowercased()
+    }
+
     /// Fuente visual para compartir en historias. Las fotos siempre usan el
     /// archivo original; los thumbnails quedan reservados para vídeo/fallback.
     var storyShareImageURLString: String? {

@@ -36,6 +36,7 @@ class FirestoreService: ObservableObject {
         location: String?,
         locationCoordinate: Moment.LocationCoordinate?,
         mediaItems: [MediaItem]? = nil,
+        textMoment: TextMomentContent? = nil,
         completion: @escaping (Error?) -> Void
     ) {
         let momentRef = db.collection("users").document(userId).collection("moments").document(momentId)
@@ -84,10 +85,27 @@ class FirestoreService: ObservableObject {
             updateData["mediaItems"] = serializedMediaItems(mediaItems, encoder: encoder)
         }
 
+        if let textMoment {
+            do {
+                updateData["textMoment"] = try encoder.encode(textMoment)
+            } catch {
+                completion(error)
+                return
+            }
+        }
+
         momentRef.updateData(updateData) { error in
             if let error {
                 completion(error)
                 return
+            }
+
+            // El feed y el perfil cambian este momento sin recargar la lista.
+            self.fetchMoment(momentId: momentId, userId: userId) { result in
+                guard case .success(let updated) = result else { return }
+                DispatchQueue.main.async {
+                    NotificationCenter.default.post(name: .momentDidUpdate, object: updated)
+                }
             }
 
             if audience == ContentAudience.custom.rawValue,

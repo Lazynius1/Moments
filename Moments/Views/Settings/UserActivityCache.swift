@@ -14,6 +14,7 @@ struct CachedReactionPayload: Codable {
     var momentUsername: String?
     var momentAuthorId: String?
     var momentAudience: String?
+    var textMoment: TextMomentContent?
 }
 
 struct CachedCommentPayload: Codable {
@@ -31,10 +32,11 @@ struct CachedCommentPayload: Codable {
     var momentUsername: String?
     var momentAuthorId: String?
     var momentAudience: String?
+    var textMoment: TextMomentContent?
 }
 
 enum ActivityCache {
-    private static func minimalMoment(from p: (imagePath: String?, videoUrl: String?, thumbnailUrl: String?, content: String?, username: String?, authorId: String?, id: String, audience: String?)) -> Moment {
+    private static func minimalMoment(from p: (imagePath: String?, videoUrl: String?, thumbnailUrl: String?, content: String?, username: String?, authorId: String?, id: String, audience: String?, textMoment: TextMomentContent?)) -> Moment {
         Moment(
             id: p.id,
             authorId: p.authorId ?? "",
@@ -58,7 +60,8 @@ enum ActivityCache {
             videoResolution: nil,
             disableComments: false,
             hideLikeCounts: false,
-            allowSharing: true
+            allowSharing: true,
+            textMoment: p.textMoment
         )
     }
 
@@ -74,7 +77,8 @@ enum ActivityCache {
                 momentContent: item.moment?.content,
                 momentUsername: item.moment?.username,
                 momentAuthorId: item.moment?.authorId,
-                momentAudience: item.moment?.audience
+                momentAudience: item.moment?.audience,
+                textMoment: item.moment?.textMoment
             )
         }
         if let data = try? JSONEncoder().encode(payloads) {
@@ -87,7 +91,7 @@ enum ActivityCache {
               let payloads = try? JSONDecoder().decode([CachedReactionPayload].self, from: data)
         else { return [] }
         return payloads.map { p in
-            let moment = minimalMoment(from: (p.momentImagePath, p.momentVideoUrl, p.momentThumbnailUrl, p.momentContent, p.momentUsername, p.momentAuthorId, p.momentId, p.momentAudience))
+            let moment = minimalMoment(from: (p.momentImagePath, p.momentVideoUrl, p.momentThumbnailUrl, p.momentContent, p.momentUsername, p.momentAuthorId, p.momentId, p.momentAudience, p.textMoment))
             return ActivityReactionItem(
                 id: p.id, authorId: p.authorId, momentId: p.momentId,
                 reactionType: p.reactionType, reactedAt: Date(timeIntervalSince1970: p.reactedAt),
@@ -108,7 +112,8 @@ enum ActivityCache {
                 momentContent: item.moment?.content,
                 momentUsername: item.moment?.username,
                 momentAuthorId: item.moment?.authorId,
-                momentAudience: item.moment?.audience
+                momentAudience: item.moment?.audience,
+                textMoment: item.moment?.textMoment
             )
         }
         if let data = try? JSONEncoder().encode(payloads) {
@@ -121,7 +126,7 @@ enum ActivityCache {
               let payloads = try? JSONDecoder().decode([CachedCommentPayload].self, from: data)
         else { return [] }
         return payloads.map { p in
-            let moment = minimalMoment(from: (p.momentImagePath, p.momentVideoUrl, p.momentThumbnailUrl, p.momentContent, p.momentUsername, p.momentAuthorId, p.momentId, p.momentAudience))
+            let moment = minimalMoment(from: (p.momentImagePath, p.momentVideoUrl, p.momentThumbnailUrl, p.momentContent, p.momentUsername, p.momentAuthorId, p.momentId, p.momentAudience, p.textMoment))
             return ActivityCommentItem(
                 id: p.id, authorId: p.authorId, momentId: p.momentId,
                 commentId: p.commentId, commentText: p.commentText,
@@ -151,7 +156,8 @@ enum ActivityCache {
                 momentContent: item.moment?.content,
                 momentUsername: item.moment?.username,
                 momentAuthorId: item.moment?.authorId,
-                momentAudience: item.moment?.audience
+                momentAudience: item.moment?.audience,
+                textMoment: item.moment?.textMoment
             )
         }
         if let data = try? JSONEncoder().encode(payloads) {
@@ -164,7 +170,7 @@ enum ActivityCache {
               let payloads = try? JSONDecoder().decode([CachedReactionPayload].self, from: data)
         else { return [] }
         return payloads.map { p in
-            let moment = minimalMoment(from: (p.momentImagePath, p.momentVideoUrl, p.momentThumbnailUrl, p.momentContent, p.momentUsername, p.momentAuthorId, p.momentId, p.momentAudience))
+            let moment = minimalMoment(from: (p.momentImagePath, p.momentVideoUrl, p.momentThumbnailUrl, p.momentContent, p.momentUsername, p.momentAuthorId, p.momentId, p.momentAudience, p.textMoment))
             return ActivityReactionItem(
                 id: p.id, authorId: p.authorId, momentId: p.momentId,
                 reactionType: p.reactionType, reactedAt: Date(timeIntervalSince1970: p.reactedAt),

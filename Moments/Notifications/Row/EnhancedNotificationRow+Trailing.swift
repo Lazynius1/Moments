@@ -43,7 +43,7 @@ extension EnhancedNotificationRow {
                         .fill(.ultraThinMaterial)
                         .frame(width: 44, height: 44)
                         .overlay(
-                            Image(systemName: "photo")
+                            Image(systemName: previewTextMoment.map { $0.isHidden ? "eye.slash" : "text.alignleft" } ?? "photo")
                                 .foregroundStyle(
                                     colorScheme == .dark ?
                                     .white.opacity(0.6) :

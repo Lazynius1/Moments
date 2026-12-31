@@ -44,7 +44,7 @@ struct ProfileSavedContent: View {
                 }
                 return moment.videoUrl != nil
             case .text:
-                return !moment.content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                return moment.textMoment != nil || !moment.content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             case .location:
                 return !(moment.location ?? "").isEmpty
             }
@@ -336,7 +336,10 @@ struct ProfileSavedMomentThumbnail: View {
             ZStack {
                 // --- CONTENIDO MEDIA ---
                 Group {
-                    if let mediaItem = moment.primaryVisibleMediaItem {
+                    if let textMoment = moment.textMoment {
+                        TextMomentTile(content: textMoment)
+                            .frame(width: size, height: size)
+                    } else if let mediaItem = moment.primaryVisibleMediaItem {
                         if mediaItem.type == .video {
                             videoView(
                                 videoURL: mediaItem.url,

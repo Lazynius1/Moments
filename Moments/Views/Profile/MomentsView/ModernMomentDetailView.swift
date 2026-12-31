@@ -620,7 +620,8 @@ struct ModernMomentDetailView: View {
             locationCoordinate: payload.locationCoordinate.map {
                 Moment.LocationCoordinate(latitude: $0.latitude, longitude: $0.longitude)
             },
-            mediaItems: payload.mediaItems
+            mediaItems: payload.mediaItems,
+            textMoment: payload.textMoment
         ) { _ in }
     }
     

@@ -24,7 +24,8 @@ struct TextMomentDraft: Equatable {
     var color: TextMomentColor = .automatic
     var isHidden = false
 
-    var characterLimit: Int { isHidden ? 200 : 500 }
+    var characterLimit: Int { Self.characterLimit(isHidden: isHidden) }
+    static func characterLimit(isHidden: Bool) -> Int { isHidden ? 200 : 500 }
     var trimmedText: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
     var canPublish: Bool { !trimmedText.isEmpty && trimmedText.count <= characterLimit }
 

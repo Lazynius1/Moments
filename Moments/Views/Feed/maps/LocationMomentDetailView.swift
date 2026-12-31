@@ -529,7 +529,8 @@ struct LocationMomentDetailView: View {
             locationCoordinate: payload.locationCoordinate.map {
                 Moment.LocationCoordinate(latitude: $0.latitude, longitude: $0.longitude)
             },
-            mediaItems: payload.mediaItems
+            mediaItems: payload.mediaItems,
+            textMoment: payload.textMoment
         ) { error in
             guard error == nil, let momentId = moment.id else { return }
             DispatchQueue.main.async {
@@ -691,7 +692,7 @@ struct LocationMomentCard: View {
         VStack(spacing: 0) {
             VStack(spacing: 0) {
                 ZStack(alignment: .bottom) {
-                    locationMomentImageView
+                    mediaOrText
 
                     VStack {
                         HStack {
@@ -815,6 +816,19 @@ struct LocationMomentCard: View {
     @State private var currentImageIndex = 0
 
     // ✅ Imagen principal con aspect ratio dinámico
+    /// El hueco de abajo es para la barra de acciones, que va encima.
+    @ViewBuilder
+    private var mediaOrText: some View {
+        if let textMoment = moment.textMoment {
+            TextMomentBody(content: textMoment)
+                .padding(.horizontal, 14)
+                .padding(.top, 12)
+                .padding(.bottom, 72)
+        } else {
+            locationMomentImageView
+        }
+    }
+
     private var locationMomentImageView: some View {
         ZStack {
             // ✅ NUEVO: EnhancedCarouselView para múltiples archivos

@@ -35,7 +35,7 @@ struct HiddenTextView: View {
     var body: some View {
         ZStack {
             HiddenTextInk(color: color.color(for: colorScheme), isAnimated: isInteractive && !reduceMotion)
-                .mask { label.blur(radius: fontSize * 0.2).scaleEffect(y: 1.04) }
+                .mask { label.blur(radius: fontSize * 0.36).scaleEffect(y: 1.04) }
                 .overlay { lensLayer.blendMode(.destinationOut) }
                 .compositingGroup()
 
@@ -174,7 +174,7 @@ private struct HiddenTextInk: View {
     var body: some View {
         TimelineView(.animation(minimumInterval: 1 / 20, paused: !isAnimated)) { timeline in
             Canvas { context, size in
-                context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(color.opacity(0.2)))
+                context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(color.opacity(0.28)))
                 let time = isAnimated ? timeline.date.timeIntervalSinceReferenceDate : 0
                 let count = min(1_400, Int(size.width * size.height / 38))
                 var dots = Path()

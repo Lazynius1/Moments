@@ -12,6 +12,7 @@ struct EditMomentPayload {
     let locationName: String
     let locationCoordinate: CLLocationCoordinate2D?
     let mediaItems: [MediaItem]?
+    var textMoment: TextMomentContent? = nil
 }
 
 struct EditMomentView: View {
@@ -41,7 +42,7 @@ struct EditMomentView: View {
     init(moment: Moment, onSave: @escaping (EditMomentPayload) -> Void) {
         self.moment = moment
         self.onSave = onSave
-        _editedContent = State(initialValue: moment.content)
+        _editedContent = State(initialValue: moment.textMoment?.text ?? moment.content)
         _selectedAudience = State(initialValue: ContentAudience(rawValue: moment.audience ?? ContentAudience.everyone.rawValue) ?? .everyone)
         _selectedListId = State(initialValue: moment.customListId)
         _selectedListName = State(initialValue: nil)
@@ -61,7 +62,7 @@ struct EditMomentView: View {
 
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 18) {
-                        EditMomentPreviewCard(moment: moment)
+                        EditMomentPreviewCard(moment: moment, textMoment: editedTextMoment)
                             .padding(.top, 12)
 
                         textSection
@@ -97,13 +98,13 @@ struct EditMomentView: View {
                     Button(action: saveChanges) {
                         Text(NSLocalizedString("editMoment.save", comment: "Save"))
                             .font(.system(size: legacyPoppinsSize(15), weight: .semibold))
-                            .foregroundStyle(hasChanges && !isSaving
+                            .foregroundStyle(canSave
                                 ? (colorScheme == .dark ? .white : .black)
                                 : (colorScheme == .dark ? .white.opacity(0.45) : .black.opacity(0.35)))
                             .padding(.horizontal, 4)
                             .padding(.vertical, 8)
                     }
-                    .disabled(!hasChanges || isSaving)
+                    .disabled(!canSave)
                     .buttonStyle(.plain)
                 }
             }
@@ -201,15 +202,45 @@ struct EditMomentView: View {
             }
             .padding(10)
             .momentsChromeGlass(in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+
+            if let textMoment = moment.textMoment {
+                let remaining = TextMomentDraft.characterLimit(isHidden: textMoment.isHidden) - trimmedContent.count
+                if remaining < 60 {
+                    Text(verbatim: "\(remaining)")
+                        .font(.system(size: 14, weight: .semibold).monospacedDigit())
+                        .foregroundStyle(remaining < 0 ? Color.red : .secondary)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                }
+            }
         }
+    }
+
+    private var trimmedContent: String {
+        editedContent.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// El momento de texto con lo que hay escrito ahora; nil en el resto.
+    private var editedTextMoment: TextMomentContent? {
+        moment.textMoment.map {
+            TextMomentContent(text: trimmedContent, font: $0.font, color: $0.color, isHidden: $0.isHidden)
+        }
+    }
+
+    private var canSave: Bool {
+        guard hasChanges, !isSaving else { return false }
+        guard let textMoment = moment.textMoment else { return true }
+        return !trimmedContent.isEmpty
+            && trimmedContent.count <= TextMomentDraft.characterLimit(isHidden: textMoment.isHidden)
     }
 
     private var detailsSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            sectionHeader(
-                title: NSLocalizedString("editMoment.section.details", value: "Detalles", comment: "Edit moment details section"),
-                subtitle: NSLocalizedString("editMoment.section.details.subtitle", value: "Audiencia, ubicación y personas", comment: "Edit moment details subtitle")
-            )
+            if moment.textMoment == nil {
+                sectionHeader(
+                    title: NSLocalizedString("editMoment.section.details", value: "Detalles", comment: "Edit moment details section"),
+                    subtitle: NSLocalizedString("editMoment.section.details.subtitle", value: "Audiencia, ubicación y personas", comment: "Edit moment details subtitle")
+                )
+            }
 
             VStack(spacing: 4) {
                 detailRow(
@@ -225,21 +256,24 @@ struct EditMomentView: View {
                     }
                 )
 
-                detailRow(
-                    icon: "mappin.and.ellipse",
-                    title: NSLocalizedString("editMoment.location.title", value: "Ubicación", comment: "Edit moment location title"),
-                    value: locationName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? NSLocalizedString("editMoment.location.add", value: "Añadir ubicación", comment: "Add location") : locationName,
-                    subtitle: selectedLocation == nil ? NSLocalizedString("editMoment.location.subtitle.empty", value: "Puedes añadir o cambiar el lugar", comment: "Location subtitle empty") : NSLocalizedString("editMoment.location.subtitle.set", value: "Toca para cambiar o quitar", comment: "Location subtitle set"),
-                    action: { showingLocationPicker = true }
-                )
+                // Los de texto no llevan sitio ni etiquetas en la foto.
+                if moment.textMoment == nil {
+                    detailRow(
+                        icon: "mappin.and.ellipse",
+                        title: NSLocalizedString("editMoment.location.title", value: "Ubicación", comment: "Edit moment location title"),
+                        value: locationName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? NSLocalizedString("editMoment.location.add", value: "Añadir ubicación", comment: "Add location") : locationName,
+                        subtitle: selectedLocation == nil ? NSLocalizedString("editMoment.location.subtitle.empty", value: "Puedes añadir o cambiar el lugar", comment: "Location subtitle empty") : NSLocalizedString("editMoment.location.subtitle.set", value: "Toca para cambiar o quitar", comment: "Location subtitle set"),
+                        action: { showingLocationPicker = true }
+                    )
 
-                detailRow(
-                    icon: "person.crop.circle.badge.plus",
-                    title: NSLocalizedString("editMoment.tags.title", value: "Etiquetas", comment: "Edit moment tags title"),
-                    value: tagsSummaryText,
-                    subtitle: NSLocalizedString("editMoment.tags.subtitle", value: "Añade o quita personas etiquetadas", comment: "Edit moment tags subtitle"),
-                    action: { showingTagPicker = true }
-                )
+                    detailRow(
+                        icon: "person.crop.circle.badge.plus",
+                        title: NSLocalizedString("editMoment.tags.title", value: "Etiquetas", comment: "Edit moment tags title"),
+                        value: tagsSummaryText,
+                        subtitle: NSLocalizedString("editMoment.tags.subtitle", value: "Añade o quita personas etiquetadas", comment: "Edit moment tags subtitle"),
+                        action: { showingTagPicker = true }
+                    )
+                }
             }
         }
     }
@@ -356,7 +390,9 @@ struct EditMomentView: View {
     }
 
     private var hasChanges: Bool {
-        if editedContent != moment.content { return true }
+        if let textMoment = moment.textMoment {
+            if trimmedContent != textMoment.text { return true }
+        } else if editedContent != moment.content { return true }
         if selectedAudience.rawValue != (moment.audience ?? ContentAudience.everyone.rawValue) { return true }
         if selectedListId != moment.customListId { return true }
         if selectedAudience == .custom && Set(customSelectedUsers) != Set(initialCustomSelectedUsers) { return true }
@@ -407,13 +443,15 @@ struct EditMomentView: View {
     }
 
     private func saveChanges() {
-        guard hasChanges else { return }
+        guard canSave else { return }
 
         withAnimation(.easeInOut(duration: 0.18)) {
             isSaving = true
         }
 
-        let contentSnapshot = editedContent
+        let textMomentSnapshot = editedTextMoment
+        // En los de texto, el pie de foto sigue vacío: es lo que leen las versiones anteriores.
+        let contentSnapshot = textMomentSnapshot == nil ? editedContent : ""
         let audienceSnapshot = selectedAudience
         let selectedListSnapshot = selectedListId
         let customViewersSnapshot = selectedAudience == .custom ? customSelectedUsers : []
@@ -433,7 +471,8 @@ struct EditMomentView: View {
                 mentionedUsers: mentionIds,
                 locationName: locationNameSnapshot,
                 locationCoordinate: locationSnapshot,
-                mediaItems: mediaItemsSnapshot
+                mediaItems: mediaItemsSnapshot,
+                textMoment: textMomentSnapshot
             )
 
             await MainActor.run {
@@ -598,10 +637,14 @@ private struct EditMomentPhotoTagSheet: View {
 
 private struct EditMomentPreviewCard: View {
     let moment: Moment
+    let textMoment: TextMomentContent?
 
     var body: some View {
         VStack(spacing: 12) {
-            if let imageURL = moment.previewImageURLString, let url = URL(string: imageURL) {
+            if let textMoment {
+                TextMomentBody(content: textMoment, isInteractive: false)
+                    .padding(14)
+            } else if let imageURL = moment.previewImageURLString, let url = URL(string: imageURL) {
                 FeedCroppedRemoteImage(
                     url: url,
                     feedCrop: moment.primaryVisibleMediaItem?.feedCrop

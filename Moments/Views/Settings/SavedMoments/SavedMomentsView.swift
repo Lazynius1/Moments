@@ -49,6 +49,7 @@ struct SavedMomentsView: View {
             let query = searchText.lowercased()
             return moment.username.lowercased().contains(query) ||
                 moment.content.lowercased().contains(query) ||
+                moment.searchableText.contains(query) ||
                 (moment.location?.lowercased().contains(query) ?? false)
         }
 
@@ -70,7 +71,7 @@ struct SavedMomentsView: View {
             case .location:
                 return !(moment.location ?? "").isEmpty
             case .text:
-                return !moment.content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                return moment.textMoment != nil || !moment.content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             case .multiple:
                 return (moment.mediaItems?.count ?? 0) > 1
             }
@@ -870,7 +871,9 @@ private struct SavedMomentGridCard: View {
 
     @ViewBuilder
     private var preview: some View {
-        if let media = moment.primaryVisibleMediaItem {
+        if let textMoment = moment.textMoment {
+            TextMomentTile(content: textMoment)
+        } else if let media = moment.primaryVisibleMediaItem {
             if media.type == .video {
                 savedVideoPreview(url: media.url, thumbnail: media.thumbnailUrl)
             } else {
@@ -1337,49 +1340,56 @@ struct ModernSavedDetailMomentCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             ZStack(alignment: .bottom) {
-                ZStack(alignment: .topLeading) {
-                    EnhancedCarouselView(
-                        mediaItems: mediaItems,
-                        currentIndex: $currentImageIndex,
-                        showTags: $showTags,
-                        aspectRatio: detectedAspectRatio,
-                        currentMoment: moment,
-                        reelsVideos: reelsVideos,
-                        isImmersive: $isImmersive // ✅ NUEVO
-                    )
-                    .carouselImmersivePeekGesture(
-                        isImmersive: $isImmersive,
-                        mediaItems: mediaItems,
-                        currentImageIndex: currentImageIndex,
-                        detectedAspectRatio: detectedAspectRatio,
-                        realAspectRatio: realAspectRatio,
-                        onPeek: onPeek
-                    )
-                    .frame(height: max(cardHeight, 200))
-                    .clipShape(RoundedRectangle(cornerRadius: FeedMomentCardLayout.mediaCornerRadius, style: .continuous))
-                    .contentShape(RoundedRectangle(cornerRadius: FeedMomentCardLayout.mediaCornerRadius, style: .continuous))
-                    .animation(.spring(response: 0.4, dampingFraction: 0.8), value: isImmersive)
-                    .onAppear {
-                        detectAspectRatio()
+                if let textMoment = moment.textMoment {
+                    TextMomentBody(content: textMoment)
+                        .padding(.horizontal, 14)
+                        .padding(.top, 12)
+                        .padding(.bottom, 72)
+                } else {
+                    ZStack(alignment: .topLeading) {
+                        EnhancedCarouselView(
+                            mediaItems: mediaItems,
+                            currentIndex: $currentImageIndex,
+                            showTags: $showTags,
+                            aspectRatio: detectedAspectRatio,
+                            currentMoment: moment,
+                            reelsVideos: reelsVideos,
+                            isImmersive: $isImmersive // ✅ NUEVO
+                        )
+                        .carouselImmersivePeekGesture(
+                            isImmersive: $isImmersive,
+                            mediaItems: mediaItems,
+                            currentImageIndex: currentImageIndex,
+                            detectedAspectRatio: detectedAspectRatio,
+                            realAspectRatio: realAspectRatio,
+                            onPeek: onPeek
+                        )
+                        .frame(height: max(cardHeight, 200))
+                        .clipShape(RoundedRectangle(cornerRadius: FeedMomentCardLayout.mediaCornerRadius, style: .continuous))
+                        .contentShape(RoundedRectangle(cornerRadius: FeedMomentCardLayout.mediaCornerRadius, style: .continuous))
+                        .animation(.spring(response: 0.4, dampingFraction: 0.8), value: isImmersive)
+                        .onAppear {
+                            detectAspectRatio()
+                        }
+
+                        if moment.hasHiddenLayers,
+                           moment.hiddenLayerCount > 0,
+                           mediaItems.count == 1,
+                           mediaItems.first?.type == .image,
+                           currentImageIndex == 0 {
+                            HiddenLayersOverlayView(moment: moment, isImmersive: isImmersive)
+                                .frame(height: max(cardHeight, 200))
+                                .clipShape(RoundedRectangle(cornerRadius: FeedMomentCardLayout.mediaCornerRadius, style: .continuous))
+                                .zIndex(3)
+                        }
+
+                        savedMediaBadges
+                            .padding(.top, 14)
+                            .padding(.leading, 14)
+                            .opacity(isImmersive ? 0 : 1)
+                            .animation(MotionPolicy.animation(MotionPolicy.Spring.toast, value: isImmersive), value: isImmersive)
+
                     }
-
-                    if moment.hasHiddenLayers,
-                       moment.hiddenLayerCount > 0,
-                       mediaItems.count == 1,
-                       mediaItems.first?.type == .image,
-                       currentImageIndex == 0 {
-                        HiddenLayersOverlayView(moment: moment, isImmersive: isImmersive)
-                            .frame(height: max(cardHeight, 200))
-                            .clipShape(RoundedRectangle(cornerRadius: FeedMomentCardLayout.mediaCornerRadius, style: .continuous))
-                            .zIndex(3)
-                    }
-
-                    savedMediaBadges
-                        .padding(.top, 14)
-                        .padding(.leading, 14)
-                        .opacity(isImmersive ? 0 : 1)
-                        .animation(MotionPolicy.animation(MotionPolicy.Spring.toast, value: isImmersive), value: isImmersive)
-
                 }
 
                 ModernActionButtons(
@@ -1578,7 +1588,8 @@ struct ModernSavedDetailMomentCard: View {
             locationCoordinate: payload.locationCoordinate.map {
                 Moment.LocationCoordinate(latitude: $0.latitude, longitude: $0.longitude)
             },
-            mediaItems: payload.mediaItems
+            mediaItems: payload.mediaItems,
+            textMoment: payload.textMoment
         ) { _ in
         }
     }

@@ -17,6 +17,7 @@ struct EnhancedNotificationRow: View {
     @Namespace private var profileZoomNamespace
     @State var showStories = false
     @State var momentImagePath: String?
+    @State var previewTextMoment: TextMomentContent?
     @State var storyImagePath: String?
     @State var storyPreviewModel: Story?
     @State var isLoadingMomentImage: Bool = false
