@@ -225,7 +225,7 @@ struct FloatingMomentUploadOverlay: View {
                     Rectangle()
                         .fill(Color.white.opacity(0.10))
                         .overlay(
-                            Image(systemName: "photo")
+                            Image(systemName: moment.textMoment == nil ? "photo" : "text.alignleft")
                                 .font(.system(size: 14, weight: .medium))
                                 .foregroundStyle(iconMutedColor)
                         )
@@ -496,6 +496,7 @@ struct FloatingMomentUploadOverlay: View {
             if moment.mediaCount > 1 {
                 return "\(statusText(for: moment)) · \(moment.currentMediaIndex + 1)/\(moment.mediaCount) · \(fileDetail)"
             }
+            if moment.textMoment != nil { return statusText(for: moment) }
             return "\(statusText(for: moment)) · \(fileDetail)"
         case .compressing:
             return NSLocalizedString("feed.uploading.compressing", comment: "Compressing video status")

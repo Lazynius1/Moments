@@ -933,6 +933,7 @@ extension FirestoreService {
         aiLabelSource: String? = nil,
         scheduledDate: Date? = nil,
         momentId: String? = nil,
+        textMoment: TextMomentContent? = nil,
         completion: @escaping (String?, Error?) -> Void
     ) {
         self.fetchUser(userId: userId) { [weak self] result in
@@ -979,7 +980,8 @@ extension FirestoreService {
                     allowSharing: allowSharing,
                     aiGenerated: aiGenerated,
                     aiLabelSource: aiLabelSource,
-                    scheduledDate: scheduledDate
+                    scheduledDate: scheduledDate,
+                    textMoment: textMoment
                 )
 
                 do {

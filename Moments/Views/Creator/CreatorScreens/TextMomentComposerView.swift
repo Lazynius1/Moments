@@ -17,8 +17,6 @@ struct TextMomentComposerView: View {
     @State private var selectedListName: String?
     @State private var customSelectedUsers: [String] = []
     @State private var showsAudience = false
-    @State private var isPublishing = false
-    @State private var publishError: String?
 
     private let fontSize: CGFloat = 28
 
@@ -46,7 +44,6 @@ struct TextMomentComposerView: View {
 
             controls
         }
-        .disabled(isPublishing)
         .task { await loadDefaultAudience() }
         .sheet(isPresented: $showsAudience) {
             AudienceSelectionView(
@@ -58,12 +55,6 @@ struct TextMomentComposerView: View {
             .presentationDetents([.medium, .large])
             .presentationDragIndicator(.visible)
             .presentationBackground(.clear)
-        }
-        .alert(
-            NSLocalizedString("common.error", comment: ""),
-            isPresented: Binding(get: { publishError != nil }, set: { if !$0 { publishError = nil } })
-        ) {} message: {
-            Text(verbatim: publishError ?? "")
         }
         .onAppear { isEditing = !draft.isHidden || draft.trimmedText.isEmpty }
         .onDisappear { isModeBarHidden = false }
@@ -100,20 +91,14 @@ struct TextMomentComposerView: View {
             Spacer()
 
             Button(action: publish) {
-                Group {
-                    if isPublishing {
-                        ProgressView()
-                    } else {
-                        Text(NSLocalizedString("comments.actions.publish", comment: "Publish"))
-                            .font(.system(size: legacyPoppinsSize(15), weight: .semibold))
-                    }
-                }
-                .foregroundStyle(Color.primary)
-                .padding(.horizontal, 16)
-                .frame(minWidth: 40, minHeight: 40)
-                .momentsChromeGlass(in: Capsule())
+                Text(NSLocalizedString("comments.actions.publish", comment: "Publish"))
+                    .font(.system(size: legacyPoppinsSize(15), weight: .semibold))
+                    .foregroundStyle(Color.primary)
+                    .padding(.horizontal, 16)
+                    .frame(minWidth: 40, minHeight: 40)
+                    .momentsChromeGlass(in: Capsule())
             }
-            .disabled(!draft.canPublish || isPublishing)
+            .disabled(!draft.canPublish)
             .opacity(draft.canPublish ? 1 : 0.45)
         }
         .padding(.horizontal, 16)
@@ -231,15 +216,8 @@ struct TextMomentComposerView: View {
     // MARK: - Publicar
 
     private func publish() {
-        guard draft.canPublish, !isPublishing, let userId = Auth.auth().currentUser?.uid else { return }
+        guard draft.canPublish else { return }
         isFocused = false
-        // Sin conexión la escritura se quedaría esperando sin avisar.
-        guard NetworkMonitor.shared.isConnected else {
-            HapticManager.shared.notification(.error)
-            publishError = NSLocalizedString("auth.error.network", comment: "")
-            return
-        }
-        isPublishing = true
 
         let setting: CaptionAndDetailsView.AudienceSetting
         switch audience {
@@ -250,29 +228,27 @@ struct TextMomentComposerView: View {
         case .onlyMe: setting = .onlyMe
         }
 
-        FirestoreService.shared.createMomentWithVisibility(
-            userId: userId,
+        // Misma cola que los momentos con foto: sin conexión se guarda y sale al volver.
+        let uploading = BackgroundMomentUploadService.shared.uploadMoment(
             content: "",
             mediaItems: [],
+            taggedUsers: nil,
+            location: nil,
             audienceSetting: setting,
-            selectedListId: audience == .customList ? selectedListId : nil,
             customViewers: audience == .custom ? customSelectedUsers : nil,
+            customListId: audience == .customList ? selectedListId : nil,
             aspectRatio: "1:1",
             textMoment: draft.content
-        ) { _, error in
-            Task { @MainActor in
-                isPublishing = false
-                if let error {
-                    HapticManager.shared.notification(.error)
-                    publishError = error.localizedDescription
-                    return
-                }
-                HapticManager.shared.notification(.success)
-                draft = TextMomentDraft()
-                NotificationCenter.default.post(name: NSNotification.Name("ReturnToFeedAfterMomentPublish"), object: nil)
-                showCreatorView = false
-            }
+        )
+        guard uploading != nil else {
+            HapticManager.shared.notification(.error)
+            return
         }
+
+        HapticManager.shared.notification(.success)
+        draft = TextMomentDraft()
+        NotificationCenter.default.post(name: NSNotification.Name("ReturnToFeedAfterMomentPublish"), object: nil)
+        showCreatorView = false
     }
 
     /// Misma audiencia por defecto que los momentos con foto.

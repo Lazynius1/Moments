@@ -33,6 +33,8 @@ class UploadingMoment: ObservableObject, Identifiable {
     let aiLabelSource: String?
     let scheduledDate: Date?
     let hiddenLayers: [HiddenLayerDraft]
+    /// Momento de texto: sin medios, solo se escribe el documento.
+    let textMoment: TextMomentContent?
     /// ID de Firestore reservado antes de subir media (rutas Storage bajo users/{uid}/moments/{id}/).
     let plannedMomentId: String
 
@@ -66,6 +68,7 @@ class UploadingMoment: ObservableObject, Identifiable {
         aiLabelSource: String? = nil,
         scheduledDate: Date? = nil,
         hiddenLayers: [HiddenLayerDraft] = [],
+        textMoment: TextMomentContent? = nil,
         tempId: String? = nil,
         plannedMomentId: String? = nil
     ) {
@@ -95,6 +98,7 @@ class UploadingMoment: ObservableObject, Identifiable {
         self.aiLabelSource = aiGenerated ? aiLabelSource : nil
         self.scheduledDate = scheduledDate
         self.hiddenLayers = hiddenLayers
+        self.textMoment = textMoment
     }
 }
 
@@ -163,6 +167,9 @@ struct MomentUploadPayload: Codable {
     let aiGenerated: Bool?
     let aiLabelSource: String?
     let scheduledDate: Date?
+    var textMoment: TextMomentContent?
+    /// Cuenta que lo creó: no se retoma desde otra sesión.
+    var userId: String?
 }
 
 struct CachedMediaItem: Codable {
@@ -238,6 +245,7 @@ class BackgroundMomentUploadService: ObservableObject {
         aiLabelSource: String? = nil,
         scheduledDate: Date? = nil,
         hiddenLayers: [HiddenLayerDraft] = [],
+        textMoment: TextMomentContent? = nil,
         recoveryActionId: String? = nil,
         shouldPersistAction: Bool = true,
         plannedMomentId: String? = nil
@@ -267,6 +275,7 @@ class BackgroundMomentUploadService: ObservableObject {
             aiLabelSource: aiLabelSource,
             scheduledDate: scheduledDate,
             hiddenLayers: hiddenLayers,
+            textMoment: textMoment,
             tempId: recoveryActionId,
             plannedMomentId: plannedMomentId
         )
@@ -361,6 +370,11 @@ class BackgroundMomentUploadService: ObservableObject {
                 if uploadingMoment.momentId == nil {
                     uploadingMoment.momentId = uploadingMoment.plannedMomentId
                 }
+            }
+
+            // Los archivos ya esperan a la red al subir; un texto solo escribe en Firestore.
+            if uploadingMoment.textMoment != nil {
+                try await waitForConnection()
             }
 
             // PASO 1: Upload archivos (0% - 70%)
@@ -464,6 +478,19 @@ class BackgroundMomentUploadService: ObservableObject {
 
         self.isProcessing = self.uploadingMoments.contains {
             $0.status == .compressing || $0.status == .uploading || $0.status == .processing
+        }
+    }
+
+    /// Mismo margen que da Storage a una subida; después queda en la cola hasta que vuelva la conexión.
+    private func waitForConnection() async throws {
+        let deadline = Date().addingTimeInterval(600)
+        while !NetworkMonitor.shared.isConnected {
+            guard Date() < deadline else {
+                throw NSError(domain: "MomentUpload", code: NSURLErrorNotConnectedToInternet, userInfo: [
+                    NSLocalizedDescriptionKey: NSLocalizedString("auth.error.network", comment: "")
+                ])
+            }
+            try await Task.sleep(nanoseconds: 1_000_000_000)
         }
     }
 
@@ -807,7 +834,8 @@ class BackgroundMomentUploadService: ObservableObject {
                     aiGenerated: uploadingMoment.aiGenerated,
                     aiLabelSource: uploadingMoment.aiLabelSource,
                     scheduledDate: uploadingMoment.scheduledDate,
-                    momentId: uploadingMoment.plannedMomentId
+                    momentId: uploadingMoment.plannedMomentId,
+                    textMoment: uploadingMoment.textMoment
                 ) { momentId, error in // 🔥 Captura el momentId
                     if let error = error {
                         continuation.resume(throwing: error)
@@ -838,7 +866,8 @@ class BackgroundMomentUploadService: ObservableObject {
                     aiGenerated: uploadingMoment.aiGenerated,
                     aiLabelSource: uploadingMoment.aiLabelSource,
                     scheduledDate: uploadingMoment.scheduledDate,
-                    momentId: uploadingMoment.plannedMomentId
+                    momentId: uploadingMoment.plannedMomentId,
+                    textMoment: uploadingMoment.textMoment
                 ) { momentId, error in // 🔥 Captura el momentId
                     if let error = error {
                         continuation.resume(throwing: error)
@@ -1266,7 +1295,9 @@ class BackgroundMomentUploadService: ObservableObject {
                     allowSharing: uploadingMoment.allowSharing,
                     aiGenerated: uploadingMoment.aiGenerated,
                     aiLabelSource: uploadingMoment.aiLabelSource,
-                    scheduledDate: uploadingMoment.scheduledDate
+                    scheduledDate: uploadingMoment.scheduledDate,
+                    textMoment: uploadingMoment.textMoment,
+                    userId: uploadingMoment.userId
                 )
 
                 let encodedPayload = try JSONEncoder().encode(payload)
@@ -1395,6 +1426,11 @@ class BackgroundMomentUploadService: ObservableObject {
         do {
             let payload = try JSONDecoder().decode(MomentUploadPayload.self, from: action.payloadData)
 
+            if let owner = payload.userId, owner != Auth.auth().currentUser?.uid {
+                LocalPersistenceService.shared.updateActionStatus(id: action.id, status: .pending)
+                return
+            }
+
             // 1. Obtener el tipo de audiencia correcto (Decoding first for safer comparison)
             let audience: CaptionAndDetailsView.AudienceSetting = {
                 switch payload.audienceSetting {
@@ -1417,10 +1453,15 @@ class BackgroundMomentUploadService: ObservableObject {
                 }
                 // Coincidir por contenido Y audiencia Y (opcionalmente) ubicación
                 return moment.content == payload.content && moment.audienceSetting == audience
+                    && moment.textMoment == payload.textMoment
             }
 
             if isAlreadyUploading {
                 LocalPersistenceService.shared.updateActionStatus(id: action.id, status: .pending)
+                // Un texto que se quedó sin conexión sale solo en cuanto vuelve.
+                if let waiting = uploadingMoments.first(where: { $0.tempId == action.id }), waiting.textMoment != nil {
+                    retryUpload(waiting)
+                }
                 return
             }
 
@@ -1553,7 +1594,7 @@ class BackgroundMomentUploadService: ObservableObject {
                 )
             }
 
-            guard !mediaItems.isEmpty else {
+            guard !mediaItems.isEmpty || payload.textMoment != nil else {
                 LocalPersistenceService.shared.updateActionStatus(
                     id: action.id,
                     status: .failed,
@@ -1581,6 +1622,7 @@ class BackgroundMomentUploadService: ObservableObject {
                 aiLabelSource: payload.aiLabelSource,
                 scheduledDate: payload.scheduledDate,
                 hiddenLayers: hiddenLayers,
+                textMoment: payload.textMoment,
                 recoveryActionId: action.id,
                 shouldPersistAction: false,
                 plannedMomentId: payload.plannedMomentId
