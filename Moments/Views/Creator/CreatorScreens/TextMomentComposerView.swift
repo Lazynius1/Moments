@@ -232,8 +232,14 @@ struct TextMomentComposerView: View {
 
     private func publish() {
         guard draft.canPublish, !isPublishing, let userId = Auth.auth().currentUser?.uid else { return }
-        isPublishing = true
         isFocused = false
+        // Sin conexión la escritura se quedaría esperando sin avisar.
+        guard NetworkMonitor.shared.isConnected else {
+            HapticManager.shared.notification(.error)
+            publishError = NSLocalizedString("auth.error.network", comment: "")
+            return
+        }
+        isPublishing = true
 
         let setting: CaptionAndDetailsView.AudienceSetting
         switch audience {
