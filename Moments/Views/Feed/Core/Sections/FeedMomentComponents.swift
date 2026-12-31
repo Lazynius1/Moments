@@ -394,7 +394,8 @@ struct ModernPostCardView: View {
 
             if let textMoment = moment.textMoment {
                 TextMomentBody(content: textMoment)
-                    .padding(.horizontal, FeedMomentCardLayout.headerHorizontalPadding)
+                    // Alineado con la foto del autor.
+                    .padding(.horizontal, 14)
                     .padding(.top, 8)
                     .padding(.bottom, 6)
 

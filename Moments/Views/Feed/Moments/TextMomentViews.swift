@@ -55,7 +55,7 @@ struct TextMomentTile: View {
                 isInteractive: isInteractive
             )
             .padding(inset)
-            .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
+            .frame(width: proxy.size.width, height: proxy.size.height, alignment: .leading)
             .clipped()
         }
         .background(colorScheme == .dark ? Color(hex: "182126") : Color(hex: "EFEDE7"))
