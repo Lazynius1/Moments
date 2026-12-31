@@ -95,6 +95,11 @@ enum TextMomentColor: String, CaseIterable, Codable {
         }
     }
 
+    /// Fondo de las miniaturas ocultas: oscuro siempre, para que el polvo claro resalte.
+    var backdrop: Color {
+        self == .automatic ? Color(hex: "4B5257") : color(for: .light)
+    }
+
     var accessibilityName: String {
         NSLocalizedString("textMoment.color.\(rawValue)", comment: "Text moment color")
     }

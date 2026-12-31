@@ -257,7 +257,7 @@ struct ModernProfileContentView: View {
                                             descriptors: ProfileBentoTileAssigner.assign(moments: viewModel.moments)
                                         ) { moment, itemWidth, index, descriptor in
                                             ScreenshotProtectedView(
-                                                isProtected: (moment.audience?.lowercased() ?? "") != "everyone"
+                                                isProtected: moment.needsGridScreenshotProtection
                                             ) {
                                                 ModernMomentThumbnail(
                                                     moment: moment,
@@ -320,7 +320,7 @@ struct ModernProfileContentView: View {
                                                 descriptors: ProfileBentoTileAssigner.simple(moments: viewModel.taggedMoments)
                                             ) { moment, itemWidth, index, descriptor in
                                                 ScreenshotProtectedView(
-                                                    isProtected: (moment.audience?.lowercased() ?? "") != "everyone"
+                                                    isProtected: moment.needsGridScreenshotProtection
                                                 ) {
                                                     ModernMomentThumbnail(
                                                         moment: moment,

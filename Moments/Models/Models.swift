@@ -872,6 +872,11 @@ struct Moment: Identifiable, Codable, Equatable {
         return count
     }
 
+    /// En la cuadrícula del perfil un texto oculto es solo polvo: no hay nada que tapar en una captura.
+    var needsGridScreenshotProtection: Bool {
+        (audience?.lowercased() ?? "") != "everyone" && textMoment?.isHidden != true
+    }
+
     var isCarouselMoment: Bool {
         visibleMediaCount > 1
     }

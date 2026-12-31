@@ -178,16 +178,18 @@ final class HiddenTextLens {
 
 /// Polvo que ocupa el sitio del texto sin dejar leerlo: motas muy finas que saltan un instante,
 /// cada una en su dirección, y enseguida renacen en otro sitio.
-private struct HiddenTextInk: View {
+struct HiddenTextInk: View {
     let color: Color
     let isAnimated: Bool
+    var framesPerSecond: Double = 60
+    var backingOpacity: Double = 0.14
 
     private static let opacityLevels = 4
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 60, paused: !isAnimated)) { timeline in
+        TimelineView(.animation(minimumInterval: 1 / framesPerSecond, paused: !isAnimated)) { timeline in
             Canvas { context, size in
-                context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(color.opacity(0.14)))
+                context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(color.opacity(backingOpacity)))
                 let time = isAnimated ? timeline.date.timeIntervalSinceReferenceDate : 0
                 let count = min(4_000, Int(size.width * size.height / 16))
                 var levels = [Path](repeating: Path(), count: Self.opacityLevels)

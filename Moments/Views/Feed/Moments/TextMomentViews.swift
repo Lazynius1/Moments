@@ -39,14 +39,54 @@ struct TextMomentBody: View {
     }
 }
 
+/// Fondo difuminado de la miniatura, con el color del texto.
+private struct HiddenTextBackdrop: View {
+    let color: Color
+
+    var body: some View {
+        GeometryReader { proxy in
+            let reach = max(proxy.size.width, proxy.size.height)
+            ZStack {
+                color
+                RadialGradient(
+                    colors: [.white.opacity(0.26), .clear],
+                    center: UnitPoint(x: 0.25, y: 0.3), startRadius: 0, endRadius: reach * 0.7
+                )
+                RadialGradient(
+                    colors: [.black.opacity(0.38), .clear],
+                    center: UnitPoint(x: 0.85, y: 1), startRadius: 0, endRadius: reach * 0.9
+                )
+            }
+        }
+    }
+}
+
 /// Momento de texto dentro de un marco fijo: cuadrículas y tarjetas que esperan una foto.
 struct TextMomentTile: View {
     let content: TextMomentContent
     var isInteractive = false
 
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
+        Group {
+            if content.isHidden && !isInteractive {
+                // Sin dedo no se puede leer: el polvo llena el cuadro y no deja ver ni cuánto texto hay.
+                ZStack {
+                    HiddenTextBackdrop(color: content.colorStyle.backdrop)
+                    HiddenTextInk(color: .white, isAnimated: !reduceMotion, framesPerSecond: 30, backingOpacity: 0)
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(content.text)
+            } else {
+                framedText
+            }
+        }
+        .background(colorScheme == .dark ? Color(hex: "182126") : Color(hex: "EFEDE7"))
+    }
+
+    private var framedText: some View {
         GeometryReader { proxy in
             let inset = max(10, proxy.size.width * 0.08)
             // Centrado si cabe; si no, se ve desde el principio y se corta por abajo.
@@ -58,7 +98,6 @@ struct TextMomentTile: View {
             .frame(width: proxy.size.width, height: proxy.size.height, alignment: .leading)
             .clipped()
         }
-        .background(colorScheme == .dark ? Color(hex: "182126") : Color(hex: "EFEDE7"))
     }
 
     private func text(width: CGFloat) -> some View {
