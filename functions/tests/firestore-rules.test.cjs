@@ -583,3 +583,19 @@ test('solicitudes de seguimiento: enviar, reenviar, aceptar y borrar como hacen 
   clean.delete(doc(alice, 'users/alice/receivedFollowRequests/r1'));
   await assertSucceeds(clean.commit());
 });
+
+test('momentos de texto: se crean con su forma y nada más', { skip }, async () => {
+  await env.clearFirestore();
+  await env.withSecurityRulesDisabled(ctx => setDoc(doc(ctx.firestore(), 'users/alice'), newUser('alice')));
+  const text = { text: 'hola', font: 'elegant', color: 'pink', hidden: true };
+  const create = (id, textMoment) => setDoc(doc(as('alice'), `users/alice/moments/${id}`),
+    { authorId: 'alice', audience: 'everyone', content: '', timestamp: Timestamp.now(), textMoment });
+
+  await assertSucceeds(create('ok', text));
+  await assertSucceeds(create('largo', { ...text, text: 'a'.repeat(500) }));
+  await assertFails(create('pasado', { ...text, text: 'a'.repeat(501) }));
+  await assertFails(create('vacio', { ...text, text: '' }));
+  await assertFails(create('extra', { ...text, html: '<b>' }));
+  await assertFails(create('tipo', { ...text, hidden: 'si' }));
+  await assertFails(create('cadena', 'hola'));
+});
