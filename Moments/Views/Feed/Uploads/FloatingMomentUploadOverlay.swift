@@ -496,7 +496,12 @@ struct FloatingMomentUploadOverlay: View {
             if moment.mediaCount > 1 {
                 return "\(statusText(for: moment)) · \(moment.currentMediaIndex + 1)/\(moment.mediaCount) · \(fileDetail)"
             }
-            if moment.textMoment != nil { return statusText(for: moment) }
+            // Un texto no sube archivos: aquí solo puede estar esperando la conexión.
+            if moment.textMoment != nil {
+                return NetworkMonitor.shared.isConnected
+                    ? NSLocalizedString("feed.uploading.creating", comment: "Creating moment status")
+                    : NSLocalizedString("userProfile.offline.title", comment: "")
+            }
             return "\(statusText(for: moment)) · \(fileDetail)"
         case .compressing:
             return NSLocalizedString("feed.uploading.compressing", comment: "Compressing video status")
@@ -531,6 +536,9 @@ struct FloatingMomentUploadOverlay: View {
         case .initializing:
             return NSLocalizedString("feed.uploading.initializing", value: "Iniciando...", comment: "Initializing upload status")
         case .uploading:
+            if moment.textMoment != nil {
+                return NSLocalizedString("feed.uploading.processing", comment: "Processing upload status")
+            }
             return NSLocalizedString("feed.uploading.uploading", comment: "Uploading files status")
         case .compressing:
             return NSLocalizedString("feed.uploading.compressing", comment: "Compressing video status")
