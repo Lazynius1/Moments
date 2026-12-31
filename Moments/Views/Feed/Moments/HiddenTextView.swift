@@ -35,7 +35,7 @@ struct HiddenTextView: View {
     var body: some View {
         ZStack {
             HiddenTextInk(color: color.color(for: colorScheme), isAnimated: isInteractive && !reduceMotion)
-                .mask { label.blur(radius: fontSize * 0.36).scaleEffect(y: 1.04) }
+                .mask { inkMask }
                 .overlay { lensLayer.blendMode(.destinationOut) }
                 .compositingGroup()
 
@@ -57,6 +57,16 @@ struct HiddenTextView: View {
         // Con VoiceOver no se puede pasar el dedo: se lee el texto entero.
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(text)
+    }
+
+    /// Texto desenfocado. Se superpone para que el polvo brille y no se noten los huecos entre palabras.
+    private var inkMask: some View {
+        ZStack {
+            ForEach(0..<3, id: \.self) { _ in
+                label.blur(radius: fontSize * 0.36)
+            }
+        }
+        .scaleEffect(y: 1.04)
     }
 
     private var lensLayer: some View {
@@ -166,38 +176,76 @@ final class HiddenTextLens {
 
 // MARK: - Tinta
 
-/// Partículas que ocupan el sitio del texto sin dejar leerlo.
+/// Polvo que ocupa el sitio del texto sin dejar leerlo: motas muy finas que cruzan despacio,
+/// cada una en su dirección, y que aparecen y se apagan poco a poco.
 private struct HiddenTextInk: View {
     let color: Color
     let isAnimated: Bool
 
+    private static let opacityLevels = 4
+
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 20, paused: !isAnimated)) { timeline in
+        TimelineView(.animation(minimumInterval: 1 / 30, paused: !isAnimated)) { timeline in
             Canvas { context, size in
-                context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(color.opacity(0.28)))
+                context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(color.opacity(0.14)))
                 let time = isAnimated ? timeline.date.timeIntervalSinceReferenceDate : 0
-                let count = min(1_400, Int(size.width * size.height / 38))
-                var dots = Path()
+                let count = min(4_000, Int(size.width * size.height / 16))
+                var levels = [Path](repeating: Path(), count: Self.opacityLevels)
                 for index in 0..<count {
-                    let seed = Double(index)
-                    let x = Self.fraction(sin(seed * 12.9898) * 43_758.5453)
-                    let y = Self.fraction(sin(seed * 78.233) * 12_543.1234)
-                    let phase = time * (0.7 + x) + seed
-                    let radius = 0.6 + 0.6 * (0.5 + 0.5 * sin(phase * 2))
-                    dots.addEllipse(in: CGRect(
-                        x: x * size.width + sin(phase) * 3,
-                        y: y * size.height + cos(phase * 0.8) * 3,
-                        width: radius * 2,
-                        height: radius * 2
+                    let mote = HiddenTextMote(index: index, time: time)
+                    let level = min(Self.opacityLevels - 1, Int(mote.opacity * Double(Self.opacityLevels)))
+                    levels[level].addRect(CGRect(
+                        x: mote.x * size.width + mote.driftX - mote.diameter / 2,
+                        y: mote.y * size.height + mote.driftY - mote.diameter / 2,
+                        width: mote.diameter,
+                        height: mote.diameter
                     ))
                 }
-                context.fill(dots, with: .color(color.opacity(0.75)))
+                for (level, path) in levels.enumerated() {
+                    let opacity = (Double(level) + 0.6) / Double(Self.opacityLevels)
+                    context.fill(path, with: .color(color.opacity(opacity)))
+                }
             }
         }
         .allowsHitTesting(false)
     }
+}
 
-    private static func fraction(_ value: Double) -> Double { value - floor(value) }
+/// Una mota en un instante. Al apagarse vuelve a nacer en otro sitio y con otro rumbo.
+private struct HiddenTextMote {
+    let x, y, driftX, driftY, diameter, opacity: Double
+
+    init(index: Int, time: Double) {
+        var random = MoteRandom(state: UInt64(index) &* 0x9E37_79B9_7F4A_7C15)
+        let lifetime = 1.4 + 1.6 * random.next()
+        let age = time / lifetime + random.next()
+        let cycle = floor(age)
+        let progress = age - cycle
+
+        random = MoteRandom(state: random.state ^ (UInt64(cycle) &* 0xD1B5_4A32_D192_ED03))
+        x = random.next()
+        y = random.next()
+        let angle = random.next() * 2 * .pi
+        let distance = (6 + 10 * random.next()) * lifetime * (progress - 0.5)
+        driftX = cos(angle) * distance
+        driftY = sin(angle) * distance
+        // La mayoría son diminutas; unas pocas, algo mayores y más vivas.
+        let weight = random.next()
+        diameter = 0.45 + 0.75 * weight * weight
+        opacity = (0.4 + 0.6 * random.next()) * min(1, min(progress, 1 - progress) / 0.2)
+    }
+}
+
+private struct MoteRandom {
+    var state: UInt64
+
+    mutating func next() -> Double {
+        state &+= 0x9E37_79B9_7F4A_7C15
+        var z = state
+        z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9
+        z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB
+        return Double((z ^ (z >> 31)) >> 11) / 9_007_199_254_740_992
+    }
 }
 
 // MARK: - Gesto
