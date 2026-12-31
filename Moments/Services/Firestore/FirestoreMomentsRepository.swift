@@ -792,6 +792,7 @@ extension FirestoreService {
         aiLabelSource: String? = nil,
         scheduledDate: Date? = nil,
         momentId: String? = nil,
+        textMoment: TextMomentContent? = nil,
         completion: @escaping (String?, Error?) -> Void
     ) {
         let contentAudience: ContentAudience
@@ -847,7 +848,8 @@ extension FirestoreService {
                     allowSharing: allowSharing,
                     aiGenerated: aiGenerated,
                     aiLabelSource: aiLabelSource,
-                    scheduledDate: scheduledDate
+                    scheduledDate: scheduledDate,
+                    textMoment: textMoment
                 )
 
                 do {

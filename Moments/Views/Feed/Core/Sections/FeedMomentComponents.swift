@@ -392,6 +392,25 @@ struct ModernPostCardView: View {
                 .opacity(isImmersive ? 0 : 1)
                 .animation(MotionPolicy.animation(MotionPolicy.Spring.toast, value: isImmersive), value: isImmersive)
 
+            if let textMoment = moment.textMoment {
+                TextMomentBody(content: textMoment)
+                    .padding(.horizontal, FeedMomentCardLayout.headerHorizontalPadding)
+                    .padding(.top, 8)
+                    .padding(.bottom, 6)
+
+                ModernActionButtons(
+                    moment: moment,
+                    isSaved: $isSaved,
+                    isSaveLoading: $isSaveLoading,
+                    commentCount: $commentCount,
+                    onComment: onComment,
+                    onSave: toggleSave,
+                    onContextMenu: { onContextMenu(moment) }, // ✅ NUEVO
+                    isImmersive: $isImmersive // ✅ NUEVO
+                )
+                .environmentObject(firestoreService)
+                .padding(.horizontal, FeedMomentCardLayout.actionRowHorizontalPadding)
+            } else {
             // Contenido principal
             ZStack(alignment: .bottom) {
                 ZStack {
@@ -513,6 +532,7 @@ struct ModernPostCardView: View {
                 .environmentObject(firestoreService)
             }
             .padding(.horizontal, FeedMomentCardLayout.actionRowHorizontalPadding)
+            }
 
             if mediaItems.count > 1 {
                 MomentCarouselPageIndicators(
@@ -1171,7 +1191,9 @@ struct EnhancedCarouselView: View {
             let pageHeight = geometry.size.height
 
             Group {
-                if isCarousel {
+                if let textMoment = currentMoment.textMoment {
+                    TextMomentTile(content: textMoment, isInteractive: true)
+                } else if isCarousel {
                     ScrollView(.horizontal, showsIndicators: false) {
                         LazyHStack(spacing: 0) {
                             ForEach(Array(mediaItems.enumerated()), id: \.element.id) { index, item in

@@ -1160,6 +1160,7 @@ class FeedViewModel {
         hasher.combine(moment.aspectRatio)
         hasher.combine(moment.hasHiddenLayers)
         hasher.combine(moment.hiddenLayerCount)
+        hasher.combine(moment.textMoment)
 
         return hasher.finalize()
     }

@@ -1527,6 +1527,7 @@ extension LocationMapView {
             archivedAt: liveMoment.archivedAt,
             hasHiddenLayers: liveMoment.hasHiddenLayers,
             hiddenLayerCount: liveMoment.hiddenLayerCount,
+            textMoment: liveMoment.textMoment,
             isModerationHidden: liveMoment.isModerationHidden,
             originalAudience: liveMoment.originalAudience,
             reviewRequired: liveMoment.reviewRequired,

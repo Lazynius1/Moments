@@ -46,6 +46,7 @@ final class CachedMoment {
     var gridPreviewBackground: String?
     var hasHiddenLayers: Bool?
     var hiddenLayerCount: Int?
+    var textMomentData: Data?
     
     // MARK: - Ubicación (serializada como JSON)
     var locationLatitude: Double?
@@ -95,6 +96,7 @@ final class CachedMoment {
         gridPreviewBackground: String? = nil,
         hasHiddenLayers: Bool? = false,
         hiddenLayerCount: Int? = 0,
+        textMomentData: Data? = nil,
         locationLatitude: Double? = nil,
         locationLongitude: Double? = nil,
         reactionsData: Data? = nil,
@@ -136,6 +138,7 @@ final class CachedMoment {
         self.gridPreviewBackground = gridPreviewBackground
         self.hasHiddenLayers = hasHiddenLayers
         self.hiddenLayerCount = hiddenLayerCount
+        self.textMomentData = textMomentData
         self.locationLatitude = locationLatitude
         self.locationLongitude = locationLongitude
         self.reactionsData = reactionsData
@@ -198,6 +201,7 @@ extension CachedMoment {
             gridPreviewBackground: moment.gridPreviewBackground,
             hasHiddenLayers: moment.hasHiddenLayers,
             hiddenLayerCount: moment.hiddenLayerCount,
+            textMomentData: moment.textMoment.flatMap { try? encoder.encode($0) },
             locationLatitude: moment.locationCoordinate?.latitude,
             locationLongitude: moment.locationCoordinate?.longitude,
             reactionsData: reactionsData,
@@ -278,7 +282,8 @@ extension CachedMoment {
             gridPreviewFitMode: gridPreviewFitMode,
             gridPreviewBackground: gridPreviewBackground,
             hasHiddenLayers: hasHiddenLayers ?? false,
-            hiddenLayerCount: hiddenLayerCount ?? 0
+            hiddenLayerCount: hiddenLayerCount ?? 0,
+            textMoment: textMomentData.flatMap { try? decoder.decode(TextMomentContent.self, from: $0) }
         )
     }
 }

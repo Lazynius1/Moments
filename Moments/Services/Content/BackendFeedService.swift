@@ -190,6 +190,7 @@ struct BackendMoment: Codable {
     let gridPreviewBackground: String?
     let hasHiddenLayers: Bool?
     let hiddenLayerCount: Int?
+    let textMoment: TextMomentContent?
     
     /// Convert to the app's Moment model
     func toMoment() -> Moment {
@@ -230,7 +231,8 @@ struct BackendMoment: Codable {
             gridPreviewFitMode: gridPreviewFitMode,
             gridPreviewBackground: gridPreviewBackground,
             hasHiddenLayers: hasHiddenLayers ?? false,
-            hiddenLayerCount: hiddenLayerCount ?? 0
+            hiddenLayerCount: hiddenLayerCount ?? 0,
+            textMoment: textMoment
         )
     }
 }
@@ -293,7 +295,8 @@ class BackendFeedService {
             // Build request body
             var body: [String: Any] = [
                 "feedType": feedType,
-                "limit": limit
+                "limit": limit,
+                "supportsTextMoments": true
             ]
             if feedType == "forYou" {
                 body["rankingVersion"] = 2
@@ -497,7 +500,7 @@ class BackendFeedService {
         do {
             let idToken = try await user.getIDToken()
 
-            var body: [String: Any] = ["limit": limit]
+            var body: [String: Any] = ["limit": limit, "supportsTextMoments": true]
             if let cursor {
                 body["cursor"] = [
                     "timestamp": cursor.timestamp,

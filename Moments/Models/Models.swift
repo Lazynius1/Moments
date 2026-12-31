@@ -830,6 +830,9 @@ struct Moment: Identifiable, Codable, Equatable {
     let gridPreviewBackground: String?
     let hasHiddenLayers: Bool
     let hiddenLayerCount: Int
+    /// Solo en los momentos de texto. Va aparte de `content` para que ninguna versión anterior
+    /// pueda enseñar sin tapar un texto oculto.
+    let textMoment: TextMomentContent?
     let isModerationHidden: Bool?
     let originalAudience: String?
     let reviewRequired: Bool?
@@ -1004,6 +1007,7 @@ struct Moment: Identifiable, Codable, Equatable {
         case gridPreviewScale, gridPreviewOffsetX, gridPreviewOffsetY, gridPreviewFitMode, gridPreviewBackground
         case thumbnailUrl, videoDuration, videoFileSize, videoResolution
         case hasHiddenLayers, hiddenLayerCount
+        case textMoment
         case isModerationHidden, originalAudience, reviewRequired, canRestore
     }
 
@@ -1081,6 +1085,7 @@ struct Moment: Identifiable, Codable, Equatable {
         self.aiLabelSource = try? container.decodeIfPresent(String.self, forKey: .aiLabelSource)
         self.hasHiddenLayers = (try? container.decodeIfPresent(Bool.self, forKey: .hasHiddenLayers)) ?? false
         self.hiddenLayerCount = (try? container.decodeIfPresent(Int.self, forKey: .hiddenLayerCount)) ?? 0
+        self.textMoment = try? container.decodeIfPresent(TextMomentContent.self, forKey: .textMoment)
         self.isModerationHidden = try container.decodeIfPresent(Bool.self, forKey: .isModerationHidden)
         self.originalAudience = try container.decodeIfPresent(String.self, forKey: .originalAudience)
         self.reviewRequired = try container.decodeIfPresent(Bool.self, forKey: .reviewRequired)
@@ -1145,6 +1150,7 @@ struct Moment: Identifiable, Codable, Equatable {
         }
         try container.encode(hasHiddenLayers, forKey: .hasHiddenLayers)
         try container.encode(hiddenLayerCount, forKey: .hiddenLayerCount)
+        try container.encodeIfPresent(textMoment, forKey: .textMoment)
         try container.encodeIfPresent(isModerationHidden, forKey: .isModerationHidden)
         try container.encodeIfPresent(originalAudience, forKey: .originalAudience)
         try container.encodeIfPresent(reviewRequired, forKey: .reviewRequired)
@@ -1196,6 +1202,7 @@ struct Moment: Identifiable, Codable, Equatable {
         gridPreviewBackground: String? = nil,
         hasHiddenLayers: Bool = false,
         hiddenLayerCount: Int = 0,
+        textMoment: TextMomentContent? = nil,
         isModerationHidden: Bool? = nil,
         originalAudience: String? = nil,
         reviewRequired: Bool? = nil,
@@ -1240,6 +1247,7 @@ struct Moment: Identifiable, Codable, Equatable {
         self.gridPreviewBackground = gridPreviewBackground
         self.hasHiddenLayers = hasHiddenLayers
         self.hiddenLayerCount = hiddenLayerCount
+        self.textMoment = textMoment
         self.isModerationHidden = isModerationHidden
         self.originalAudience = originalAudience
         self.reviewRequired = reviewRequired

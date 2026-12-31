@@ -13,7 +13,7 @@ async function getDocuments(db, refs) {
   return docs;
 }
 
-async function visibleEntries(db, uid, viewerCtx, docs, surface = 'feed') {
+async function visibleEntries(db, uid, viewerCtx, docs, surface = 'feed', body = {}) {
   const h = require('./feed');
   const candidates = docs.filter(doc => {
     if (!doc.exists) return false;
@@ -21,6 +21,7 @@ async function visibleEntries(db, uid, viewerCtx, docs, surface = 'feed') {
     return (surface !== 'explore' || (data.isModerationHidden !== true && (Array.isArray(data.mediaItems) && data.mediaItems.length
       ? data.mediaItems.some(item => item && item.url && !item.isHiddenByModeration) : data.imagePath || data.videoUrl)))
       && h.isMomentPathAuthorConsistent(doc, data) && !data.isArchived
+      && h.canClientShowMoment(data, body)
       && !h.isExcludedForYouAuthor(data.authorId, uid, viewerCtx)
       && !viewerCtx.mutedUsers.has(data.authorId)
       && !(h.tsToMillis(data.scheduledDate) > Date.now());
@@ -129,7 +130,7 @@ async function rankedPage({ db, uid, viewerCtx, body, limit, surface = 'feed', a
     const previous = new Set(session.keys);
     const unique = [...new Map(candidateDocs.map(doc => [doc.ref.path, doc])).values()]
       .filter(doc => !previous.has(keyFor(doc.data().authorId, doc.id)));
-    const entries = await visibleEntries(db, uid, viewerCtx, unique, surface);
+    const entries = await visibleEntries(db, uid, viewerCtx, unique, surface, body);
     const ordered = orderPool(entries, { ...session, now: session.createdAt,
       followers: new Set(session.followers), secondDegree: new Set(session.secondDegree) },
     session.keys.at(-1)?.split('/')[0], session.keys.length);
@@ -150,7 +151,7 @@ async function rankedPage({ db, uid, viewerCtx, body, limit, surface = 'feed', a
       const [authorId, momentId] = key.split('/');
       return db.doc(`users/${authorId}/moments/${momentId}`);
     }));
-    const entries = await visibleEntries(db, uid, viewerCtx, docs, surface);
+    const entries = await visibleEntries(db, uid, viewerCtx, docs, surface, body);
     const visible = new Map(entries.map(entry => [entry.key, entry]));
     for (const key of keys) {
       const entry = visible.get(key);

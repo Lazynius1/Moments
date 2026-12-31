@@ -265,7 +265,9 @@ struct ProfileGridHeroCard: View {
 
     @ViewBuilder
     private var heroMedia: some View {
-        if let mediaItem = moment.primaryVisibleMediaItem, !mediaItem.url.isEmpty {
+        if let textMoment = moment.textMoment {
+            TextMomentTile(content: textMoment)
+        } else if let mediaItem = moment.primaryVisibleMediaItem, !mediaItem.url.isEmpty {
             if mediaItem.type == .video {
                 if !mediaItem.url.isEmpty {
                     NormalizedMediaCropContainer(feedCrop: mediaItem.feedCrop) {

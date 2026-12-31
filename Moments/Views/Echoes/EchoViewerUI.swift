@@ -545,6 +545,7 @@ struct EchoViewerUI: View {
             gridPreviewBackground: base.gridPreviewBackground,
             hasHiddenLayers: base.hasHiddenLayers,
             hiddenLayerCount: base.hiddenLayerCount,
+            textMoment: base.textMoment,
             isModerationHidden: base.isModerationHidden,
             originalAudience: base.originalAudience,
             reviewRequired: base.reviewRequired,

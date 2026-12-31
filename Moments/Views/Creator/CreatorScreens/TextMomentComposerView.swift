@@ -1,3 +1,5 @@
+import FirebaseAuth
+import FirebaseFirestore
 import SwiftUI
 
 /// Pantalla para escribir un momento de texto: fuente, color y si va oculto.
@@ -9,6 +11,14 @@ struct TextMomentComposerView: View {
     @Environment(\.colorScheme) private var colorScheme
     @State private var isEditing = true
     @FocusState private var isFocused: Bool
+
+    @State private var audience: ContentAudience = .everyone
+    @State private var selectedListId: String?
+    @State private var selectedListName: String?
+    @State private var customSelectedUsers: [String] = []
+    @State private var showsAudience = false
+    @State private var isPublishing = false
+    @State private var publishError: String?
 
     private let fontSize: CGFloat = 28
 
@@ -35,6 +45,25 @@ struct TextMomentComposerView: View {
             .scrollDismissesKeyboard(.interactively)
 
             controls
+        }
+        .disabled(isPublishing)
+        .task { await loadDefaultAudience() }
+        .sheet(isPresented: $showsAudience) {
+            AudienceSelectionView(
+                selectedAudience: $audience,
+                selectedListId: $selectedListId,
+                selectedListName: $selectedListName,
+                customSelectedUsers: $customSelectedUsers
+            )
+            .presentationDetents([.medium, .large])
+            .presentationDragIndicator(.visible)
+            .presentationBackground(.clear)
+        }
+        .alert(
+            NSLocalizedString("common.error", comment: ""),
+            isPresented: Binding(get: { publishError != nil }, set: { if !$0 { publishError = nil } })
+        ) {} message: {
+            Text(verbatim: publishError ?? "")
         }
         .onAppear { isEditing = !draft.isHidden || draft.trimmedText.isEmpty }
         .onDisappear { isModeBarHidden = false }
@@ -66,14 +95,46 @@ struct TextMomentComposerView: View {
 
             Spacer()
 
-            if remaining < 60 {
-                Text(verbatim: "\(remaining)")
-                    .font(.system(size: 14, weight: .semibold).monospacedDigit())
-                    .foregroundStyle(remaining < 0 ? Color.red : .secondary)
+            audienceButton
+
+            Spacer()
+
+            Button(action: publish) {
+                Group {
+                    if isPublishing {
+                        ProgressView()
+                    } else {
+                        Text(NSLocalizedString("comments.actions.publish", comment: "Publish"))
+                            .font(.system(size: legacyPoppinsSize(15), weight: .semibold))
+                    }
+                }
+                .foregroundStyle(Color.primary)
+                .padding(.horizontal, 16)
+                .frame(minWidth: 40, minHeight: 40)
+                .momentsChromeGlass(in: Capsule())
             }
+            .disabled(!draft.canPublish || isPublishing)
+            .opacity(draft.canPublish ? 1 : 0.45)
         }
         .padding(.horizontal, 16)
         .padding(.top, 10)
+    }
+
+    private var audienceButton: some View {
+        Button { showsAudience = true } label: {
+            HStack(spacing: 6) {
+                AudienceIconView(audience: audience, size: 16, colorScheme: colorScheme)
+                Text(verbatim: selectedListName.flatMap { audience == .customList ? $0 : nil } ?? audience.title)
+                    .font(.system(size: 14, weight: .medium))
+                    .lineLimit(1)
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 10, weight: .bold))
+            }
+            .foregroundStyle(.secondary)
+            .frame(minHeight: 40)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     private var editor: some View {
@@ -107,6 +168,13 @@ struct TextMomentComposerView: View {
 
     private var controls: some View {
         VStack(spacing: 10) {
+            if remaining < 60 {
+                Text(verbatim: "\(remaining)")
+                    .font(.system(size: 14, weight: .semibold).monospacedDigit())
+                    .foregroundStyle(remaining < 0 ? Color.red : .secondary)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
+
             HStack(spacing: 6) {
                 ForEach(TextMomentFont.allCases, id: \.self) { option in
                     Button {
@@ -158,5 +226,63 @@ struct TextMomentComposerView: View {
         .padding(.top, 12)
         // Hueco para la barra de modos, que se esconde al escribir.
         .padding(.bottom, isModeBarHidden ? 12 : 70)
+    }
+
+    // MARK: - Publicar
+
+    private func publish() {
+        guard draft.canPublish, !isPublishing, let userId = Auth.auth().currentUser?.uid else { return }
+        isPublishing = true
+        isFocused = false
+
+        let setting: CaptionAndDetailsView.AudienceSetting
+        switch audience {
+        case .everyone: setting = .everyone
+        case .mutuals: setting = .mutuals
+        case .bestFriends: setting = .bestFriends
+        case .custom, .customList: setting = .custom
+        case .onlyMe: setting = .onlyMe
+        }
+
+        FirestoreService.shared.createMomentWithVisibility(
+            userId: userId,
+            content: "",
+            mediaItems: [],
+            audienceSetting: setting,
+            selectedListId: audience == .customList ? selectedListId : nil,
+            customViewers: audience == .custom ? customSelectedUsers : nil,
+            aspectRatio: "1:1",
+            textMoment: draft.content
+        ) { _, error in
+            Task { @MainActor in
+                isPublishing = false
+                if let error {
+                    HapticManager.shared.notification(.error)
+                    publishError = error.localizedDescription
+                    return
+                }
+                HapticManager.shared.notification(.success)
+                draft = TextMomentDraft()
+                NotificationCenter.default.post(name: NSNotification.Name("ReturnToFeedAfterMomentPublish"), object: nil)
+                showCreatorView = false
+            }
+        }
+    }
+
+    /// Misma audiencia por defecto que los momentos con foto.
+    private func loadDefaultAudience() async {
+        guard let userId = Auth.auth().currentUser?.uid,
+              let data = try? await Firestore.firestore().collection("users").document(userId).getDocument().data(),
+              let settings = data["contentVisibilitySettings"] as? [String: Any],
+              let rawValue = settings["postAudience"] as? String,
+              let saved = ContentAudience(rawValue: rawValue) else { return }
+        if saved == .custom {
+            customSelectedUsers = settings["postCustomUsers"] as? [String] ?? []
+        }
+        if saved == .customList {
+            selectedListId = settings["postCustomListId"] as? String
+            selectedListName = settings["postCustomListName"] as? String
+        }
+        audience = saved
     }
 }

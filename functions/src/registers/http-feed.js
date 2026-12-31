@@ -146,6 +146,7 @@ const {
   serializeIncognitoStateForResponse,
   serializeMediaItem,
   serializeMoment,
+  canClientShowMoment,
   serializeRestrictedMoment,
   setProxyCors,
   shouldSilenceNotificationForUser,
@@ -243,7 +244,8 @@ const getFeedPage = onRequest(
           viewerCtx,
           cursor,
           globalStreamCursor,
-          limit
+          limit,
+          body
         });
 
         res.status(200).json({
@@ -345,6 +347,7 @@ const getFeedPage = onRequest(
         const data = doc.data();
         if (!isMomentPathAuthorConsistent(doc, data)) return false;
         if (data.isArchived === true) return false;
+        if (!canClientShowMoment(data, body)) return false;
         if (data.authorId === uid) return true; // author always sees own
         const schedMs = tsToMillis(data.scheduledDate);
         if (schedMs && schedMs > now) return false;
@@ -2189,6 +2192,7 @@ const getProfileMomentsPage = onRequest(
           const data = doc.data() || {};
           if (cursorMomentId && doc.id === cursorMomentId) return null;
           if (!isMomentPathAuthorConsistent(doc, data)) return null;
+          if (!canClientShowMoment(data, body)) return null;
           const canView = await canViewerSeeMoment(
             {
               id: doc.id,

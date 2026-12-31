@@ -83,7 +83,9 @@ struct UserModernMomentThumbnail: View {
 
     @ViewBuilder
     private var mediaBody: some View {
-        if descriptor.usesPortraitCrop {
+        if let textMoment = moment.textMoment {
+            TextMomentTile(content: textMoment)
+        } else if descriptor.usesPortraitCrop {
             portraitMedia
         } else if let mediaItem = moment.primaryVisibleMediaItem, !mediaItem.url.isEmpty {
             if mediaItem.type == .video {

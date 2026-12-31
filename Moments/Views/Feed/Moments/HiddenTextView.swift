@@ -11,6 +11,8 @@ struct HiddenTextView: View {
     var lensWidth: CGFloat = 150
     /// Segundos que tarda en volver a taparse lo que deja atrás el dedo.
     var trailDuration: Double = 0.85
+    /// En miniaturas la tinta va quieta y no se puede leer.
+    var isInteractive = true
 
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -32,7 +34,7 @@ struct HiddenTextView: View {
 
     var body: some View {
         ZStack {
-            HiddenTextInk(color: color.color(for: colorScheme), isAnimated: !reduceMotion)
+            HiddenTextInk(color: color.color(for: colorScheme), isAnimated: isInteractive && !reduceMotion)
                 .mask { label.blur(radius: fontSize * 0.2).scaleEffect(y: 1.04) }
                 .overlay { lensLayer.blendMode(.destinationOut) }
                 .compositingGroup()
@@ -50,6 +52,7 @@ struct HiddenTextView: View {
             },
             onEnded: { lens.end(trailDuration: trailDuration) }
         ))
+        .allowsHitTesting(isInteractive)
         .padding(-inkMargin)
         // Con VoiceOver no se puede pasar el dedo: se lee el texto entero.
         .accessibilityElement(children: .ignore)
@@ -222,44 +225,3 @@ private struct HiddenTextLensGesture: UIGestureRecognizerRepresentable {
         }
     }
 }
-
-// MARK: - Prueba en el feed
-
-#if DEBUG
-/// Prototipo: textos de muestra con distintas fuentes y colores. No se publica nada.
-struct HiddenTextPrototypeSection: View {
-    @Environment(\.colorScheme) private var colorScheme
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 30) {
-            sample(name: "derek", hidden: false, font: .elegant, color: .automatic, text: "Hoy he salido a pasear sin música y se me había olvidado lo bien que suena la calle.")
-            sample(name: "lazynius", hidden: true, font: .handwritten, color: .pink, text: "Llevo tres semanas queriendo decirte que me gustas.")
-            sample(name: "moments", hidden: true, font: .normal, color: .blue, text: "A veces hago como que no he visto el mensaje, pero es que no sé qué contestar.")
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-    }
-
-    private func sample(name: String, hidden: Bool, font: TextMomentFont, color: TextMomentColor, text: String) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 10) {
-                Circle()
-                    .fill(Color.primary.opacity(0.1))
-                    .frame(width: 40, height: 40)
-                    .overlay { Text(verbatim: String(name.prefix(1)).uppercased()).font(.system(size: 16, weight: .bold)) }
-                Text(verbatim: name).font(.system(size: 16, weight: .semibold))
-                Spacer()
-            }
-            if hidden {
-                HiddenTextView(text: text, font: font, color: color)
-            } else {
-                Text(verbatim: text)
-                    .font(font.font(size: 24))
-                    .foregroundStyle(color.color(for: colorScheme))
-                    .lineSpacing(7)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-    }
-}
-#endif

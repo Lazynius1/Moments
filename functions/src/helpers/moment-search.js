@@ -106,7 +106,7 @@ async function searchMomentsPage(db, uid, body) {
       const source = sources[i];
       const data = source.exists ? source.data() : null;
       if (data && source.ref.path === `users/${data.authorId}/moments/${source.id}` &&
-          data.authorId !== uid && data.isArchived !== true && data.isModerationHidden !== true && !viewer.mutedUsers.has(data.authorId) &&
+          data.authorId !== uid && !data.textMoment && data.isArchived !== true && data.isModerationHidden !== true && !viewer.mutedUsers.has(data.authorId) &&
           tsToMillis(data.timestamp) <= Date.now() && !(tsToMillis(data.scheduledDate) > Date.now()) && matches(data, search)) {
         if (!authorCache.has(data.authorId)) authorCache.set(data.authorId, await db.doc(`users/${data.authorId}`).get());
         const author = authorCache.get(data.authorId);

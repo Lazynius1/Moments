@@ -1,5 +1,22 @@
 import SwiftUI
 
+/// Lo que se guarda de un momento de texto.
+struct TextMomentContent: Codable, Hashable {
+    let text: String
+    let font: String
+    let color: String
+    let isHidden: Bool
+
+    enum CodingKeys: String, CodingKey {
+        case text, font, color
+        case isHidden = "hidden"
+    }
+
+    /// Un estilo de una versión futura se ve con el normal, no rompe el momento.
+    var fontStyle: TextMomentFont { TextMomentFont(rawValue: font) ?? .normal }
+    var colorStyle: TextMomentColor { TextMomentColor(rawValue: color) ?? .automatic }
+}
+
 /// Borrador de un momento de texto; vive en el creador para no perderse al cambiar de modo.
 struct TextMomentDraft: Equatable {
     var text = ""
@@ -9,6 +26,11 @@ struct TextMomentDraft: Equatable {
 
     var characterLimit: Int { isHidden ? 200 : 500 }
     var trimmedText: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
+    var canPublish: Bool { !trimmedText.isEmpty && trimmedText.count <= characterLimit }
+
+    var content: TextMomentContent {
+        TextMomentContent(text: trimmedText, font: font.rawValue, color: color.rawValue, isHidden: isHidden)
+    }
 }
 
 /// Fuentes de los momentos de texto. Pocas a propósito: el feed tiene que seguir siendo legible.

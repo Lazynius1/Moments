@@ -887,6 +887,13 @@ service cloud.firestore {
                           request.resource.data.hasHiddenLayers is bool)
                       && (!("hiddenLayerCount" in request.resource.data) ||
                           request.resource.data.hiddenLayerCount is int)
+                      && (!("textMoment" in request.resource.data) ||
+                          (request.resource.data.textMoment is map &&
+                           request.resource.data.textMoment.keys().hasOnly(['text', 'font', 'color', 'hidden']) &&
+                           request.resource.data.textMoment.text is string &&
+                           request.resource.data.textMoment.text.size() > 0 &&
+                           request.resource.data.textMoment.text.size() <= 500 &&
+                           request.resource.data.textMoment.hidden is bool))
                       // ✅ NUEVA VALIDACIÓN: Campo de coordenadas de ubicación
                       && (!("locationCoordinate" in request.resource.data) ||
                           (request.resource.data.locationCoordinate is map &&

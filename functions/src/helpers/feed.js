@@ -652,6 +652,23 @@ function buildLegacyMomentMediaFields(mediaItems) {
   };
 }
 
+/** Texto, fuente y color de un momento de texto; null en el resto. */
+function serializeTextMoment(data) {
+  const value = data?.textMoment;
+  if (!value || typeof value.text !== 'string' || !value.text.trim()) return null;
+  return {
+    text: value.text.slice(0, 500),
+    font: typeof value.font === 'string' ? value.font : 'normal',
+    color: typeof value.color === 'string' ? value.color : 'automatic',
+    hidden: value.hidden === true
+  };
+}
+
+/** Las versiones sin momentos de texto los verían como una tarjeta vacía: no se les mandan. */
+function canClientShowMoment(data, body) {
+  return !data?.textMoment || body?.supportsTextMoments === true;
+}
+
 function serializeMoment(docId, data) {
   const hasStructuredMediaItems = Array.isArray(data.mediaItems);
   const visibleMediaItems = hasStructuredMediaItems
@@ -718,7 +735,8 @@ function serializeMoment(docId, data) {
     gridPreviewFitMode: typeof data.gridPreviewFitMode === 'string' ? data.gridPreviewFitMode : null,
     gridPreviewBackground: typeof data.gridPreviewBackground === 'string' ? data.gridPreviewBackground : null,
     hasHiddenLayers: data.hasHiddenLayers === true,
-    hiddenLayerCount: Number.isInteger(data.hiddenLayerCount) ? data.hiddenLayerCount : 0
+    hiddenLayerCount: Number.isInteger(data.hiddenLayerCount) ? data.hiddenLayerCount : 0,
+    textMoment: serializeTextMoment(data)
   };
 }
 
@@ -880,7 +898,7 @@ async function fetchMapCandidatesByAuthorBatches(db, candidateUserIds, mode, fil
 /**
  * Build and paginate the Para Ti (forYou) feed — discovery outside the following graph.
  */
-async function processForYouFeedPage({ db, uid, viewerCtx, cursor, globalStreamCursor, limit }) {
+async function processForYouFeedPage({ db, uid, viewerCtx, cursor, globalStreamCursor, limit, body = {} }) {
   const discovery = await buildForYouDiscoveryContext(db, uid, viewerCtx, globalStreamCursor);
   const { candidateUserIds, authorTierMap, globalDocs, globalFetchCount, tierStats } = discovery;
 
@@ -932,6 +950,7 @@ async function processForYouFeedPage({ db, uid, viewerCtx, cursor, globalStreamC
     const data = doc.data();
     if (!isMomentPathAuthorConsistent(doc, data)) return false;
     if (data.isArchived === true) return false;
+    if (!canClientShowMoment(data, body)) return false;
     if (isExcludedForYouAuthor(data.authorId, uid, viewerCtx)) return false;
     const schedMs = tsToMillis(data.scheduledDate);
     if (schedMs && schedMs > now) return false;
@@ -1076,6 +1095,7 @@ module.exports = {
   hasVisibleMediaItem,
   buildLegacyMomentMediaFields,
   serializeMoment,
+  canClientShowMoment,
   serializeHighlightedStory,
   storyPrimaryMediaUrl,
   serializeRestrictedMoment,
