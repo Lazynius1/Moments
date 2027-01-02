@@ -670,7 +670,7 @@
 				CODE_SIGN_ENTITLEMENTS = Moments.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEVELOPMENT_TEAM = 6T7NTUGU3C;
 				ENABLE_DEBUG_DYLIB = YES;
 				ENABLE_PREVIEWS = YES;
@@ -729,7 +729,7 @@
 				CODE_SIGN_ENTITLEMENTS = Moments.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEVELOPMENT_TEAM = 6T7NTUGU3C;
 				ENABLE_PREVIEWS = YES;
 				EXCLUDED_SOURCE_FILE_NAMES = (
@@ -788,7 +788,7 @@
 				CODE_SIGN_ENTITLEMENTS = MomentsNotificationService/MomentsNotificationService.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEVELOPMENT_TEAM = 6T7NTUGU3C;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = MomentsNotificationService/Info.plist;
@@ -824,7 +824,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEVELOPMENT_TEAM = 6T7NTUGU3C;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = MomentsNotificationService/Info.plist;
@@ -861,7 +861,7 @@
 				CODE_SIGN_ENTITLEMENTS = GlowsyWidgetExtensionExtension.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEVELOPMENT_TEAM = 6T7NTUGU3C;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = GlowsyWidgetExtension/Info.plist;
@@ -896,7 +896,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEVELOPMENT_TEAM = 6T7NTUGU3C;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = GlowsyWidgetExtension/Info.plist;
@@ -928,7 +928,7 @@
 				CODE_SIGN_ENTITLEMENTS = MomentsShareExtension/MomentsShareExtension.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEVELOPMENT_TEAM = 6T7NTUGU3C;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = MomentsShareExtension/Info.plist;
@@ -964,7 +964,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEVELOPMENT_TEAM = 6T7NTUGU3C;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = MomentsShareExtension/Info.plist;

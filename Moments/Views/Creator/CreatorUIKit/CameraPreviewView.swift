@@ -164,6 +164,8 @@ class CameraPreviewView: UIView {
     private var captureEventInteraction: AVCaptureEventInteraction?
     private var rotationCoordinator: AVCaptureDevice.RotationCoordinator?
     private var currentDeviceOrientation: UIDeviceOrientation = .portrait
+    /// Giro aplicado a la última foto.
+    private var captureRotationAngle: CGFloat = 90
     private var isObservingCenterStageEnabled = false
     private let centerStageEnabledKeyPath = "centerStageEnabled"
     #if DEBUG
@@ -285,6 +287,7 @@ class CameraPreviewView: UIView {
             applyCenterStageConfiguration(for: camera, position: currentPosition)
             observeCenterStageEnabledChanges()
         }
+        applyVerticalAspectRatio(to: camera)
 
         DispatchQueue.main.async { [weak self] in
             self?.setupPreviewLayer()
@@ -338,6 +341,16 @@ class CameraPreviewView: UIView {
             return
         }
         session.sessionPreset = .high
+    }
+
+    /// El sensor frontal cuadrado entrega 1:1 si no se le pide otra cosa: el vídeo saldría con franjas.
+    /// El nombre va con el sensor tumbado, no con la pantalla: `ratio16x9` es 9:16 con el móvil en vertical.
+    private func applyVerticalAspectRatio(to camera: AVCaptureDevice) {
+        guard #available(iOS 26.0, *),
+              camera.activeFormat.supportedDynamicAspectRatios.contains(.ratio16x9),
+              (try? camera.lockForConfiguration()) != nil else { return }
+        camera.setDynamicAspectRatio(.ratio16x9, completionHandler: nil)
+        camera.unlockForConfiguration()
     }
 
     private func applyMaxPhotoDimensions(for camera: AVCaptureDevice) {
@@ -418,6 +431,7 @@ class CameraPreviewView: UIView {
         } else {
             publishCenterStageAvailability(false)
         }
+        applyVerticalAspectRatio(to: newCamera)
 
         session.commitConfiguration()
         DispatchQueue.main.async { [weak self] in
@@ -656,6 +670,7 @@ class CameraPreviewView: UIView {
                 photoConnection.automaticallyAdjustsVideoMirroring = false
                 photoConnection.isVideoMirrored = (currentPosition == .front)
             }
+            captureRotationAngle = photoConnection.videoRotationAngle
         }
 
         photoOutput.capturePhoto(with: settings, delegate: self)
@@ -744,19 +759,34 @@ class CameraPreviewView: UIView {
         }
     }
 
+    /// Recorta la foto, ya derecha, a lo que se veía en pantalla.
     private func cropImageToVisiblePreview(_ image: UIImage) -> UIImage? {
-        guard let previewLayer = videoPreviewLayer, let cgImage = image.cgImage else { return nil }
+        guard let previewLayer = videoPreviewLayer, let cgImage = image.cgImage,
+              bounds.width > 0, bounds.height > 0 else { return nil }
 
+        // Con el móvil tumbado la foto sale girada respecto a la pantalla, que sigue en vertical.
+        let previewAngle = previewLayer.connection?.videoRotationAngle ?? captureRotationAngle
+        let isTurned = Int((captureRotationAngle - previewAngle).rounded()) % 180 != 0
+        let width = CGFloat(cgImage.width)
+        let height = CGFloat(cgImage.height)
+        let onScreen = isTurned ? CGSize(width: height, height: width) : CGSize(width: width, height: height)
+
+        // La vista previa llena la pantalla (`resizeAspectFill`) y va centrada, igual que el encuadre.
+        let scale = max(bounds.width / onScreen.width, bounds.height / onScreen.height)
         let guideRect = creatorMomentsAspectRect(aspectRatio: creatorMomentsCaptureAspectRatio, in: bounds)
-        let normalizedRect = previewLayer.metadataOutputRectConverted(fromLayerRect: guideRect)
+        let visible = CGSize(
+            width: min(guideRect.width / scale, onScreen.width),
+            height: min(guideRect.height / scale, onScreen.height)
+        )
+        let cropSize = isTurned ? CGSize(width: visible.height, height: visible.width) : visible
         let imageRect = CGRect(
-            x: normalizedRect.origin.x * CGFloat(cgImage.width),
-            y: normalizedRect.origin.y * CGFloat(cgImage.height),
-            width: normalizedRect.size.width * CGFloat(cgImage.width),
-            height: normalizedRect.size.height * CGFloat(cgImage.height)
+            x: (width - cropSize.width) / 2,
+            y: (height - cropSize.height) / 2,
+            width: cropSize.width,
+            height: cropSize.height
         )
         .integral
-        .intersection(CGRect(x: 0, y: 0, width: cgImage.width, height: cgImage.height))
+        .intersection(CGRect(x: 0, y: 0, width: width, height: height))
 
         guard imageRect.width > 0, imageRect.height > 0,
               let croppedImage = cgImage.cropping(to: imageRect) else {
@@ -774,20 +804,13 @@ extension CameraPreviewView: AVCapturePhotoCaptureDelegate {
             return
         }
 
-        let correctedImage = correctImageOrientation(image)
-        let normalizedImage = correctedImage.creatorNormalizedUp()
+        // La foto ya trae su giro: cada sensor lo da distinto y no se puede suponer.
+        let normalizedImage = image.creatorNormalizedUp()
         let previewMatchedImage = cropImageToVisiblePreview(normalizedImage) ?? normalizedImage
 
         DispatchQueue.main.async { [weak self] in
             self?.delegate?.parent.onImageCaptured(previewMatchedImage)
         }
-    }
-
-    private func correctImageOrientation(_ image: UIImage) -> UIImage {
-        if currentPosition == .front {
-            return UIImage(cgImage: image.cgImage!, scale: image.scale, orientation: .leftMirrored)
-        }
-        return image
     }
 }
 
