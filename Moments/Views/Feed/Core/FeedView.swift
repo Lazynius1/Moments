@@ -392,7 +392,12 @@ struct FeedView: View {
                 case .notDetermined:
                     guard !didScheduleNotificationPrompt else { return }
                     didScheduleNotificationPrompt = true
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 20) {
+                    Task { @MainActor in
+                        try? await Task.sleep(nanoseconds: 20_000_000_000)
+                        // No encima del permiso de seguimiento, si aún está en pantalla.
+                        while !AdsConsentCoordinator.shared.isResolved {
+                            try? await Task.sleep(nanoseconds: 1_000_000_000)
+                        }
                         notificationGate.requestAccess {
                             UIApplication.shared.registerForRemoteNotifications()
                         }

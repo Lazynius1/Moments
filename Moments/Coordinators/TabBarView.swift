@@ -156,6 +156,7 @@ struct TabBarView: View {
             }
         }
         .offlineBannerOverlay()
+        .adsConsentFlow(user: shouldShowMainApp ? authService.currentUser : nil)
         .onAppear {
             if shouldShowMainApp {
                 InAppNotificationService.shared.startListing()

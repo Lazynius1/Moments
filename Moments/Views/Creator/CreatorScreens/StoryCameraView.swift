@@ -42,8 +42,6 @@ struct StoryCameraView: View {
     @State private var centerStageAvailable = false
     @State private var lastGalleryImage: UIImage?
     @StateObject private var orientationManager = OrientationManager.shared
-    @StateObject private var cameraKit = CameraKitController()
-    @State private var usingCameraKit = false
 
     private var deviceOrientation: UIDeviceOrientation {
         orientationManager.orientation
@@ -154,33 +152,20 @@ struct StoryCameraView: View {
                 safeAreaTintColor
                     .ignoresSafeArea()
 
-                // Camera preview: tu cámara nativa por defecto; Camera Kit solo cuando hay lente activa.
-                Group {
-                    if usingCameraKit {
-                        CameraKitPreviewRepresentable(
-                            previewView: cameraKit.previewView,
-                            canvasSize: captureRect.size,
-                            onViewportUpdate: { size in
-                            cameraKit.updateViewport(forCanvasSize: size)
-                            }
-                        )
-                    } else {
-                        CameraPreviewRepresentable(
-                            cameraPosition: $cameraPosition,
-                            flashMode: $flashMode,
-                            isRecording: $isRecording,
-                            zoomLevel: $zoomLevel,
-                            capturePhotoTrigger: $capturePhotoTrigger,
-                            centerStageEnabled: $centerStageEnabled,
-                            centerStageAvailable: $centerStageAvailable,
-                            prefersMaximumCaptureQuality: true,
-                            enablesCenterStageControls: true,
-                            deviceOrientation: deviceOrientation,
-                            onImageCaptured: { image in handleCapturedImage(image) },
-                            onVideoCaptured: { videoURL in handleCapturedVideo(videoURL) }
-                        )
-                    }
-                }
+                CameraPreviewRepresentable(
+                    cameraPosition: $cameraPosition,
+                    flashMode: $flashMode,
+                    isRecording: $isRecording,
+                    zoomLevel: $zoomLevel,
+                    capturePhotoTrigger: $capturePhotoTrigger,
+                    centerStageEnabled: $centerStageEnabled,
+                    centerStageAvailable: $centerStageAvailable,
+                    prefersMaximumCaptureQuality: true,
+                    enablesCenterStageControls: true,
+                    deviceOrientation: deviceOrientation,
+                    onImageCaptured: { image in handleCapturedImage(image) },
+                    onVideoCaptured: { videoURL in handleCapturedVideo(videoURL) }
+                )
                 .frame(width: captureRect.width, height: captureRect.height)
                 .clipShape(RoundedRectangle(cornerRadius: storyViewerCanvasCornerRadius, style: .continuous))
                 .position(x: captureRect.midX, y: captureRect.midY)
@@ -189,7 +174,6 @@ struct StoryCameraView: View {
                         .onChanged { value in
                             let newZoom = lastZoomLevel * value.magnification
                             zoomLevel = min(max(newZoom, 1.0), 5.0)
-                            if usingCameraKit { cameraKit.setZoom(zoomLevel) }
                         }
                         .onEnded { value in
                             lastZoomLevel = zoomLevel
@@ -226,38 +210,17 @@ struct StoryCameraView: View {
                             ? controlY
                             : ((!openHingeIsSideBySide && adaptiveLayout.usesSupplementaryControls) ? adaptiveLayout.controlsRect.midY : controlY)
                     )
-                    // Prioridad de toque sobre el UICollectionView de LensReel (ancho completo, declarado después),
-                    // que puede robar toques en el margen entre ambos aunque no tenga contenido visible ahí.
+                    // Prioridad de toque sobre el disparador, declarado después.
                     .zIndex(1)
 
-                // Filtros AR desactivados mientras solo haya lentes demo (ver SnapCameraKitConfiguration.isFeatureEnabled).
-                // LensReel siempre se muestra: incluye el botón de disparo (overlay), no solo el carrusel de lentes.
-                // Con el flag desactivado, cameraKit.lenses queda vacío (prepareLenses() no llega a cargarlas),
-                // así que el carrusel solo ofrece "sin filtro" y el disparador sigue funcionando con la cámara nativa.
-                LensReel(
-                    lenses: SnapCameraKitConfiguration.isFeatureEnabled ? cameraKit.lenses : [],
+                CaptureButton(
                     isRecording: $isRecording,
-                    onSelect: { lens in
-                        guard SnapCameraKitConfiguration.isFeatureEnabled else { return }
-                        if let lens {
-                            if usingCameraKit {
-                                cameraKit.selectLens(lens)
-                            } else {
-                                // Sin filtro -> con filtro: ocultar nativa (se para sola) y encender CK, aplicando la lente al arrancar.
-                                usingCameraKit = true
-                                cameraKit.activateCamera(applyingLens: lens)
-                            }
-                        } else {
-                            // Volver a "sin filtro": apagar CK y volver a la cámara nativa.
-                            cameraKit.selectLens(nil)
-                            cameraKit.deactivateCamera()
-                            usingCameraKit = false
-                        }
-                    },
-                    onCapturePhoto: { takePhoto() },
-                    onStartVideo: { startRecording() },
-                    onStopVideo: { stopRecording() }
+                    onTap: { takePhoto() },
+                    onLongPressStart: { startRecording() },
+                    onLongPressEnd: { stopRecording() }
                 )
+                .momentsAvoidsActiveDivision(padding: 14)
+                .frame(height: 100)
                 .frame(width: captureRect.width)
                 .position(x: captureRect.midX, y: captureButtonY)
             }
@@ -276,9 +239,6 @@ struct StoryCameraView: View {
             isModeBarHidden = false
             loadLastGalleryImage()
             orientationManager.startTracking()
-            cameraKit.onCapturedPhoto = { image in handleCapturedImage(image) }
-            cameraKit.onCapturedVideo = { url in handleCapturedVideo(url) }
-            cameraKit.prepareLenses()
         }
         .onReceive(NotificationCenter.default.publisher(for: MomentsAudioSession.interruptionNotification)) { _ in
             stopRecording(); audioActivationTask?.cancel(); audioSession.deactivate()
@@ -286,7 +246,6 @@ struct StoryCameraView: View {
         .onDisappear {
             stopRecording()
             orientationManager.stopTracking()
-            cameraKit.stop()
             audioActivationTask?.cancel()
             audioSession.deactivate()
         }
@@ -590,18 +549,10 @@ struct StoryCameraView: View {
                 centerStageEnabled = true
             }
         }
-        if usingCameraKit {
-            cameraKit.setCameraPosition(cameraPosition)
-            cameraKit.setZoom(1.0)
-        }
     }
 
     private func takePhoto() {
-        if usingCameraKit {
-            cameraKit.capturePhoto()
-        } else {
-            capturePhotoTrigger.toggle()
-        }
+        capturePhotoTrigger.toggle()
     }
 
     private func startRecording() {
@@ -612,7 +563,6 @@ struct StoryCameraView: View {
             isRecording = true
             recordingDuration = 0
             startRecordingTimer()
-            if usingCameraKit { cameraKit.startRecording() }
         }
     }
 
@@ -622,7 +572,6 @@ struct StoryCameraView: View {
             isRecording = false
             recordingTimer?.invalidate()
             recordingTimer = nil
-            if usingCameraKit { cameraKit.stopRecording() }
         }
         audioSession.deactivate()
     }

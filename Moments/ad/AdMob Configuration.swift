@@ -19,6 +19,7 @@ class AdMobConfiguration: NSObject {
 
     private var preloadedNativeAd: NativeAd?
     private(set) var isInitialized = false
+    private var didStart = false
     
     // 🔍 Modo Diagnóstico: Si está en true, usará IDs de prueba de Google en el iPhone real
     // Cámbialo a true para verificar si tu código funciona con los IDs genéricos de Google
@@ -28,7 +29,10 @@ class AdMobConfiguration: NSObject {
         super.init()
     }
 
-    func initialize() {
+    private func initialize() {
+        guard !didStart else { return }
+        didStart = true
+
         // Verificar el App ID cargado desde Info.plist (Silencioso en prod)
         if Bundle.main.infoDictionary?["GADApplicationIdentifier"] as? String == nil {
             AppLog.debug("⚠️ AdMob: GADApplicationIdentifier NO DETECTADO en Info.plist")
@@ -41,49 +45,37 @@ class AdMobConfiguration: NSObject {
         }
     }
     
-    /// Inicia el flujo de consentimiento (UMP -> ATT)
-    /// Se debe llamar cuando el usuario acepta la pantalla de intro
-    func startConsentFlow(completion: @escaping () -> Void) {
-        // Marcar como presentado para que no vuelva a salir en esta sesión
-        Self.hasPresentedConsentFlow = true
-        // Persistir que ya se inició el flujo para futuras sesiones
-        UserDefaults.standard.set(true, forKey: "hasSeenPrivacyConsent")
-        
-        requestGDPRConsent { [weak self] _ in
-            // Al terminar UMP, pedimos ATT
-            self?.requestATTAuthorization()
-            completion()
-        }
-    }
-    
-    // Flag para evitar múltiples presentaciones en la misma sesión
-    private static var hasPresentedConsentFlow = false
-    
-    /// Determina si se debe mostrar el flujo de consentimiento (Intro screen)
-    var shouldShowConsentFlow: Bool {
-        // Si ya se presentó en esta sesión, no volver a mostrar
-        if Self.hasPresentedConsentFlow { return false }
-        
-        // Si ya se presentó en sesiones anteriores (persistencia), no volver a mostrar
-        if UserDefaults.standard.bool(forKey: "hasSeenPrivacyConsent") { return false }
-        
-        // Mostrar si NO se ha determinado el ATT o UMP status es desconocido
-        if #available(iOS 14, *) {
-            let attStatus = ATTrackingManager.trackingAuthorizationStatus
-            let umpStatus = UserMessagingPlatform.ConsentInformation.shared.consentStatus
-            
-            // Si ATT no está determinado, mostrar flow
-            if attStatus == .notDetermined {
-                return true
-            }
-            // Si UMP es desconocido o requerido, y no tenemos ATT claro
-            if umpStatus == .unknown || umpStatus == .required {
-                 return true
+    /// Consentimiento europeo (UMP), permiso de seguimiento (ATT) y, solo entonces, los anuncios.
+    /// El SDK no arranca antes: ningún dato publicitario sale sin que el usuario haya respondido.
+    func startConsentFlow() async {
+        if shouldAskForTracking || needsGDPRConsent {
+            await withCheckedContinuation { continuation in
+                requestGDPRConsent { _ in continuation.resume() }
             }
         }
-        return false
+        // Apple: a quien ya lo ha rechazado todo no se le vuelve a preguntar.
+        if shouldAskForTracking { await requestATTAuthorization() }
+        initialize()
     }
-    
+
+    var shouldAskForTracking: Bool {
+        ATTrackingManager.trackingAuthorizationStatus == .notDetermined && !hasRefusedAllGDPRPurposes
+    }
+
+    /// Lo que guarda el formulario europeo (estándar IAB TCF): un dígito por finalidad, 1 si se aceptó.
+    /// Se lee de ahí porque el estado de UMP no se conoce hasta consultarlo en cada arranque.
+    private var hasRefusedAllGDPRPurposes: Bool {
+        let defaults = UserDefaults.standard
+        guard defaults.integer(forKey: "IABTCF_gdprApplies") == 1,
+              let purposes = defaults.string(forKey: "IABTCF_PurposeConsents"), !purposes.isEmpty else { return false }
+        return !purposes.contains("1")
+    }
+
+    private var needsGDPRConsent: Bool {
+        let status = UserMessagingPlatform.ConsentInformation.shared.consentStatus
+        return status == .unknown || status == .required
+    }
+
     // MARK: - GDPR Consent (UMP)
     
     private func requestGDPRConsent(completion: @escaping (Bool) -> Void) {
@@ -162,23 +154,15 @@ class AdMobConfiguration: NSObject {
 
     // MARK: - App Tracking Transparency (ATT)
 
-    func requestATTAuthorization() {
-        if #available(iOS 14, *) {
-            ATTrackingManager.requestTrackingAuthorization { status in
-                DispatchQueue.main.async {
-                    // Track ATT decision in analytics
-                    self.trackATTDecision(status: status)
-                    
-                    switch status {
-                    case .authorized:
-                        self.configureAdPersonalization(enabled: true)
-                    default:
-                        self.configureAdPersonalization(enabled: false)
-                    }
-                }
+    private func requestATTAuthorization() async {
+        // iOS solo enseña el aviso con la app activa; si otro aviso del sistema lo tapa, devuelve
+        // «sin decidir» sin mostrar nada y hay que volver a pedirlo.
+        for _ in 0..<3 where ATTrackingManager.trackingAuthorizationStatus == .notDetermined {
+            while UIApplication.shared.applicationState != .active {
+                try? await Task.sleep(nanoseconds: 300_000_000)
             }
-        } else {
-            configureAdPersonalization(enabled: false)
+            let status = await ATTrackingManager.requestTrackingAuthorization()
+            trackATTDecision(status: status)
         }
     }
     
@@ -204,22 +188,9 @@ class AdMobConfiguration: NSObject {
         UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: "attDecisionTimestamp")
     }
     
-    private func configureAdPersonalization(enabled: Bool) {
-        if !enabled {
-            configureNonPersonalizedAds()
-        }
-    }
-    
-    private func configureNonPersonalizedAds() {
-        // Configurar para anuncios no personalizados cuando el usuario rechaza tracking
-        // AdMob automáticamente sirve anuncios contextuales en lugar de personalizados
-    }
-    
     func getAdPersonalizationStatus() -> (isPersonalized: Bool, reason: String) {
         if #available(iOS 14, *) {
             let status = ATTrackingManager.trackingAuthorizationStatus
-            let hasSeen = UserDefaults.standard.bool(forKey: "hasSeenATTPreAlert")
-            
             switch status {
             case .authorized:
                 return (true, "Usuario autorizó seguimiento")
@@ -228,7 +199,7 @@ class AdMobConfiguration: NSObject {
             case .restricted:
                 return (false, "Seguimiento restringido")
             case .notDetermined:
-                return (hasSeen ? false : true, hasSeen ? "Alerta vista pero no decidida" : "Usuario no ha decidido aún")
+                return (false, "Usuario no ha decidido aún")
             @unknown default:
                 return (false, "Estado desconocido")
             }
@@ -422,7 +393,6 @@ extension NativeAdManager: @preconcurrency NativeAdLoaderDelegate {
 @MainActor
 final class FeedNativeAdPool: NSObject, ObservableObject {
     static let shared = FeedNativeAdPool()
-    static var didOfferConsentThisSession = false
 
     struct Slot {
         var nativeAd: NativeAd?

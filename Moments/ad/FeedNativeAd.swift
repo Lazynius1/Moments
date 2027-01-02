@@ -67,7 +67,6 @@ struct SmartNativeAdView: View {
     var slotId: String = "feed"
     @EnvironmentObject var authService: AuthService
     @ObservedObject private var pool = FeedNativeAdPool.shared
-    @State private var showingPrivacyConsent = false
 
     var body: some View {
         Group {
@@ -84,25 +83,9 @@ struct SmartNativeAdView: View {
                 }
                 .onAppear {
                     pool.request(slotId)
-
-                    if AdMobConfiguration.shared.shouldShowConsentFlow,
-                       !FeedNativeAdPool.didOfferConsentThisSession {
-                        FeedNativeAdPool.didOfferConsentThisSession = true
-                        showingPrivacyConsent = true
-                    }
                 }
             } else {
                 EmptyView()
-            }
-        }
-        .fullScreenCover(isPresented: $showingPrivacyConsent) {
-            TrackingPermissionView(stage: .primer) {
-                showingPrivacyConsent = false
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                    AdMobConfiguration.shared.startConsentFlow {
-                        FeedNativeAdPool.shared.pump()
-                    }
-                }
             }
         }
     }

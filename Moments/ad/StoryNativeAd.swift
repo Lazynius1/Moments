@@ -1025,10 +1025,26 @@ class StoryNativeAdManager: NSObject, ObservableObject {
     @Published var hasError = false
 
     private var adLoader: AdLoader?
+    private var startWait: Task<Void, Never>?
 
     func loadStoryAd() {
         guard !isLoading else { return }
-        
+
+        // El SDK arranca tras el consentimiento; si tarda demasiado, la historia pasa de largo.
+        guard AdMobConfiguration.shared.isInitialized else {
+            guard startWait == nil else { return }
+            startWait = Task { [weak self] in
+                for _ in 0..<12 where !AdMobConfiguration.shared.isInitialized {
+                    try? await Task.sleep(nanoseconds: 500_000_000)
+                    if Task.isCancelled { return }
+                }
+                guard let self else { return }
+                self.startWait = nil
+                if AdMobConfiguration.shared.isInitialized { self.loadStoryAd() } else { self.hasError = true }
+            }
+            return
+        }
+
         if let preloadedAd = AdMobConfiguration.shared.getPreloadedNativeAd() {
             DispatchQueue.main.async {
                 self.nativeAd = preloadedAd
@@ -1071,6 +1087,8 @@ class StoryNativeAdManager: NSObject, ObservableObject {
     }
     
     func cleanup() {
+        startWait?.cancel()
+        startWait = nil
         adLoader?.delegate = nil
         adLoader = nil
         

@@ -96,4 +96,4 @@ graphify-out/
 
 # Camera Kit / secrets — do NOT commit real tokens
 Secrets.xcconfig
-Moments/SnapCameraKit.plist
+SnapCameraKit.plist

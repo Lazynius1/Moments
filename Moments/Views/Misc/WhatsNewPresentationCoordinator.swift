@@ -86,6 +86,10 @@ final class WhatsNewPresentationCoordinator {
             try? await Task.sleep(nanoseconds: 500_000_000)
         }
         // Timeout: presentar si sigue pendiente (mejor tarde que nunca).
+        while AdsConsentCoordinator.shared.isPresentingPrimer, !Task.isCancelled {
+            try? await Task.sleep(nanoseconds: 500_000_000)
+        }
+        if Task.isCancelled { return }
         presentIfNeeded()
     }
 
@@ -93,11 +97,7 @@ final class WhatsNewPresentationCoordinator {
         guard isPending, !didPresentThisLaunch else { return false }
         guard Auth.auth().currentUser != nil else { return false }
 
-        let adsReady = await MainActor.run {
-            !AdMobConfiguration.shared.shouldShowConsentFlow
-                || FeedNativeAdPool.didOfferConsentThisSession
-        }
-        guard adsReady else { return false }
+        guard AdsConsentCoordinator.shared.isResolved else { return false }
 
         let notifsReady = await notificationsSettled()
         guard notifsReady else { return false }

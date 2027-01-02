@@ -47,7 +47,7 @@ struct MomentsApp: App {
         )
         Firestore.firestore().settings = settings
 
-        // AdMob y caches se inicializan después del primer frame
+        // Las cachés se inicializan después del primer frame; los anuncios, tras el consentimiento.
     }
 
     var body: some Scene {
@@ -70,8 +70,6 @@ struct MomentsApp: App {
                         if !didPostLaunchInit {
                             didPostLaunchInit = true
                             DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
-                                // Inicializar AdMob tras primer frame
-                                AdMobConfiguration.shared.initialize()
                                 OfflineSyncService.shared.enableAutomaticSync()
 
                                 // Bootstrap del seguimiento de tiempo (Time Spent / Daily Limit)
@@ -199,6 +197,7 @@ struct MomentsApp: App {
                 if showSplash {
                     SplashScreenView {
                         showSplash = false
+                        AdsConsentCoordinator.shared.splashFinished()
                         WhatsNewPresentationCoordinator.shared.handleSplashFinished()
                     }
                     .allowsHitTesting(false)

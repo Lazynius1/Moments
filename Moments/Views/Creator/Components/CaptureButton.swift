@@ -3,7 +3,6 @@ import SwiftUI
 struct CaptureButton: View {
     @Environment(\.colorScheme) private var colorScheme
     @Binding var isRecording: Bool
-    var lensIconURL: URL? = nil
     let onTap: () -> Void
     let onLongPressStart: () -> Void
     let onLongPressEnd: () -> Void
@@ -52,18 +51,8 @@ struct CaptureButton: View {
         )
     }
 
-    @ViewBuilder
     private var innerCircle: some View {
-        if let lensIconURL {
-            AsyncImage(url: lensIconURL) { image in
-                image.resizable().scaledToFill()
-            } placeholder: {
-                Circle().fill(innerFillColor)
-            }
-            .clipShape(Circle())
-        } else {
-            Circle().fill(innerFillColor)
-        }
+        Circle().fill(innerFillColor)
     }
 
     private var innerFillColor: Color {

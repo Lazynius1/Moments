@@ -45,10 +45,6 @@
 	<array>
 		<string>INSendMessageIntent</string>
 	</array>
-	<key>SCCameraKitAPIToken</key>
-	<string>$(SCCAMERAKIT_API_TOKEN)</string>
-	<key>SCCameraKitClientID</key>
-	<string>$(SCCAMERAKIT_CLIENT_ID)</string>
 	<key>SKAdNetworkItems</key>
 	<array>
 		<dict>
